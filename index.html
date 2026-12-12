@@ -100,7 +100,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 2. INVENTORY SEARCH & VIEWPORT-FITTED PAGINATED LIST SCREEN         -->
+    <!-- 2. INVENTORY SEARCH & SCROLLABLE PAGINATED LIST SCREEN                -->
     <!-- ===================================================================== -->
     <section id="inventory-screen" class="hidden flex-col viewport-screen max-w-2xl w-full mx-auto overflow-hidden">
         <!-- Simplified Top Search & Filter Header -->
@@ -176,20 +176,9 @@
             </div>
         </header>
 
-        <!-- Results Count & Per-Page Info Bar -->
-        <div id="results-bar" class="px-4 py-1.5 flex items-center justify-between text-sm shrink-0">
-            <div class="flex items-center gap-2.5">
-                <span id="results-count" class="font-bold text-slate-800 dark:text-slate-100">พบ 0 รายการ</span>
-                <span id="per-page-badge" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">หน้าละ 4 รายการ</span>
-            </div>
-            <button id="reset-filters-btn" onclick="resetAllFilters()" class="hidden text-sm text-blue-600 dark:text-blue-400 font-bold">
-                ล้างตัวกรอง
-            </button>
-        </div>
-
-        <!-- Viewport-Fitted Parts List Container -->
-        <main class="flex-1 min-h-0 px-4 py-1 overflow-hidden flex flex-col justify-between">
-            <div id="parts-list" class="space-y-2.5">
+        <!-- Scrollable Parts List Container -->
+        <main class="flex-1 min-h-0 px-4 py-1.5 overflow-y-auto overscroll-contain">
+            <div id="parts-list" class="space-y-2.5 pb-2">
                 <!-- Cards rendered dynamically -->
             </div>
 
