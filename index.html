@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>คลังอะไหล่ช่าง (SparePart Hub)</title>
 
-    <!-- Google Fonts: IBM Plex Sans Thai & JetBrains Mono -->
+    <!-- Google Fonts: Prompt & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -18,7 +18,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+                        sans: ['"Prompt"', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'monospace'],
                     }
                 }
@@ -128,21 +128,21 @@
             </div>
 
             <!-- Search Input + Barcode Scanner Button -->
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2.5">
                 <div class="relative flex-1">
-                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <svg class="w-6 h-6 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
-                    <input id="search-input" type="text" oninput="handleSearch()" placeholder="พิมพ์ชื่ออะไหล่ รหัส หรือชั้นวาง..." class="w-full h-13 pl-11 pr-11 rounded-2xl surface-card text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <button id="clear-search-btn" onclick="clearSearch()" aria-label="ล้างคำค้นหา" class="hidden w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <input id="search-input" type="text" oninput="handleSearch()" placeholder="พิมพ์ชื่ออะไหล่ รหัส หรือชั้นวาง..." class="w-full h-14 pl-12 pr-12 rounded-2xl surface-card text-base sm:text-lg font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button id="clear-search-btn" onclick="clearSearch()" aria-label="ล้างคำค้นหา" class="hidden w-10 h-10 rounded-xl bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
                     </button>
                 </div>
 
-                <button onclick="openScannerModal()" aria-label="สแกนบาร์โค้ด" class="h-13 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 text-sm font-bold shrink-0 active:scale-95 transition shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button onclick="openScannerModal()" aria-label="สแกนบาร์โค้ด" class="h-14 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 text-base font-bold shrink-0 active:scale-95 transition shadow-sm">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
                     </svg>
                     <span>สแกน</span>
@@ -210,22 +210,22 @@
 
         <!-- Bottom Pagination Bar -->
         <footer id="pagination-bar" class="px-4 py-2.5 safe-bottom-bar border-t border-slate-200/70 dark:border-slate-800/80 bg-[var(--bg-surface)] shrink-0">
-            <div class="flex items-center justify-between gap-2">
-                <button id="prev-page-btn" onclick="changePage(-1)" class="h-13 px-4 rounded-2xl surface-card font-bold text-sm sm:text-base flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <div class="flex items-center justify-between gap-3">
+                <button id="prev-page-btn" onclick="changePage(-1)" class="h-14 px-6 rounded-2xl surface-card font-bold text-base sm:text-lg flex items-center gap-2 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                     </svg>
                     <span>ก่อนหน้า</span>
                 </button>
 
                 <div class="flex flex-col items-center justify-center gap-1">
-                    <span id="page-indicator" class="font-mono text-sm font-bold text-slate-800 dark:text-slate-100">หน้า 1 / 1</span>
+                    <span id="page-indicator" class="font-mono text-base font-bold text-slate-800 dark:text-slate-100">หน้า 1 / 1</span>
                     <div id="page-dots" class="flex items-center gap-1.5"></div>
                 </div>
 
-                <button id="next-page-btn" onclick="changePage(1)" class="h-13 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition shadow-sm">
+                <button id="next-page-btn" onclick="changePage(1)" class="h-14 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base sm:text-lg flex items-center gap-2 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition shadow-sm">
                     <span>ถัดไป</span>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                     </svg>
                 </button>
