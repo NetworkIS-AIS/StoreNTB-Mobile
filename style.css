@@ -1,3 +1,37 @@
+/* ... existing code ... */
+body {
+background-color: var(--bg-primary);
+color: var(--text-primary);
+transition: background-color 0.25s ease, color 0.25s ease;
+-webkit-tap-highlight-color: transparent;
+overscroll-behavior-y: none;
+padding-top: env(safe-area-inset-top, 0px);
+padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Account for mobile address bar, bottom navigation bar, and safe areas */
+.viewport-screen {
+height: 100vh;
+height: calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+height: calc(var(--app-vh, 1svh) * 100 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+.safe-area-inset {
+padding-top: max(1.5rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
+padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
+}
+
+.safe-bottom-bar {
+padding-bottom: max(0.625rem, calc(env(safe-area-inset-bottom, 0px) + 0.35rem));
+}
+
+.max-h-sheet {
+max-height: calc(var(--app-vh, 1svh) * 88 - env(safe-area-inset-bottom, 0px));
+}
+
+/* Minimalist surface card style with tactile active press feedback /
+/ ... existing code ... */
+
 /* Theme custom properties for smooth transitions between Light and Dark modes */
 :root {
 --bg-primary: #f8fafc;
