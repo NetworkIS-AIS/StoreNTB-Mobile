@@ -614,14 +614,11 @@ function goToPage(pageNum) {
 }
 
 // =====================================================================
-// RENDER VIEWPORT-FITTED SPARE PARTS LIST
+// RENDER SCROLLABLE SPARE PARTS LIST (5 ITEMS PER PAGE)
 // =====================================================================
 function renderPartsList() {
     const listEl = document.getElementById("parts-list");
     const emptyEl = document.getElementById("empty-state");
-    const countEl = document.getElementById("results-count");
-    const perPageBadge = document.getElementById("per-page-badge");
-    const resetBtn = document.getElementById("reset-filters-btn");
     const paginationBar = document.getElementById("pagination-bar");
 
     if (!listEl || !emptyEl || !paginationBar) return;
@@ -645,12 +642,6 @@ function renderPartsList() {
 
         return matchesStatus && matchesCat && matchesSearch;
     });
-
-    const isFiltered = state.searchQuery !== "" || state.statusFilter !== "all" || state.categoryFilter !== "all";
-    if (resetBtn) resetBtn.classList.toggle("hidden", !isFiltered);
-
-    if (countEl) countEl.textContent = `พบ ${filtered.length} รายการ`;
-    if (perPageBadge) perPageBadge.textContent = `แสดงหน้าละ ${state.itemsPerPage} รายการ`;
 
     if (filtered.length === 0) {
         listEl.innerHTML = "";
@@ -711,15 +702,16 @@ function renderPartsList() {
 
         const brandModelText = [item.brand, item.model].filter(Boolean).join(" / ") || "-";
         const articleDescText = item.description || item.name || "-";
+        const safeId = String(item.id).replace(/'/g, "\\'");
 
         return `
-        <article onclick="openDetailModal(${item.id})" class="surface-card rounded-2xl p-3 flex flex-col gap-2 cursor-pointer select-none">
-            <div class="flex items-center gap-3">
+        <article onclick="openDetailModal('${safeId}')" class="surface-card rounded-2xl p-3 flex flex-col gap-2 cursor-pointer select-none">
+            <div class="flex items-center gap-2.5">
                 <div class="w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-slate-200/70 dark:border-slate-700/70 bg-slate-100 dark:bg-slate-800">
                     ${renderPartMedia(item)}
                 </div>
 
-                <div class="flex-1 min-w-0">
+                <div class="flex-1 min-w-0 pr-1">
                     <!-- Row 1: article_id on top (without status badge) -->
                     <div class="flex items-center gap-2 mb-0.5">
                         <span class="font-mono text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-md truncate">
@@ -727,8 +719,8 @@ function renderPartsList() {
                         </span>
                     </div>
 
-                    <!-- Row 2: short_name kept as before -->
-                    <h2 class="font-bold text-base sm:text-lg leading-snug line-clamp-1 mb-0.5">
+                    <!-- Row 2: short_name widened -->
+                    <h2 class="font-bold text-base sm:text-lg leading-snug line-clamp-2 mb-0.5">
                         ${item.name}
                     </h2>
 
@@ -738,13 +730,11 @@ function renderPartsList() {
                     </div>
                 </div>
 
-                <div class="shrink-0 flex flex-col items-end justify-center self-stretch pl-2.5 border-l border-slate-100 dark:border-slate-800 min-w-[70px]">
+                <!-- Right Column: Enlarged stock quantity without unit label -->
+                <div class="shrink-0 flex flex-col items-end justify-center self-stretch pl-2 border-l border-slate-100 dark:border-slate-800 min-w-[60px]">
                     <div class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">คงเหลือ</div>
-                    <div class="font-mono text-2xl sm:text-3xl font-bold leading-tight ${qtyColorClass}">
+                    <div class="font-mono text-3xl sm:text-4xl font-bold leading-none mt-1 ${qtyColorClass}">
                         ${item.stock}
-                    </div>
-                    <div class="text-xs font-bold text-slate-600 dark:text-slate-300">
-                        ${item.unit}
                     </div>
                 </div>
             </div>
@@ -762,9 +752,9 @@ function renderPartsList() {
 // 2-PAGE SPARE PART DETAIL BOTTOM SHEET MODAL
 // =====================================================================
 function openDetailModal(partId) {
-    const item = INVENTORY_DATA.find(p => p.id === partId);
+    const item = INVENTORY_DATA.find(p => String(p.id) === String(partId));
     if (!item) return;
-    state.selectedPartId = partId;
+    state.selectedPartId = item.id;
     state.modalPage = 1;
 
     renderModalPage();
@@ -790,11 +780,12 @@ function setModalPage(pageNum) {
 }
 
 function renderModalPage() {
-    const item = INVENTORY_DATA.find(p => p.id === state.selectedPartId);
+    const item = INVENTORY_DATA.find(p => String(p.id) === String(state.selectedPartId));
     if (!item) return;
 
     const page = state.modalPage;
     const status = getStockStatus(item);
+    const safeId = String(item.id).replace(/'/g, "\\'");
 
     const stepTitles = {
         1: "ภาพรวม สต็อก และชั้นวาง",
@@ -889,7 +880,7 @@ function renderModalPage() {
 
         contentEl.innerHTML = `
             <div class="flex flex-col items-center text-center my-auto">
-                <div onclick="openImageZoom(${item.id})" class="relative w-32 h-32 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm cursor-zoom-in mb-3 bg-slate-100 dark:bg-slate-800">
+                <div onclick="openImageZoom('${safeId}')" class="relative w-32 h-32 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm cursor-zoom-in mb-3 bg-slate-100 dark:bg-slate-800">
                     ${renderPartMedia(item)}
                     <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-slate-900/80 text-white text-xs font-semibold flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -963,7 +954,7 @@ function renderModalPage() {
            </button>`;
 
     const actionBtnHTML = `
-        <button onclick="requestSparePart(${item.id})" class="flex-1 h-14 px-4 rounded-2xl font-bold text-base sm:text-lg flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+        <button onclick="requestSparePart('${safeId}')" class="flex-1 h-14 px-4 rounded-2xl font-bold text-base sm:text-lg flex items-center justify-center gap-2 transition active:scale-[0.98] ${
             isOutOfStock
             ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-lg shadow-amber-600/20'
             : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/25'
@@ -999,7 +990,7 @@ function closeDetailModal() {
 // STOCK REQUEST / RESERVATION & SUPABASE ONHAND UPDATE
 // =====================================================================
 async function requestSparePart(partId) {
-    const item = INVENTORY_DATA.find(p => p.id === partId);
+    const item = INVENTORY_DATA.find(p => String(p.id) === String(partId));
     if (!item) return;
 
     if (item.stock > 0) {
@@ -1037,7 +1028,7 @@ async function requestSparePart(partId) {
 // ZOOM, SCANNER, CLIPBOARD & TOAST HELPERS
 // =====================================================================
 function openImageZoom(partId) {
-    const item = INVENTORY_DATA.find(p => p.id === partId);
+    const item = INVENTORY_DATA.find(p => String(p.id) === String(partId));
     if (!item) return;
 
     document.getElementById("zoomed-image-container").innerHTML = renderPartMedia(item, "max-h-[65vh] mx-auto object-contain");
