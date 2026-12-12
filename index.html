@@ -2,7 +2,7 @@
 <html lang="th" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>คลังอะไหล่ช่าง (SparePart Hub)</title>
     
     <!-- Google Fonts: IBM Plex Sans Thai & JetBrains Mono -->
@@ -39,12 +39,12 @@
     <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="antialiased selection:bg-blue-500 selection:text-white min-h-screen flex flex-col">
+<body class="antialiased selection:bg-blue-500 selection:text-white min-h-dvh flex flex-col">
 
     <!-- ===================================================================== -->
     <!-- 1. LANDING / WELCOME SCREEN (No Login, Large Touch Target CTA)       -->
     <!-- ===================================================================== -->
-    <section id="landing-screen" class="flex-1 flex flex-col justify-between max-w-2xl w-full mx-auto px-5 py-6">
+    <section id="landing-screen" class="flex-1 flex flex-col justify-between max-w-2xl w-full mx-auto px-5 py-6 safe-area-inset">
         <!-- Top Bar: System Tag & Light/Dark Theme Toggle -->
         <div class="flex items-center justify-between">
             <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
@@ -112,7 +112,7 @@
     <!-- ===================================================================== -->
     <!-- 2. INVENTORY SEARCH & VIEWPORT-FITTED PAGINATED LIST SCREEN         -->
     <!-- ===================================================================== -->
-    <section id="inventory-screen" class="hidden flex-col h-dvh max-w-2xl w-full mx-auto overflow-hidden">
+    <section id="inventory-screen" class="hidden flex-col viewport-screen max-w-2xl w-full mx-auto overflow-hidden">
         <!-- Sticky Top Search & Filter Header -->
         <header id="inventory-header" class="px-4 pt-3 pb-2 space-y-2.5 shrink-0 bg-[var(--bg-primary)]">
             <div class="flex items-center justify-between gap-2">
@@ -220,7 +220,7 @@
         </main>
 
         <!-- Bottom Pagination Bar -->
-        <footer id="pagination-bar" class="px-4 py-2.5 border-t border-slate-200/70 dark:border-slate-800/80 bg-[var(--bg-surface)] shrink-0">
+        <footer id="pagination-bar" class="px-4 py-2.5 safe-bottom-bar border-t border-slate-200/70 dark:border-slate-800/80 bg-[var(--bg-surface)] shrink-0">
             <div class="flex items-center justify-between gap-2">
                 <button id="prev-page-btn" onclick="changePage(-1)" class="h-12 px-4 rounded-2xl surface-card font-bold text-xs sm:text-sm flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -250,7 +250,7 @@
     <div id="detail-modal" class="hidden fixed inset-0 z-40 flex flex-col justify-end">
         <div id="modal-backdrop" onclick="closeDetailModal()" class="modal-backdrop opacity-0 fixed inset-0 bg-slate-950/60 backdrop-blur-[2px]"></div>
 
-        <div id="bottom-sheet" class="bottom-sheet closed relative z-10 max-w-2xl w-full mx-auto h-[88dvh] rounded-t-3xl surface-card border-b-0 flex flex-col overflow-hidden">
+        <div id="bottom-sheet" class="bottom-sheet closed relative z-10 max-w-2xl w-full mx-auto max-h-sheet h-[84dvh] rounded-t-3xl surface-card border-b-0 flex flex-col overflow-hidden">
             <!-- Handle & Top Header -->
             <div class="px-4 pt-3 pb-2 border-b border-slate-100 dark:border-slate-800 shrink-0">
                 <div class="w-11 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-2.5"></div>
@@ -289,7 +289,7 @@
             </div>
 
             <!-- Modal Action Footer -->
-            <div id="modal-actions" class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-[var(--bg-surface)] flex items-center gap-2.5 shrink-0">
+            <div id="modal-actions" class="px-4 py-3 safe-bottom-bar border-t border-slate-100 dark:border-slate-800 bg-[var(--bg-surface)] flex items-center gap-2.5 shrink-0">
                 <!-- Populated dynamically by renderModalPage() -->
             </div>
         </div>
