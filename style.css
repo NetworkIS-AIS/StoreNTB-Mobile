@@ -1,61 +1,70 @@
-/* =====================================================================
-COLOR DESIGN TOKENS (LIGHT & DARK MODE)
-===================================================================== */
 :root {
 --bg-primary: #f8fafc;
 --bg-surface: #ffffff;
 --text-primary: #0f172a;
 --text-secondary: #475569;
---border-subtle: #e2e8f0;
---app-vh: 1vh;
+--border-color: #e2e8f0;
+--accent: #2563eb;
+--app-vh: 100svh;
 }
 
 html.dark {
 --bg-primary: #0b1120;
---bg-surface: #111827;
+--bg-surface: #131c31;
 --text-primary: #f8fafc;
---text-secondary: #cbd5e1;
---border-subtle: #1e293b;
+--text-secondary: #94a3b8;
+--border-color: #1e293b;
+--accent: #3b82f6;
+}
+
+html, body {
+height: 100%;
+margin: 0;
+padding: 0;
 }
 
 body {
 background-color: var(--bg-primary);
 color: var(--text-primary);
+font-family: 'Prompt', sans-serif;
 font-size: 16px;
 line-height: 1.45;
 transition: background-color 0.25s ease, color 0.25s ease;
 -webkit-tap-highlight-color: transparent;
-overscroll-behavior-y: none;
-padding-top: env(safe-area-inset-top, 0px);
-padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Account for mobile browser address bars, bottom navigation bars, and safe areas */
+/* Safe viewport height accounting for mobile browser address bar & bottom navigation bar */
 .viewport-screen {
-height: calc(var(--app-vh, 1svh) * 100 - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-max-height: calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+height: 100vh;
+height: 100svh;
+height: var(--app-vh, 100svh);
+padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-area-inset {
+padding-top: max(1.25rem, env(safe-area-inset-top, 0px));
+padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
 }
 
 .safe-bottom-bar {
-padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
+padding-bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
 }
 
 .max-h-sheet {
-max-height: calc(var(--app-vh, 1svh) * 86 - env(safe-area-inset-bottom, 0px));
+max-height: calc(var(--app-vh, 100svh) - max(0.75rem, env(safe-area-inset-top, 0px)));
 }
 
-/* Minimalist Card Styling */
 .surface-card {
 background-color: var(--bg-surface);
-border: 1px solid var(--border-subtle);
-box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+border: 1px solid var(--border-color);
+transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.12s ease;
 }
 
-html.dark .surface-card {
-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+.surface-card:active {
+transform: scale(0.99);
 }
 
-/* Hide scrollbars on horizontal filter pills while keeping touch scroll */
+/* Hide scrollbars cleanly for horizontal filter chips */
 .no-scrollbar::-webkit-scrollbar {
 display: none;
 }
@@ -65,9 +74,13 @@ display: none;
 scrollbar-width: none;
 }
 
-/* Bottom Sheet Smooth Slide Animation */
+/* Smooth modal transitions */
+.modal-backdrop {
+transition: opacity 0.22s ease;
+}
+
 .bottom-sheet {
-transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .bottom-sheet.closed {
@@ -78,22 +91,12 @@ transform: translateY(100%);
 transform: translateY(0);
 }
 
-.modal-backdrop {
-transition: opacity 0.22s ease;
-}
-
-/* Simulated Barcode Laser Scan Animation */
-@keyframes scanBeam {
-0%, 100% {
-top: 12%;
-opacity: 0.9;
-}
-50% {
-top: 84%;
-opacity: 0.45;
-}
+/* Subtle scanner laser animation */
+@keyframes scanline {
+0%, 100% { top: 15%; }
+50% { top: 82%; }
 }
 
 .scanner-laser {
-animation: scanBeam 2s ease-in-out infinite;
+animation: scanline 2.2s ease-in-out infinite;
 }
