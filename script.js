@@ -477,25 +477,15 @@ function renderCategoryFilters() {
     const buttons = [
         `<button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill h-10 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
             state.categoryFilter === "all"
-                ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
-                : "surface-card text-slate-600 dark:text-slate-300"
-        }">ทุกหมวดหมู่</button>`,
-        ...uniqueGroups.map(group => {
-            const active = state.categoryFilter === group;
-            const escapedAttr = group.replace(/"/g, "&quot;");
-            const escapedArg = group.replace(/'/g, "\\'");
-            return `<button onclick="setCategoryFilter('${escapedArg}')" data-cat="${escapedAttr}" class="cat-pill h-10 px-3.5 rounded-xl text-xs font-medium whitespace-nowrap transition ${
-                active
-                    ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 font-semibold"
-                    : "surface-card text-slate-600 dark:text-slate-300"
-            }">${group}</button>`;
-        })
-    ];
-
-    barEl.innerHTML = buttons.join("");
+function syncViewportMetrics() {
+    const vvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const effectiveHeight = Math.min(window.innerHeight || vvHeight, vvHeight);
+    document.documentElement.style.setProperty("--app-vh", `${effectiveHeight * 0.01}px`);
+    return effectiveHeight;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    syncViewportMetrics();
     initTheme();
     renderCategoryFilters();
     updateWelcomeStats();
@@ -505,7 +495,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 let resizeTimer;
-window.addEventListener("resize", () => {
+function scheduleViewportRecalc() {
+    syncViewportMetrics();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
         const invScreen = document.getElementById("inventory-screen");
@@ -514,22 +505,31 @@ window.addEventListener("resize", () => {
             renderPartsList();
         }
     }, 80);
-});
+}
+
+window.addEventListener("resize", scheduleViewportRecalc);
+if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", scheduleViewportRecalc);
+    window.visualViewport.addEventListener("scroll", scheduleViewportRecalc);
+}
 
 // =====================================================================
 // DYNAMIC VIEWPORT-HEIGHT CALCULATION FOR ITEMS PER PAGE
 // =====================================================================
 function calculateItemsPerPage() {
-    const viewportHeight = window.innerHeight;
+    const viewportHeight = syncViewportMetrics();
     const headerEl = document.getElementById("inventory-header");
     const resultsBarEl = document.getElementById("results-bar");
     const paginationBarEl = document.getElementById("pagination-bar");
+    const invScreenEl = document.getElementById("inventory-screen");
 
+    const screenHeight = invScreenEl && invScreenEl.clientHeight ? invScreenEl.clientHeight : viewportHeight;
     const headerHeight = headerEl && headerEl.offsetHeight ? headerEl.offsetHeight : 210;
     const resultsHeight = resultsBarEl && resultsBarEl.offsetHeight ? resultsBarEl.offsetHeight : 36;
-    const footerHeight = paginationBarEl && paginationBarEl.offsetHeight ? paginationBarEl.offsetHeight : 72;
+    const footerHeight = paginationBarEl && paginationBarEl.offsetHeight ? paginationBarEl.offsetHeight : 84;
 
-    const availableHeight = viewportHeight - headerHeight - resultsHeight - footerHeight - 12;
+    // Reserve extra safety margin (20px) for visible address bar / bottom navigation chrome
+    const availableHeight = screenHeight - headerHeight - resultsHeight - footerHeight - 20;
     const estimatedCardSlotHeight = 114;
     const calculated = Math.floor((availableHeight + 10) / estimatedCardSlotHeight);
 
