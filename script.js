@@ -229,6 +229,7 @@ function normalizeInventoryRow(row, index = 0) {
         article_id: rawId,
         sku,
         name: displayName,
+        description: desc || displayName,
         category: groupName,
         brand,
         model,
@@ -251,7 +252,8 @@ const FALLBACK_INVENTORY_DATA = [
         id: 1,
         article_id: 1,
         sku: "SKF-6205-2RS",
-        name: "ลูกปืนเม็ดกลมตลับ SKF 6205-2RS ฝายาง 2 ข้าง",
+        name: "ลูกปืนเม็ดกลมตลับ SKF 6205-2RS",
+        description: "ลูกปืนเม็ดกลมตลับ 25x52x15 mm ฝายางกันฝุ่น 2 ข้าง",
         category: "เครื่องกล/ลูกปืน",
         brand: "SKF",
         model: "6205-2RS1/C3",
@@ -276,7 +278,8 @@ const FALLBACK_INVENTORY_DATA = [
         id: 2,
         article_id: 2,
         sku: "SMC-SY5120-5LZD",
-        name: "โซลินอยด์วาล์ว 5/2 ทาง SMC SY5120 24VDC",
+        name: "โซลินอยด์วาล์ว 5/2 ทาง SMC SY5120",
+        description: "โซลินอยด์วาล์วควบคุมลม 5/2 ทาง แรงดัน 24V DC",
         category: "นิวเมติกส์/ไฮดรอลิก",
         brand: "SMC",
         model: "SY5120-5LZD-01",
@@ -301,7 +304,8 @@ const FALLBACK_INVENTORY_DATA = [
         id: 3,
         article_id: 3,
         sku: "GAT-3VX-500-BELT",
-        name: "สายพานร่องวี Gates 3VX500 สายพานส่งกำลัง",
+        name: "สายพานร่องวี Gates 3VX500",
+        description: "สายพานร่องวีขนาด 3VX ความยาวรอบวง 50 นิ้ว",
         category: "เครื่องกล/ลูกปืน",
         brand: "Gates",
         model: "3VX500",
@@ -326,7 +330,8 @@ const FALLBACK_INVENTORY_DATA = [
         id: 4,
         article_id: 4,
         sku: "OMR-E2E-X5ME1",
-        name: "พร็อกซิมิตี้เซนเซอร์ Omron E2E M12 ระยะ 5mm",
+        name: "พร็อกซิมิตี้เซนเซอร์ Omron E2E",
+        description: "เซนเซอร์ตรวจจับโลหะ M12 NPN NO ระยะ 5mm",
         category: "เซนเซอร์",
         brand: "Omron",
         model: "E2E-X5ME1-Z",
@@ -351,7 +356,8 @@ const FALLBACK_INVENTORY_DATA = [
         id: 5,
         article_id: 5,
         sku: "SCH-LC1D25-M7",
-        name: "แมกเนติกคอนแทคเตอร์ Schneider 25A คอยล์ 220VAC",
+        name: "แมกเนติกคอนแทคเตอร์ Schneider 25A",
+        description: "คอนแทคเตอร์ 3 เฟส 25A คอยล์ 220V AC",
         category: "ไฟฟ้า/คอนโทรล",
         brand: "Schneider",
         model: "LC1D25M7",
@@ -376,7 +382,8 @@ const FALLBACK_INVENTORY_DATA = [
         id: 6,
         article_id: 6,
         sku: "NOK-TC-35-52-8",
-        name: "ซีลกันน้ำมัน NOK TC 35x52x8 NBR",
+        name: "ซีลกันน้ำมัน NOK TC 35x52x8",
+        description: "ซีลกันน้ำมันเพลา 35x52x8 mm วัสดุ NBR",
         category: "เครื่องกล/ลูกปืน",
         brand: "NOK",
         model: "TC 35x52x8",
@@ -407,7 +414,7 @@ let state = {
     statusFilter: "all",
     categoryFilter: "all",
     currentPage: 1,
-    itemsPerPage: 4,
+    itemsPerPage: 5,
     selectedPartId: null,
     modalPage: 1,
     isLoading: false,
@@ -465,97 +472,11 @@ async function fetchInventoryFromSupabase(showFeedback = false) {
 }
 
 // =====================================================================
-// DYNAMIC CATEGORY FILTERS & VIEWPORT SYNC
-// =====================================================================
-function renderCategoryFilters() {
-    const barEl = document.getElementById("category-filter-bar");
-    if (!barEl) return;
-
-    const uniqueGroups = Array.from(
-        new Set(INVENTORY_DATA.map(item => item.category).filter(Boolean))
-    );
-
-    if (state.categoryFilter !== "all" && !uniqueGroups.includes(state.categoryFilter)) {
-        state.categoryFilter = "all";
-    }
-
-    const buttons = [
-        `<button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition ${
-            state.categoryFilter === "all"
-                ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
-                : "surface-card text-slate-700 dark:text-slate-200"
-        }">ทุกหมวดหมู่</button>`,
-        ...uniqueGroups.map(group => {
-            const safeAttr = String(group).replace(/'/g, "&#39;");
-            const isActive = state.categoryFilter === group;
-            return `<button onclick="setCategoryFilter('${safeAttr}')" data-cat="${safeAttr}" class="cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition ${
-                isActive
-                    ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
-                    : "surface-card text-slate-700 dark:text-slate-200"
-            }">${group}</button>`;
-        })
-    ];
-
-    barEl.innerHTML = buttons.join("");
-}
-
-function syncViewportMetrics() {
-    const vvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    const effectiveHeight = Math.min(window.innerHeight || vvHeight, vvHeight);
-    document.documentElement.style.setProperty("--app-vh", `${effectiveHeight * 0.01}px`);
-    return effectiveHeight;
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-    syncViewportMetrics();
-    initTheme();
-    renderCategoryFilters();
-    updateWelcomeStats();
-    calculateItemsPerPage();
-    renderPartsList();
-    fetchInventoryFromSupabase(false);
-});
-
-let resizeTimer;
-function scheduleViewportRecalc() {
-    syncViewportMetrics();
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-        const invScreen = document.getElementById("inventory-screen");
-        if (invScreen && !invScreen.classList.contains("hidden")) {
-            calculateItemsPerPage();
-            renderPartsList();
-        }
-    }, 80);
-}
-
-window.addEventListener("resize", scheduleViewportRecalc);
-if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", scheduleViewportRecalc);
-    window.visualViewport.addEventListener("scroll", scheduleViewportRecalc);
-}
-
-// =====================================================================
-// DYNAMIC VIEWPORT-HEIGHT CALCULATION FOR ITEMS PER PAGE
+// FIXED ITEMS PER PAGE (5 ITEMS PER PAGE)
 // =====================================================================
 function calculateItemsPerPage() {
-    const viewportHeight = syncViewportMetrics();
-    const headerEl = document.getElementById("inventory-header");
-    const resultsBarEl = document.getElementById("results-bar");
-    const paginationBarEl = document.getElementById("pagination-bar");
-    const invScreenEl = document.getElementById("inventory-screen");
-
-    const screenHeight = invScreenEl && invScreenEl.clientHeight ? invScreenEl.clientHeight : viewportHeight;
-    const headerHeight = headerEl && headerEl.offsetHeight ? headerEl.offsetHeight : 220;
-    const resultsHeight = resultsBarEl && resultsBarEl.offsetHeight ? resultsBarEl.offsetHeight : 38;
-    const footerHeight = paginationBarEl && paginationBarEl.offsetHeight ? paginationBarEl.offsetHeight : 88;
-
-    // Reserve extra safety margin (20px) for visible address bar / bottom navigation chrome
-    const availableHeight = screenHeight - headerHeight - resultsHeight - footerHeight - 20;
-    const estimatedCardSlotHeight = 122;
-    const calculated = Math.floor((availableHeight + 10) / estimatedCardSlotHeight);
-
-    state.itemsPerPage = Math.max(2, Math.min(7, calculated));
+    syncViewportMetrics();
+    state.itemsPerPage = 5;
 }
 
 // =====================================================================
@@ -712,7 +633,11 @@ function renderPartsList() {
 
         const q = state.searchQuery;
         const matchesSearch = !q ||
+            String(item.article_id).toLowerCase().includes(q) ||
             item.name.toLowerCase().includes(q) ||
+            (item.description && item.description.toLowerCase().includes(q)) ||
+            (item.brand && item.brand.toLowerCase().includes(q)) ||
+            (item.model && item.model.toLowerCase().includes(q)) ||
             item.sku.toLowerCase().includes(q) ||
             item.shelf.toLowerCase().includes(q) ||
             item.zone.toLowerCase().includes(q) ||
@@ -774,62 +699,59 @@ function renderPartsList() {
 
     listEl.innerHTML = pageItems.map(item => {
         const status = getStockStatus(item);
-
-        let badgeHTML = "";
         let qtyColorClass = "";
 
         if (status === "in_stock") {
-            badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>พร้อมเบิก
-            </span>`;
             qtyColorClass = "text-emerald-600 dark:text-emerald-400";
         } else if (status === "low_stock") {
-            badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>ใกล้หมด
-            </span>`;
             qtyColorClass = "text-amber-600 dark:text-amber-400";
         } else {
-            badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span>หมดสต็อก
-            </span>`;
             qtyColorClass = "text-rose-600 dark:text-rose-400";
         }
 
+        const brandModelText = [item.brand, item.model].filter(Boolean).join(" / ") || "-";
+        const articleDescText = item.description || item.name || "-";
+
         return `
-        <article onclick="openDetailModal(${item.id})" class="surface-card rounded-2xl p-3.5 flex items-center gap-3.5 cursor-pointer select-none h-[112px]">
-            <div class="w-20 h-20 shrink-0 rounded-xl overflow-hidden border border-slate-200/70 dark:border-slate-700/70 bg-slate-100 dark:bg-slate-800">
-                ${renderPartMedia(item)}
+        <article onclick="openDetailModal(${item.id})" class="surface-card rounded-2xl p-3 flex flex-col gap-2 cursor-pointer select-none">
+            <div class="flex items-center gap-3">
+                <div class="w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-slate-200/70 dark:border-slate-700/70 bg-slate-100 dark:bg-slate-800">
+                    ${renderPartMedia(item)}
+                </div>
+
+                <div class="flex-1 min-w-0">
+                    <!-- Row 1: article_id on top (without status badge) -->
+                    <div class="flex items-center gap-2 mb-0.5">
+                        <span class="font-mono text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-md truncate">
+                            ${item.article_id}
+                        </span>
+                    </div>
+
+                    <!-- Row 2: short_name kept as before -->
+                    <h2 class="font-bold text-base sm:text-lg leading-snug line-clamp-1 mb-0.5">
+                        ${item.name}
+                    </h2>
+
+                    <!-- Row 3: brand / model -->
+                    <div class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 truncate">
+                        ${brandModelText}
+                    </div>
+                </div>
+
+                <div class="shrink-0 flex flex-col items-end justify-center self-stretch pl-2.5 border-l border-slate-100 dark:border-slate-800 min-w-[70px]">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">คงเหลือ</div>
+                    <div class="font-mono text-2xl sm:text-3xl font-bold leading-tight ${qtyColorClass}">
+                        ${item.stock}
+                    </div>
+                    <div class="text-xs font-bold text-slate-600 dark:text-slate-300">
+                        ${item.unit}
+                    </div>
+                </div>
             </div>
 
-            <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="font-mono text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-md truncate">
-                        ${item.sku}
-                    </span>
-                    ${badgeHTML}
-                </div>
-
-                <h2 class="font-bold text-base sm:text-lg leading-snug line-clamp-1 mb-1">
-                    ${item.name}
-                </h2>
-
-                <div class="flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300">
-                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    </svg>
-                    <span class="truncate">${item.shelf}</span>
-                </div>
-            </div>
-
-            <div class="shrink-0 flex flex-col items-end justify-center self-stretch pl-3 border-l border-slate-100 dark:border-slate-800 min-w-[76px]">
-                <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">คงเหลือ</div>
-                <div class="font-mono text-3xl font-bold leading-tight ${qtyColorClass}">
-                    ${item.stock}
-                </div>
-                <div class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
-                    ${item.unit}
-                </div>
+            <!-- Bottom Row: article_desc full width under image and details -->
+            <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-1 pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
+                ${articleDescText}
             </div>
         </article>
         `;
