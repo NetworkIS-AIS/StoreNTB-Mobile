@@ -1,0 +1,89 @@
+/* Theme custom properties for smooth transitions between Light and Dark modes */
+:root {
+--bg-primary: #f8fafc;
+--bg-surface: #ffffff;
+--bg-subtle: #f1f5f9;
+--text-primary: #0f172a;
+--text-secondary: #475569;
+--text-muted: #94a3b8;
+--border-color: #e2e8f0;
+--accent-color: #2563eb;
+--accent-hover: #1d4ed8;
+--shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+--shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+}
+
+html.dark {
+--bg-primary: #090d16;
+--bg-surface: #111827;
+--bg-subtle: #1e293b;
+--text-primary: #f8fafc;
+--text-secondary: #cbd5e1;
+--text-muted: #64748b;
+--border-color: #1e293b;
+--accent-color: #3b82f6;
+--accent-hover: #60a5fa;
+--shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+--shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.45);
+}
+
+body {
+background-color: var(--bg-primary);
+color: var(--text-primary);
+transition: background-color 0.25s ease, color 0.25s ease;
+-webkit-tap-highlight-color: transparent;
+overscroll-behavior-y: none;
+}
+
+/* Minimalist surface card style with tactile active press feedback */
+.surface-card {
+background-color: var(--bg-surface);
+border: 1px solid var(--border-color);
+box-shadow: var(--shadow-sm);
+transition: transform 0.15s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.surface-card:active {
+transform: scale(0.985);
+}
+
+/* Hide scrollbars on horizontal filter bars while preserving scroll behavior */
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+
+/* Bottom sheet drawer and backdrop transitions */
+.modal-backdrop {
+transition: opacity 0.25s ease;
+}
+
+.bottom-sheet {
+transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bottom-sheet.closed {
+transform: translateY(100%);
+}
+
+.bottom-sheet.open {
+transform: translateY(0);
+}
+
+/* Simulated barcode scanner laser sweep animation */
+@keyframes scanLine {
+0%, 100% {
+top: 15%;
+}
+50% {
+top: 85%;
+}
+}
+
+.scanner-laser {
+animation: scanLine 2s ease-in-out infinite;
+}
