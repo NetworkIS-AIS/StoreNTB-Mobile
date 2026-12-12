@@ -1097,3 +1097,55 @@ function showToast(message) {
         toast.classList.add("opacity-0", "translate-y-4");
     }, 3000);
 }
+
+// =====================================================================
+// VIEWPORT METRICS & CATEGORY FILTER INITIALIZATION
+// =====================================================================
+function syncViewportMetrics() {
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty("--app-vh", `${vh}px`);
+}
+
+function renderCategoryFilters() {
+    const bar = document.getElementById("category-filter-bar");
+    if (!bar) return;
+
+    const categories = Array.from(
+        new Set(INVENTORY_DATA.map(item => item.category).filter(Boolean))
+    );
+
+    const allBtnClass = state.categoryFilter === "all"
+        ? "cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
+        : "cat-pill h-10 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition surface-card text-slate-700 dark:text-slate-200";
+
+    const buttonsHTML = [
+        `<button onclick="setCategoryFilter('all')" data-cat="all" class="${allBtnClass}">ทุกหมวดหมู่</button>`,
+        ...categories.map(cat => {
+            const safeCat = cat.replace(/'/g, "\\'");
+            const isSelected = state.categoryFilter === cat;
+            const cls = isSelected
+                ? "cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
+                : "cat-pill h-10 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition surface-card text-slate-700 dark:text-slate-200";
+            return `<button onclick="setCategoryFilter('${safeCat}')" data-cat="${cat}" class="${cls}">${cat}</button>`;
+        })
+    ];
+
+    bar.innerHTML = buttonsHTML.join("");
+}
+
+// =====================================================================
+// APPLICATION BOOTSTRAP
+// =====================================================================
+window.addEventListener("DOMContentLoaded", () => {
+    initTheme();
+    syncViewportMetrics();
+    renderCategoryFilters();
+    updateWelcomeStats();
+    renderPartsList();
+    fetchInventoryFromSupabase(false);
+});
+
+window.addEventListener("resize", syncViewportMetrics);
+if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncViewportMetrics);
+}
