@@ -260,15 +260,16 @@ const FALLBACK_INVENTORY_DATA = [
         zone: "Zone A",
         shelf_id: "Zone A",
         shelf_row: "ชั้น 1 / ช่อง 2",
-        shelf: "Zone A / ชั้น ชั้น 1 / ช่อง 2",
+        shelf: "Zone A / ชั้น 1 / ช่อง 2",
         stock: 14,
         minStock: 4,
         unit: "ตลับ",
         illustration: "bearing",
         specs: {
-            "ขนาดรูใน x โตนอก x หนา": "25 x 52 x 15 mm",
-            "ประเภทฝาปิด": "ฝายางกันฝุ่น/กันน้ำ 2 ข้าง (2RS)",
-            "เครื่องจักรที่ใช้ร่วมกัน": "ชุดลูกกลิ้งลำเลียง Conveyor Line 1"
+            "รายละเอียดอะไหล่": "ลูกปืนเม็ดกลมตลับ 25x52x15 mm ฝายางกันฝุ่น 2 ข้าง",
+            "ยี่ห้อ (Brand)": "SKF",
+            "รุ่น (Model)": "6205-2RS1/C3",
+            "ตำแหน่งจัดเก็บ": "Zone A • ชั้น 1 / ช่อง 2"
         }
     },
     {
@@ -284,15 +285,16 @@ const FALLBACK_INVENTORY_DATA = [
         zone: "Zone B",
         shelf_id: "Zone B",
         shelf_row: "ชั้น 2 / กล่อง 4",
-        shelf: "Zone B / ชั้น ชั้น 2 / กล่อง 4",
+        shelf: "Zone B / ชั้น 2 / กล่อง 4",
         stock: 3,
         minStock: 4,
         unit: "ตัว",
         illustration: "valve",
         specs: {
-            "แรงดันใช้งาน": "24V DC (0.15 - 0.7 MPa)",
-            "ขนาดเกลียวพอร์ต": "Rc 1/8 นิ้ว",
-            "เครื่องจักรที่ใช้ร่วมกัน": "เครื่องแพ็กอัตโนมัติ Auto Packer #2"
+            "รายละเอียดอะไหล่": "โซลินอยด์วาล์วควบคุมลม 5/2 ทาง แรงดัน 24V DC",
+            "ยี่ห้อ (Brand)": "SMC",
+            "รุ่น (Model)": "SY5120-5LZD-01",
+            "ตำแหน่งจัดเก็บ": "Zone B • ชั้น 2 / กล่อง 4"
         }
     },
     {
@@ -314,9 +316,10 @@ const FALLBACK_INVENTORY_DATA = [
         unit: "เส้น",
         illustration: "belt",
         specs: {
-            "ความยาวรอบวง": "50 นิ้ว (1,270 mm)",
-            "หน้าตัดสายพาน": "3VX (กว้าง 9.5 mm x สูง 8 mm)",
-            "เครื่องจักรที่ใช้ร่วมกัน": "พัดลมระบายอากาศ Exhaust Fan โซนผลิต"
+            "รายละเอียดอะไหล่": "สายพานร่องวีขนาด 3VX ความยาวรอบวง 50 นิ้ว",
+            "ยี่ห้อ (Brand)": "Gates",
+            "รุ่น (Model)": "3VX500",
+            "ตำแหน่งจัดเก็บ": "Zone C • ราวแขวน 2"
         }
     },
     {
@@ -332,15 +335,16 @@ const FALLBACK_INVENTORY_DATA = [
         zone: "Zone B",
         shelf_id: "Zone B",
         shelf_row: "ชั้น 1 / กล่อง 7",
-        shelf: "Zone B / ชั้น ชั้น 1 / กล่อง 7",
+        shelf: "Zone B / ชั้น 1 / กล่อง 7",
         stock: 0,
         minStock: 3,
         unit: "ตัว",
         illustration: "sensor",
         specs: {
-            "ระยะตรวจจับ": "5 mm ±10%",
-            "เอาต์พุต / แรงดันไฟ": "NPN NO / 12-24VDC",
-            "เครื่องจักรที่ใช้ร่วมกัน": "ชุดตรวจสอบตำแหน่งหัวจับ Robot Arm #1"
+            "รายละเอียดอะไหล่": "เซนเซอร์ตรวจจับโลหะ M12 NPN NO ระยะ 5mm",
+            "ยี่ห้อ (Brand)": "Omron",
+            "รุ่น (Model)": "E2E-X5ME1-Z",
+            "ตำแหน่งจัดเก็บ": "Zone B • ชั้น 1 / กล่อง 7"
         }
     },
     {
@@ -356,16 +360,16 @@ const FALLBACK_INVENTORY_DATA = [
         zone: "Zone B",
         shelf_id: "Zone B",
         shelf_row: "ชั้น 3 / กล่อง 1",
-        shelf: "Zone B / ชั้น ชั้น 3 / กล่อง 1",
+        shelf: "Zone B / ชั้น 3 / กล่อง 1",
         stock: 6,
         minStock: 2,
         unit: "ตัว",
         illustration: "contactor",
         specs: {
-            "พิกัดกระแส AC-3": "25A (11 kW @ 400V)",
-            "แรงดันคอยล์": "220V AC 50/60Hz",
-            "หน้าสัมผัสช่วย": "1NO + 1NC ในตัว",
-            "เครื่องจักรที่ใช้ร่วมกัน": "ตู้คอนโทรลปั๊มน้ำหล่อเย็น Chiller"
+            "รายละเอียดอะไหล่": "คอนแทคเตอร์ 3 เฟส 25A คอยล์ 220V AC",
+            "ยี่ห้อ (Brand)": "Schneider",
+            "รุ่น (Model)": "LC1D25M7",
+            "ตำแหน่งจัดเก็บ": "Zone B • ชั้น 3 / กล่อง 1"
         }
     },
     {
@@ -387,9 +391,10 @@ const FALLBACK_INVENTORY_DATA = [
         unit: "ชิ้น",
         illustration: "seal",
         specs: {
-            "ขนาด (ใน x นอก x หนา)": "35 x 52 x 8 mm",
-            "วัสดุยาง": "NBR (ทนน้ำมันเครื่องและจาระบี)",
-            "เครื่องจักรที่ใช้ร่วมกัน": "ชุดเกียร์ทดรอบ Gearbox Conveyor"
+            "รายละเอียดอะไหล่": "ซีลกันน้ำมันเพลา 35x52x8 mm วัสดุ NBR",
+            "ยี่ห้อ (Brand)": "NOK",
+            "รุ่น (Model)": "TC 35x52x8",
+            "ตำแหน่งจัดเก็บ": "Zone A • Shelf A-04 / ลิ้นชัก 5"
         }
     }
 ];
@@ -460,7 +465,7 @@ async function fetchInventoryFromSupabase(showFeedback = false) {
 }
 
 // =====================================================================
-// DYNAMIC CATEGORY FILTERS & APP INITIALIZATION
+// DYNAMIC CATEGORY FILTERS & VIEWPORT SYNC
 // =====================================================================
 function renderCategoryFilters() {
     const barEl = document.getElementById("category-filter-bar");
@@ -475,8 +480,25 @@ function renderCategoryFilters() {
     }
 
     const buttons = [
-        `<button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill h-10 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+        `<button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition ${
             state.categoryFilter === "all"
+                ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
+                : "surface-card text-slate-700 dark:text-slate-200"
+        }">ทุกหมวดหมู่</button>`,
+        ...uniqueGroups.map(group => {
+            const safeAttr = String(group).replace(/'/g, "&#39;");
+            const isActive = state.categoryFilter === group;
+            return `<button onclick="setCategoryFilter('${safeAttr}')" data-cat="${safeAttr}" class="cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition ${
+                isActive
+                    ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
+                    : "surface-card text-slate-700 dark:text-slate-200"
+            }">${group}</button>`;
+        })
+    ];
+
+    barEl.innerHTML = buttons.join("");
+}
+
 function syncViewportMetrics() {
     const vvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     const effectiveHeight = Math.min(window.innerHeight || vvHeight, vvHeight);
@@ -645,21 +667,6 @@ function setCategoryFilter(category) {
             btn.className = "cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900";
         } else {
             btn.className = "cat-pill h-10 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition surface-card text-slate-700 dark:text-slate-200";
-        }
-    });
-
-    renderPartsList();
-}
-
-function setCategoryFilter(category) {
-    state.categoryFilter = category;
-    state.currentPage = 1;
-
-    document.querySelectorAll(".cat-pill").forEach(btn => {
-        if (btn.dataset.cat === category) {
-            btn.className = "cat-pill h-10 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900";
-        } else {
-            btn.className = "cat-pill h-10 px-3.5 rounded-xl text-xs font-medium whitespace-nowrap transition surface-card text-slate-600 dark:text-slate-300";
         }
     });
 
