@@ -524,16 +524,16 @@ function calculateItemsPerPage() {
     const invScreenEl = document.getElementById("inventory-screen");
 
     const screenHeight = invScreenEl && invScreenEl.clientHeight ? invScreenEl.clientHeight : viewportHeight;
-    const headerHeight = headerEl && headerEl.offsetHeight ? headerEl.offsetHeight : 210;
-    const resultsHeight = resultsBarEl && resultsBarEl.offsetHeight ? resultsBarEl.offsetHeight : 36;
-    const footerHeight = paginationBarEl && paginationBarEl.offsetHeight ? paginationBarEl.offsetHeight : 84;
+    const headerHeight = headerEl && headerEl.offsetHeight ? headerEl.offsetHeight : 220;
+    const resultsHeight = resultsBarEl && resultsBarEl.offsetHeight ? resultsBarEl.offsetHeight : 38;
+    const footerHeight = paginationBarEl && paginationBarEl.offsetHeight ? paginationBarEl.offsetHeight : 88;
 
     // Reserve extra safety margin (20px) for visible address bar / bottom navigation chrome
     const availableHeight = screenHeight - headerHeight - resultsHeight - footerHeight - 20;
-    const estimatedCardSlotHeight = 114;
+    const estimatedCardSlotHeight = 122;
     const calculated = Math.floor((availableHeight + 10) / estimatedCardSlotHeight);
 
-    state.itemsPerPage = Math.max(2, Math.min(8, calculated));
+    state.itemsPerPage = Math.max(2, Math.min(7, calculated));
 }
 
 // =====================================================================
@@ -627,9 +627,24 @@ function setStatusFilter(status) {
 
     document.querySelectorAll(".status-pill").forEach(btn => {
         if (btn.dataset.status === status) {
-            btn.className = "status-pill h-11 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-blue-600 text-white shadow-sm";
+            btn.className = "status-pill h-11 px-4 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap transition flex items-center gap-2 bg-blue-600 text-white shadow-sm";
         } else {
-            btn.className = "status-pill h-11 px-4 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 surface-card text-slate-700 dark:text-slate-300";
+            btn.className = "status-pill h-11 px-4 rounded-xl text-sm sm:text-base font-semibold whitespace-nowrap transition flex items-center gap-2 surface-card text-slate-700 dark:text-slate-200";
+        }
+    });
+
+    renderPartsList();
+}
+
+function setCategoryFilter(category) {
+    state.categoryFilter = category;
+    state.currentPage = 1;
+
+    document.querySelectorAll(".cat-pill").forEach(btn => {
+        if (btn.dataset.cat === category) {
+            btn.className = "cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900";
+        } else {
+            btn.className = "cat-pill h-10 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition surface-card text-slate-700 dark:text-slate-200";
         }
     });
 
@@ -741,12 +756,12 @@ function renderPartsList() {
             dotsContainer.innerHTML = Array.from({ length: totalPages }, (_, i) => {
                 const page = i + 1;
                 const isActive = page === state.currentPage;
-                return `<button onclick="goToPage(${page})" aria-label="ไปหน้าที่ ${page}" class="h-2 rounded-full transition-all ${
-                    isActive ? "w-5 bg-blue-600 dark:bg-blue-400" : "w-2 bg-slate-300 dark:bg-slate-700"
+                return `<button onclick="goToPage(${page})" aria-label="ไปหน้าที่ ${page}" class="h-2.5 rounded-full transition-all ${
+                    isActive ? "w-6 bg-blue-600 dark:bg-blue-400" : "w-2.5 bg-slate-300 dark:bg-slate-700"
                 }"></button>`;
             }).join("");
         } else {
-            dotsContainer.innerHTML = `<span class="text-[11px] text-slate-400">รายการที่ ${startIdx + 1}-${Math.min(startIdx + state.itemsPerPage, filtered.length)}</span>`;
+            dotsContainer.innerHTML = `<span class="text-xs font-semibold text-slate-500 dark:text-slate-400">รายการที่ ${startIdx + 1}-${Math.min(startIdx + state.itemsPerPage, filtered.length)}</span>`;
         }
     }
 
@@ -757,42 +772,42 @@ function renderPartsList() {
         let qtyColorClass = "";
 
         if (status === "in_stock") {
-            badgeHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>พร้อมเบิก
+            badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>พร้อมเบิก
             </span>`;
             qtyColorClass = "text-emerald-600 dark:text-emerald-400";
         } else if (status === "low_stock") {
-            badgeHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>ใกล้หมด
+            badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>ใกล้หมด
             </span>`;
             qtyColorClass = "text-amber-600 dark:text-amber-400";
         } else {
-            badgeHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>หมดสต็อก
+            badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs sm:text-sm font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>หมดสต็อก
             </span>`;
             qtyColorClass = "text-rose-600 dark:text-rose-400";
         }
 
         return `
-        <article onclick="openDetailModal(${item.id})" class="surface-card rounded-2xl p-3 flex items-center gap-3 cursor-pointer select-none h-[104px]">
+        <article onclick="openDetailModal(${item.id})" class="surface-card rounded-2xl p-3.5 flex items-center gap-3.5 cursor-pointer select-none h-[112px]">
             <div class="w-20 h-20 shrink-0 rounded-xl overflow-hidden border border-slate-200/70 dark:border-slate-700/70 bg-slate-100 dark:bg-slate-800">
                 ${renderPartMedia(item)}
             </div>
 
             <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-1.5 mb-1">
-                    <span class="font-mono text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-md truncate">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="font-mono text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-md truncate">
                         ${item.sku}
                     </span>
                     ${badgeHTML}
                 </div>
 
-                <h2 class="font-bold text-sm sm:text-base leading-snug line-clamp-1 mb-1">
+                <h2 class="font-bold text-base sm:text-lg leading-snug line-clamp-1 mb-1">
                     ${item.name}
                 </h2>
 
-                <div class="flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300">
+                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
@@ -800,12 +815,12 @@ function renderPartsList() {
                 </div>
             </div>
 
-            <div class="shrink-0 flex flex-col items-end justify-center self-stretch pl-2.5 border-l border-slate-100 dark:border-slate-800 min-w-[68px]">
-                <div class="text-[10px] text-slate-400 font-medium">คงเหลือ</div>
-                <div class="font-mono text-2xl font-bold leading-tight ${qtyColorClass}">
+            <div class="shrink-0 flex flex-col items-end justify-center self-stretch pl-3 border-l border-slate-100 dark:border-slate-800 min-w-[76px]">
+                <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">คงเหลือ</div>
+                <div class="font-mono text-3xl font-bold leading-tight ${qtyColorClass}">
                     ${item.stock}
                 </div>
-                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <div class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
                     ${item.unit}
                 </div>
             </div>
@@ -853,8 +868,8 @@ function renderModalPage() {
     const status = getStockStatus(item);
 
     const stepTitles = {
-        1: "ภาพรวม, สต็อก & ตำแหน่งชั้นวาง",
-        2: "สเปกทางเทคนิค"
+        1: "ภาพรวม สต็อก และชั้นวาง",
+        2: "สเปกอะไหล่"
     };
     document.getElementById("modal-step-badge").textContent = `หน้า ${page} / 2`;
     document.getElementById("modal-step-title").textContent = stepTitles[page];
@@ -862,9 +877,9 @@ function renderModalPage() {
     [1, 2].forEach(num => {
         const tab = document.getElementById(`modal-tab-${num}`);
         if (num === page) {
-            tab.className = "h-11 rounded-xl text-xs font-bold transition flex items-center justify-center bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs";
+            tab.className = "h-11 rounded-xl text-sm font-bold transition flex items-center justify-center bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs";
         } else {
-            tab.className = "h-11 rounded-xl text-xs font-medium transition flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
+            tab.className = "h-11 rounded-xl text-sm font-semibold transition flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
         }
     });
 
@@ -875,53 +890,53 @@ function renderModalPage() {
         let statusCard = "";
         if (status === "in_stock") {
             statusCard = `
-                <div class="rounded-2xl p-3.5 bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>
-                        <div>
-                            <div class="text-sm font-bold text-emerald-700 dark:text-emerald-400">มีของพร้อมเบิกใช้งาน</div>
-                            <div class="text-[11px] text-emerald-600/80 dark:text-emerald-400/80">เกณฑ์ขั้นต่ำในคลัง: ${item.minStock} ${item.unit}</div>
+                <div class="rounded-2xl p-3.5 bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
+                        <div class="min-w-0">
+                            <div class="text-base font-bold text-emerald-700 dark:text-emerald-400 truncate">พร้อมเบิกใช้งาน</div>
+                            <div class="text-xs sm:text-sm text-emerald-700/80 dark:text-emerald-300/80">ขั้นต่ำ: ${item.minStock} ${item.unit}</div>
                         </div>
                     </div>
-                    <div class="text-right">
+                    <div class="text-right shrink-0">
                         <span class="font-mono text-3xl font-bold text-emerald-600 dark:text-emerald-400">${item.stock}</span>
-                        <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 ml-1">${item.unit}</span>
+                        <span class="text-sm font-bold text-emerald-700 dark:text-emerald-300 ml-1">${item.unit}</span>
                     </div>
                 </div>`;
         } else if (status === "low_stock") {
             statusCard = `
-                <div class="rounded-2xl p-3.5 bg-amber-500/10 border border-amber-500/25 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <span class="w-3.5 h-3.5 rounded-full bg-amber-500 animate-pulse"></span>
-                        <div>
-                            <div class="text-sm font-bold text-amber-700 dark:text-amber-400">สต็อกใกล้หมด (ต่ำกว่าเกณฑ์)</div>
-                            <div class="text-[11px] text-amber-600/80 dark:text-amber-400/80">เกณฑ์ขั้นต่ำในคลัง: ${item.minStock} ${item.unit}</div>
+                <div class="rounded-2xl p-3.5 bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+                        <div class="min-w-0">
+                            <div class="text-base font-bold text-amber-700 dark:text-amber-400 truncate">สต็อกใกล้หมด</div>
+                            <div class="text-xs sm:text-sm text-amber-700/80 dark:text-amber-300/80">ขั้นต่ำ: ${item.minStock} ${item.unit}</div>
                         </div>
                     </div>
-                    <div class="text-right">
+                    <div class="text-right shrink-0">
                         <span class="font-mono text-3xl font-bold text-amber-600 dark:text-amber-400">${item.stock}</span>
-                        <span class="text-xs font-semibold text-amber-700 dark:text-amber-300 ml-1">${item.unit}</span>
+                        <span class="text-sm font-bold text-amber-700 dark:text-amber-300 ml-1">${item.unit}</span>
                     </div>
                 </div>`;
         } else {
             statusCard = `
-                <div class="rounded-2xl p-3.5 bg-rose-500/10 border border-rose-500/25 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span>
-                        <div>
-                            <div class="text-sm font-bold text-rose-700 dark:text-rose-400">สินค้าหมดสต็อกชั่วคราว</div>
-                            <div class="text-[11px] text-rose-600/80 dark:text-rose-400/80">อยู่ระหว่างจัดซื้อทดแทน</div>
+                <div class="rounded-2xl p-3.5 bg-rose-500/10 border border-rose-500/25 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></span>
+                        <div class="min-w-0">
+                            <div class="text-base font-bold text-rose-700 dark:text-rose-400 truncate">สินค้าหมดสต็อก</div>
+                            <div class="text-xs sm:text-sm text-rose-700/80 dark:text-rose-300/80">รอจัดซื้อทดแทน</div>
                         </div>
                     </div>
-                    <div class="text-right">
+                    <div class="text-right shrink-0">
                         <span class="font-mono text-3xl font-bold text-rose-600 dark:text-rose-400">0</span>
-                        <span class="text-xs font-semibold text-rose-700 dark:text-rose-300 ml-1">${item.unit}</span>
+                        <span class="text-sm font-bold text-rose-700 dark:text-rose-300 ml-1">${item.unit}</span>
                     </div>
                 </div>`;
         }
 
         const shelfCard = `
-            <div class="rounded-2xl p-3.5 bg-blue-600/10 dark:bg-blue-500/15 border border-blue-600/25 flex items-center justify-between gap-3">
+            <div class="rounded-2xl p-3.5 bg-blue-600/10 dark:bg-blue-500/15 border border-blue-600/25 flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -930,41 +945,41 @@ function renderModalPage() {
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <div class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">ตำแหน่งชั้นวาง (${item.zone})</div>
-                        <div class="text-base font-bold text-slate-900 dark:text-white truncate">${item.shelf}</div>
+                        <div class="text-xs font-bold text-blue-700 dark:text-blue-300 truncate">ชั้นวาง (${item.zone})</div>
+                        <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">${item.shelf}</div>
                     </div>
                 </div>
-                <button onclick="copySkuCode('${item.sku}')" class="shrink-0 h-10 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1 active:scale-95 transition">
-                    <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button onclick="copySkuCode('${item.sku}')" class="shrink-0 h-11 px-3.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 active:scale-95 transition">
+                    <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                         <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
                     </svg>
-                    <span>คัดลอก SKU</span>
+                    <span>คัดลอก</span>
                 </button>
             </div>`;
 
         contentEl.innerHTML = `
             <div class="flex flex-col items-center text-center my-auto">
-                <div onclick="openImageZoom(${item.id})" class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm cursor-zoom-in mb-3 bg-slate-100 dark:bg-slate-800">
+                <div onclick="openImageZoom(${item.id})" class="relative w-32 h-32 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm cursor-zoom-in mb-3 bg-slate-100 dark:bg-slate-800">
                     ${renderPartMedia(item)}
-                    <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-slate-900/80 text-white text-[10px] font-medium flex items-center gap-1">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-slate-900/80 text-white text-xs font-semibold flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"></path>
                         </svg>
-                        ขยายรูป
+                        ขยาย
                     </span>
                 </div>
 
-                <div class="flex items-center justify-center gap-2 mb-1.5">
-                    <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-lg">
+                <div class="flex items-center justify-center gap-2 mb-1.5 flex-wrap">
+                    <span class="font-mono text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-lg">
                         ${item.sku}
                     </span>
-                    <span class="text-xs font-medium px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <span class="text-xs sm:text-sm font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
                         ${item.category}
                     </span>
                 </div>
 
-                <h3 class="text-base sm:text-lg font-bold leading-snug max-w-md">
+                <h3 class="text-lg sm:text-xl font-bold leading-snug max-w-md">
                     ${item.name}
                 </h3>
             </div>
@@ -979,19 +994,19 @@ function renderModalPage() {
     if (page === 2) {
         const specsRows = Object.entries(item.specs).map(([key, val]) => `
             <div class="p-3.5 rounded-2xl surface-card flex flex-col justify-center">
-                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">${key}</span>
-                <span class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">${val}</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 mb-0.5">${key}</span>
+                <span class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">${val}</span>
             </div>
         `).join("");
 
         contentEl.innerHTML = `
             <div class="flex flex-col h-full justify-between">
-                <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
                     <div class="min-w-0">
-                        <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">${item.sku}</span>
-                        <h4 class="text-base font-bold truncate">${item.name}</h4>
+                        <span class="font-mono text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400">${item.sku}</span>
+                        <h4 class="text-lg font-bold truncate">${item.name}</h4>
                     </div>
-                    <span class="shrink-0 ml-2 text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                    <span class="shrink-0 text-xs sm:text-sm font-bold px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
                         ${item.shelf}
                     </span>
                 </div>
@@ -1005,13 +1020,13 @@ function renderModalPage() {
 
     const isOutOfStock = item.stock === 0;
     const switchPageBtnHTML = page === 1
-        ? `<button onclick="setModalPage(2)" class="h-14 px-4 rounded-2xl surface-card font-semibold text-sm flex items-center justify-center gap-1.5 shrink-0 active:scale-95 transition">
+        ? `<button onclick="setModalPage(2)" class="h-14 px-4 rounded-2xl surface-card font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 shrink-0 active:scale-95 transition">
                 <span>สเปก (2/2)</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                 </svg>
            </button>`
-        : `<button onclick="setModalPage(1)" class="h-14 px-4 rounded-2xl surface-card font-semibold text-sm flex items-center justify-center gap-1.5 shrink-0 active:scale-95 transition">
+        : `<button onclick="setModalPage(1)" class="h-14 px-4 rounded-2xl surface-card font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 shrink-0 active:scale-95 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                 </svg>
@@ -1019,7 +1034,7 @@ function renderModalPage() {
            </button>`;
 
     const actionBtnHTML = `
-        <button onclick="requestSparePart(${item.id})" class="flex-1 h-14 px-4 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-[0.98] ${
+        <button onclick="requestSparePart(${item.id})" class="flex-1 h-14 px-4 rounded-2xl font-bold text-base sm:text-lg flex items-center justify-center gap-2 transition active:scale-[0.98] ${
             isOutOfStock
             ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-lg shadow-amber-600/20'
             : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/25'
