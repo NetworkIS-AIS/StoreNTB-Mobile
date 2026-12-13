@@ -6,10 +6,10 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const INVENTORY_TABLE = 'inventory_items';
 const TRANSACTIONS_TABLE = 'inventory_transections';
 const EMPLOYEES_TABLE = 'employees';
-const SIGNATURE_BUCKET = 'signatures';      // ชื่อ Bucket ใน Supabase Storage
-const SIGNATURE_FOLDER = 'approvers';       // ชื่อโฟลเดอร์เก็บไฟล์รูปลายเซ็น
-const STORE_HEAD_SIGNATURE_PATH = 'approvers/audy.png'; // ไฟล์ลายเซ็นหัวหน้าสโตร์ใน Bucket signatures
-const APPROVER_SIGNATURE_PATH = 'approvers/yothin.png';     // ไฟล์ลายเซ็นผู้อนุมัติใน Bucket signatures
+const SIGNATURE_BUCKET = 'signatures';
+const SIGNATURE_FOLDER = 'approvers';
+const STORE_HEAD_SIGNATURE_PATH = 'approvers/audy.png';
+const APPROVER_SIGNATURE_PATH = 'approvers/yothin.png';
 
 let supabaseClient = null;
 try {
@@ -164,7 +164,6 @@ const PART_ILLUSTRATIONS = {
         </svg>`
 };
 
-// Render external image URL with fallback to technical SVG illustration on load error
 function renderPartMedia(item, extraClasses = "") {
     const safeSku = String(item.sku || "").replace(/'/g, "");
     const fallbackSvg = PART_ILLUSTRATIONS[item.illustration] || PART_ILLUSTRATIONS.bearing;
@@ -316,136 +315,6 @@ const FALLBACK_INVENTORY_DATA = [
             "รุ่น (Model)": "6205-2RS1/C3",
             "ตำแหน่งจัดเก็บ": "Zone A • ชั้น 1 / ช่อง 2"
         }
-    },
-    {
-        id: 2,
-        article_id: 2,
-        sku: "SMC-SY5120-5LZD",
-        name: "โซลินอยด์วาล์ว 5/2 ทาง SMC SY5120",
-        description: "โซลินอยด์วาล์วควบคุมลม 5/2 ทาง แรงดัน 24V DC",
-        category: "นิวเมติกส์/ไฮดรอลิก",
-        brand: "SMC",
-        model: "SY5120-5LZD-01",
-        type: "5-Port Solenoid Valve",
-        imageUrl: "",
-        zone: "Zone B",
-        shelf_id: "Zone B",
-        shelf_row: "ชั้น 2 / กล่อง 4",
-        shelf: "Zone B / ชั้น 2 / กล่อง 4",
-        stock: 3,
-        minStock: 4,
-        unit: "ตัว",
-        illustration: "valve",
-        specs: {
-            "รายละเอียดอะไหล่": "โซลินอยด์วาล์วควบคุมลม 5/2 ทาง แรงดัน 24V DC",
-            "ยี่ห้อ (Brand)": "SMC",
-            "รุ่น (Model)": "SY5120-5LZD-01",
-            "ตำแหน่งจัดเก็บ": "Zone B • ชั้น 2 / กล่อง 4"
-        }
-    },
-    {
-        id: 3,
-        article_id: 3,
-        sku: "GAT-3VX-500-BELT",
-        name: "สายพานร่องวี Gates 3VX500",
-        description: "สายพานร่องวีขนาด 3VX ความยาวรอบวง 50 นิ้ว",
-        category: "เครื่องกล/ลูกปืน",
-        brand: "Gates",
-        model: "3VX500",
-        type: "Narrow V-Belt",
-        imageUrl: "",
-        zone: "Zone C",
-        shelf_id: "Zone C",
-        shelf_row: "ราวแขวน 2",
-        shelf: "Zone C / ชั้น ราวแขวน 2",
-        stock: 9,
-        minStock: 3,
-        unit: "เส้น",
-        illustration: "belt",
-        specs: {
-            "รายละเอียดอะไหล่": "สายพานร่องวีขนาด 3VX ความยาวรอบวง 50 นิ้ว",
-            "ยี่ห้อ (Brand)": "Gates",
-            "รุ่น (Model)": "3VX500",
-            "ตำแหน่งจัดเก็บ": "Zone C • ราวแขวน 2"
-        }
-    },
-    {
-        id: 4,
-        article_id: 4,
-        sku: "OMR-E2E-X5ME1",
-        name: "พร็อกซิมิตี้เซนเซอร์ Omron E2E",
-        description: "เซนเซอร์ตรวจจับโลหะ M12 NPN NO ระยะ 5mm",
-        category: "เซนเซอร์",
-        brand: "Omron",
-        model: "E2E-X5ME1-Z",
-        type: "Inductive Proximity Sensor",
-        imageUrl: "",
-        zone: "Zone B",
-        shelf_id: "Zone B",
-        shelf_row: "ชั้น 1 / กล่อง 7",
-        shelf: "Zone B / ชั้น 1 / กล่อง 7",
-        stock: 0,
-        minStock: 3,
-        unit: "ตัว",
-        illustration: "sensor",
-        specs: {
-            "รายละเอียดอะไหล่": "เซนเซอร์ตรวจจับโลหะ M12 NPN NO ระยะ 5mm",
-            "ยี่ห้อ (Brand)": "Omron",
-            "รุ่น (Model)": "E2E-X5ME1-Z",
-            "ตำแหน่งจัดเก็บ": "Zone B • ชั้น 1 / กล่อง 7"
-        }
-    },
-    {
-        id: 5,
-        article_id: 5,
-        sku: "SCH-LC1D25-M7",
-        name: "แมกเนติกคอนแทคเตอร์ Schneider 25A",
-        description: "คอนแทคเตอร์ 3 เฟส 25A คอยล์ 220V AC",
-        category: "ไฟฟ้า/คอนโทรล",
-        brand: "Schneider",
-        model: "LC1D25M7",
-        type: "IEC Contactor 3P",
-        imageUrl: "",
-        zone: "Zone B",
-        shelf_id: "Zone B",
-        shelf_row: "ชั้น 3 / กล่อง 1",
-        shelf: "Zone B / ชั้น 3 / กล่อง 1",
-        stock: 6,
-        minStock: 2,
-        unit: "ตัว",
-        illustration: "contactor",
-        specs: {
-            "รายละเอียดอะไหล่": "คอนแทคเตอร์ 3 เฟส 25A คอยล์ 220V AC",
-            "ยี่ห้อ (Brand)": "Schneider",
-            "รุ่น (Model)": "LC1D25M7",
-            "ตำแหน่งจัดเก็บ": "Zone B • ชั้น 3 / กล่อง 1"
-        }
-    },
-    {
-        id: 6,
-        article_id: 6,
-        sku: "NOK-TC-35-52-8",
-        name: "ซีลกันน้ำมัน NOK TC 35x52x8",
-        description: "ซีลกันน้ำมันเพลา 35x52x8 mm วัสดุ NBR",
-        category: "เครื่องกล/ลูกปืน",
-        brand: "NOK",
-        model: "TC 35x52x8",
-        type: "Oil Seal NBR",
-        imageUrl: "",
-        zone: "Zone A",
-        shelf_id: "Zone A",
-        shelf_row: "Shelf A-04 / ลิ้นชัก 5",
-        shelf: "Zone A / ชั้น Shelf A-04 / ลิ้นชัก 5",
-        stock: 2,
-        minStock: 5,
-        unit: "ชิ้น",
-        illustration: "seal",
-        specs: {
-            "รายละเอียดอะไหล่": "ซีลกันน้ำมันเพลา 35x52x8 mm วัสดุ NBR",
-            "ยี่ห้อ (Brand)": "NOK",
-            "รุ่น (Model)": "TC 35x52x8",
-            "ตำแหน่งจัดเก็บ": "Zone A • Shelf A-04 / ลิ้นชัก 5"
-        }
     }
 ];
 
@@ -471,11 +340,13 @@ let state = {
     lastVoucherData: null,
     storeHeadSignature: {
         url: "",
-        name: "หัวหน้าสโตร์"
+        name: "นายทัพพ์วริศ พฤกษ์ทรานนท์",
+        empId: "560827"
     },
     approverSignature: {
         url: "",
-        name: "ผู้อนุมัติ"
+        name: "นายโยธิน วงศ์ศรีเสลา",
+        empId: "560826"
     }
 };
 
@@ -1121,7 +992,6 @@ function renderModalPage() {
 
         contentEl.innerHTML = `
             <div class="space-y-3.5">
-                <!-- Centered & Enlarged Part Image -->
                 <div class="flex flex-col items-center text-center">
                     <div onclick="openImageZoom()" class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-zoom-in shadow-xs">
                         ${renderPartMedia(part)}
@@ -1175,7 +1045,6 @@ function renderModalPage() {
             `;
         } else {
             actionsEl.innerHTML = `
-                <!-- Quantity Stepper (- / qty / +) -->
                 <div class="flex items-center gap-1.5 surface-card rounded-2xl p-1 shrink-0">
                     <button type="button" onclick="adjustWithdrawQty(-1)" ${part.stock <= 0 || state.withdrawQty <= 1 ? "disabled" : ""} aria-label="ลดจำนวน" class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-mono text-2xl font-bold flex items-center justify-center disabled:opacity-35 active:scale-95 transition">
                         −
@@ -1380,33 +1249,6 @@ async function confirmWithdrawWithJob(partId) {
     }
 }
 
-async function requestSparePart(partId) {
-    const part = INVENTORY_DATA.find(p => String(p.article_id ?? p.id) === String(partId));
-    if (!part || part.stock <= 0) return;
-
-    const newStock = Math.max(0, part.stock - 1);
-    part.stock = newStock;
-    renderPartsList();
-    renderModalPage();
-
-    if (supabaseClient && state.dataSource === "supabase") {
-        try {
-            const { error } = await supabaseClient
-                .from(INVENTORY_TABLE)
-                .update({ onhand: newStock })
-                .eq("article_id", part.article_id);
-
-            if (error) throw error;
-            showToast(`ตัดเบิก ${part.name} สำเร็จ (คงเหลือ ${newStock} ${part.unit})`);
-        } catch (err) {
-            console.error("Failed to update stock in Supabase:", err);
-            showToast(`ตัดเบิกบนหน้าจอแล้ว แต่บันทึกฐานข้อมูลไม่สำเร็จ: ${err.message}`);
-        }
-    } else {
-        showToast(`เบิก ${part.name} 1 ${part.unit} เรียบร้อย`);
-    }
-}
-
 // =====================================================================
 // IMAGE ZOOM, SCANNER SIMULATION & TOAST
 // =====================================================================
@@ -1466,7 +1308,7 @@ function showToast(message) {
 }
 
 // =====================================================================
-// MODERN PDF REQUISITION VOUCHER & SUPABASE STORAGE APPROVER SIGNATURE
+// MODERN PDF REQUISITION VOUCHER & SUPABASE STORAGE SIGNATURES
 // =====================================================================
 function formatThaiDateTime(dateInput) {
     const d = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
@@ -1482,14 +1324,6 @@ function formatThaiDateTime(dateInput) {
     return `${datePart} เวลา ${timePart} น.`;
 }
 
-function formatSignatureDisplayName(filename) {
-    return String(filename || "")
-        .replace(/\.[^/.]+$/, "")
-        .replace(/^\d+[_-]/, "")
-        .replace(/[_-]+/g, " ")
-        .trim();
-}
-
 function getStoragePublicUrl(objectPath) {
     if (!supabaseClient || !objectPath) return "";
     const { data } = supabaseClient.storage
@@ -1501,11 +1335,13 @@ function getStoragePublicUrl(objectPath) {
 async function loadDefaultSignaturesFromStorage() {
     state.storeHeadSignature = {
         url: getStoragePublicUrl(STORE_HEAD_SIGNATURE_PATH),
-        name: "หัวหน้าสโตร์"
+        name: "นายทัพพ์วริศ พฤกษ์ทรานนท์",
+        empId: "560827"
     };
     state.approverSignature = {
         url: getStoragePublicUrl(APPROVER_SIGNATURE_PATH),
-        name: "ผู้อนุมัติ"
+        name: "นายโยธิน วงศ์ศรีเสลา",
+        empId: "560826"
     };
 
     if (!supabaseClient) return;
@@ -1529,26 +1365,20 @@ async function loadDefaultSignaturesFromStorage() {
         );
 
         const matchedStoreHead = imageFiles.find(f =>
-            /store[_-]?head|สโตร์|storekeeper/i.test(f.name)
+            /store[_-]?head|สโตร์|storekeeper|560827/i.test(f.name)
         );
         const matchedApprover = imageFiles.find(f =>
-            /^approver|ผู้อนุมัติ|manager|supervisor/i.test(f.name)
+            /^approver|ผู้อนุมัติ|manager|supervisor|560826/i.test(f.name)
         );
 
         if (matchedStoreHead) {
             const path = folderPath ? `${folderPath}/${matchedStoreHead.name}` : matchedStoreHead.name;
-            state.storeHeadSignature = {
-                url: getStoragePublicUrl(path),
-                name: formatSignatureDisplayName(matchedStoreHead.name) || "หัวหน้าสโตร์"
-            };
+            state.storeHeadSignature.url = getStoragePublicUrl(path);
         }
 
         if (matchedApprover) {
             const path = folderPath ? `${folderPath}/${matchedApprover.name}` : matchedApprover.name;
-            state.approverSignature = {
-                url: getStoragePublicUrl(path),
-                name: formatSignatureDisplayName(matchedApprover.name) || "ผู้อนุมัติ"
-            };
+            state.approverSignature.url = getStoragePublicUrl(path);
         }
     } catch (err) {
         console.warn("Using configured default signature paths:", err);
@@ -1597,7 +1427,7 @@ function buildSignatureSlotHtml(sigObj, fallbackLabel, fallbackLineWidth = "w-44
         <div class="h-20 flex items-end justify-center pb-2">
             <div class="${fallbackLineWidth} border-b border-dashed border-slate-400"></div>
         </div>
-        <div class="text-xs text-slate-600">(................................................)</div>
+        <div class="font-bold text-xs text-slate-900">(${sigObj?.name || fallbackLabel})</div>
     `;
 }
 
@@ -1607,19 +1437,20 @@ function renderPdfVoucher() {
     if (!container || !v) return;
 
     const formattedDate = formatThaiDateTime(v.created_at);
+    const shortDate = new Date(v.created_at).toLocaleDateString("th-TH");
     const jobBadge = v.is_spare_part
         ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xs">SPARE PART (สำรองคลัง/หน้างาน)</span>`
         : `<span class="font-mono font-bold text-slate-900">${v.job_id || "-"}</span>`;
 
     const storeHeadSignatureBlock = buildSignatureSlotHtml(
         state.storeHeadSignature,
-        "หัวหน้าสโตร์",
+        "นายทัพพ์วริศ พฤกษ์ทรานนท์",
         "w-44"
     );
 
     const approverSignatureBlock = buildSignatureSlotHtml(
         state.approverSignature,
-        "ผู้อนุมัติ",
+        "นายโยธิน วงศ์ศรีเสลา",
         "w-48"
     );
 
@@ -1628,7 +1459,7 @@ function renderPdfVoucher() {
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b-2 border-slate-900">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold tracking-wide uppercase mb-2">
-                        Material Requisition Voucher
+                        MATERIAL REQUISITION FORM
                     </div>
                     <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
                         ใบเบิกอะไหล่ / อุปกรณ์ช่าง
@@ -1673,43 +1504,37 @@ function renderPdfVoucher() {
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-slate-900 text-white">
-                            <th class="py-3 px-3 font-bold w-12 text-center">#</th>
-                            <th class="py-3 px-3 font-bold">รหัส / รายการอะไหล่</th>
-                            <th class="py-3 px-3 font-bold hidden sm:table-cell">ยี่ห้อ / รุ่น</th>
-                            <th class="py-3 px-3 font-bold text-right w-24">จำนวนเบิก</th>
-                            <th class="py-3 px-3 font-bold text-center w-20">หน่วย</th>
+                            <th class="py-3 px-4 font-bold">รหัส / รายการอะไหล่</th>
+                            <th class="py-3 px-4 font-bold hidden sm:table-cell">ยี่ห้อ / รุ่น</th>
+                            <th class="py-3 px-4 font-bold text-right w-28">จำนวนเบิก</th>
+                            <th class="py-3 px-4 font-bold text-center w-24">หน่วย</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         <tr class="bg-white">
-                            <td class="py-4 px-3 text-center font-mono font-bold text-slate-600 align-top">1</td>
-                            <td class="py-4 px-3 align-top">
+                            <td class="py-4 px-4 align-top">
                                 <div class="font-mono text-xs font-bold text-blue-700">
                                     ID: ${v.article_id} • SKU: ${v.article_no}
                                 </div>
                                 <div class="font-bold text-base text-slate-900 mt-0.5">${v.short_name}</div>
                                 <div class="text-xs text-slate-600 mt-1 leading-relaxed">${v.article_desc}</div>
                             </td>
-                            <td class="py-4 px-3 font-mono text-xs font-semibold text-slate-700 align-top hidden sm:table-cell">
+                            <td class="py-4 px-4 font-mono text-xs font-semibold text-slate-700 align-top hidden sm:table-cell">
                                 ${v.brand} / ${v.model}
                             </td>
-                            <td class="py-4 px-3 text-right font-mono text-xl font-bold text-slate-900 align-top">
+                            <td class="py-4 px-4 text-right font-mono text-xl font-bold text-slate-900 align-top">
                                 ${v.qty}
                             </td>
-                            <td class="py-4 px-3 text-center font-bold text-slate-700 align-top">
+                            <td class="py-4 px-4 text-center font-bold text-slate-700 align-top">
                                 ${v.unit}
                             </td>
                         </tr>
                     </tbody>
-                    <tfoot>
-                        <tr class="bg-slate-50 border-t border-slate-300 text-xs text-slate-600">
-                            <td colspan="5" class="py-2.5 px-4 flex flex-wrap justify-between gap-2">
-                                <span>ยอดคงเหลือก่อนเบิก: <strong class="font-mono text-slate-900">${v.balance_before}</strong> ${v.unit}</span>
-                                <span>ยอดคงเหลือสุทธิหลังเบิก: <strong class="font-mono text-emerald-700">${v.balance_after}</strong> ${v.unit}</span>
-                            </td>
-                        </tr>
-                    </tfoot>
                 </table>
+                <div class="bg-slate-50 border-t border-slate-300 py-2.5 px-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                    <span>ยอดคงเหลือก่อนเบิก: <strong class="font-mono text-slate-900">${v.balance_before}</strong> ${v.unit}</span>
+                    <span>ยอดคงเหลือสุทธิหลังเบิก: <strong class="font-mono text-emerald-700">${v.balance_after}</strong> ${v.unit}</span>
+                </div>
             </div>
         </div>
 
@@ -1722,7 +1547,7 @@ function renderPdfVoucher() {
                     </div>
                     <div>
                         <div class="text-xs text-slate-600">รหัสพนักงาน: <span class="font-mono font-bold">${v.emp_id}</span></div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${new Date(v.created_at).toLocaleDateString("th-TH")}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${shortDate}</div>
                     </div>
                 </div>
 
@@ -1732,8 +1557,8 @@ function renderPdfVoucher() {
                         ${storeHeadSignatureBlock}
                     </div>
                     <div>
-                        <div class="text-xs text-slate-600">หัวหน้าสโตร์</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${new Date(v.created_at).toLocaleDateString("th-TH")}</div>
+                        <div class="text-xs text-slate-600">รหัสพนักงาน: <span class="font-mono font-bold">${state.storeHeadSignature.empId}</span></div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${shortDate}</div>
                     </div>
                 </div>
 
@@ -1743,8 +1568,8 @@ function renderPdfVoucher() {
                         ${approverSignatureBlock}
                     </div>
                     <div>
-                        <div class="text-xs text-slate-600">ผู้อนุมัติการเบิก</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${new Date(v.created_at).toLocaleDateString("th-TH")}</div>
+                        <div class="text-xs text-slate-600">รหัสพนักงาน: <span class="font-mono font-bold">${state.approverSignature.empId}</span></div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${shortDate}</div>
                     </div>
                 </div>
             </div>
