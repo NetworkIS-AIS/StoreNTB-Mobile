@@ -1453,7 +1453,7 @@ function renderPdfVoucher() {
     const formattedDate = formatThaiDateTime(v.created_at);
     const shortDate = new Date(v.created_at).toLocaleDateString("th-TH");
     const jobBadge = v.is_spare_part
-        ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xs">SPARE PART (สำรองคลัง/หน้างาน)</span>`
+        ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xs">SPARE PART</span>`
         : `<span class="font-mono font-bold text-slate-900">${v.job_id || "-"}</span>`;
 
     const storeHeadSignatureBlock = buildSignatureSlotHtml(
@@ -1471,7 +1471,7 @@ function renderPdfVoucher() {
     const sparePartRemarkHtml = v.is_spare_part ? `
         <div class="p-3.5 rounded-xl bg-amber-50/90 border border-amber-300/80 text-xs sm:text-sm text-amber-950 flex items-start gap-2">
             <span class="font-bold shrink-0">หมายเหตุ (Remark):</span>
-            <span>เบิกเป็น Spare Part (สำรองคลัง / เตรียมความพร้อมหน้างาน ไม่มีเลขที่ Job ID)</span>
+            <span>เบิกเป็น Spare Part (เตรียมความพร้อมหน้างาน ไม่มีเลขที่ Job ID)</span>
         </div>
     ` : "";
 
