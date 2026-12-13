@@ -1217,6 +1217,8 @@ async function confirmWithdrawWithJob(partId) {
         state.isSparePart = false;
         state.isSubmittingWithdraw = false;
 
+        const isSparePartWithdrawal = Boolean(txPayload.is_spare_part);
+
         state.lastVoucherData = {
             doc_no: docNo,
             created_at: new Date(),
@@ -1231,8 +1233,8 @@ async function confirmWithdrawWithJob(partId) {
             unit: part.unit,
             balance_before: prevStock,
             balance_after: newStock,
-            job_id: state.isSparePart ? null : jobTrimmed,
-            is_spare_part: state.isSparePart,
+            job_id: isSparePartWithdrawal ? null : jobTrimmed,
+            is_spare_part: isSparePartWithdrawal,
             emp_id: state.currentEmployee ? String(state.currentEmployee.emp_id) : "-",
             emp_name: state.currentEmployee ? state.currentEmployee.fullname_th : "ช่างผู้ปฏิบัติงาน"
         };
@@ -1405,6 +1407,19 @@ function closePdfVoucherModal() {
 }
 
 function printRequisitionPdf() {
+    const originalTitle = document.title;
+    const docNo = state.lastVoucherData?.doc_no;
+
+    if (docNo) {
+        document.title = `SpareHub_${docNo}`;
+    }
+
+    const restoreTitle = () => {
+        document.title = originalTitle;
+        window.removeEventListener("afterprint", restoreTitle);
+    };
+
+    window.addEventListener("afterprint", restoreTitle);
     window.print();
 }
 
@@ -1453,6 +1468,13 @@ function renderPdfVoucher() {
         "นายโยธิน วงศ์ศรีเสลา",
         "w-48"
     );
+
+    const sparePartRemarkHtml = v.is_spare_part ? `
+        <div class="p-3.5 rounded-xl bg-amber-50/90 border border-amber-300/80 text-xs sm:text-sm text-amber-950 flex items-start gap-2">
+            <span class="font-bold shrink-0">หมายเหตุ (Remark):</span>
+            <span>เบิกเป็น Spare Part (สำรองคลัง / เตรียมความพร้อมหน้างาน ไม่มีเลขที่ Job ID)</span>
+        </div>
+    ` : "";
 
     container.innerHTML = `
         <div class="space-y-6">
@@ -1536,14 +1558,19 @@ function renderPdfVoucher() {
                     <span>ยอดคงเหลือสุทธิหลังเบิก: <strong class="font-mono text-emerald-700">${v.balance_after}</strong> ${v.unit}</span>
                 </div>
             </div>
+
+            ${sparePartRemarkHtml}
         </div>
 
         <div class="pt-8 mt-8 border-t border-slate-200">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
                 <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
                     <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">ผู้ขอเบิก (Requester)</div>
-                    <div class="h-20 flex items-end justify-center pb-2">
-                        <span class="font-semibold text-sm text-slate-800">${v.emp_name}</span>
+                    <div>
+                        <div class="h-20 flex items-end justify-center pb-2">
+                            <div class="w-44 border-b border-dashed border-slate-400"></div>
+                        </div>
+                        <div class="font-bold text-xs text-slate-900">(${v.emp_name})</div>
                     </div>
                     <div>
                         <div class="text-xs text-slate-600">รหัสพนักงาน: <span class="font-mono font-bold">${v.emp_id}</span></div>
