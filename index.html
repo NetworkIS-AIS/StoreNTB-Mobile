@@ -49,7 +49,7 @@
                 SPAREPART HUB • FIELD CHECK
             </p>
             <p class="text-base text-slate-600 dark:text-slate-300 max-w-md mx-auto mt-3 leading-relaxed">
-                กรุณากรอกรหัสพนักงาน (ตัวเลขเท่านั้น) เพื่อเข้าสู่ระบบค้นหาและเบิกอะไหล่
+                เข้าสู่ระบบค้นหาและเบิกอะไหล่
             </p>
 
             <!-- Employee ID Input Form -->
@@ -64,7 +64,6 @@
                     autocomplete="off"
                     oninput="handleEmpIdInput(this)"
                     onkeydown="if(event.key==='Enter'){ verifyEmployeeAndEnter(); }"
-                    placeholder="กรอกรหัสพนักงาน เช่น 1001"
                     class="w-full h-16 px-5 rounded-2xl surface-card font-mono text-2xl font-bold text-center tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
 
@@ -332,6 +331,54 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
             </svg>
             <span id="toast-message" class="truncate"></span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 7. MODERN PDF REQUISITION VOUCHER PREVIEW & PRINT MODAL               -->
+    <!-- ===================================================================== -->
+    <div id="pdf-voucher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex flex-col">
+        <!-- Top Action Bar (Hidden when printing to PDF) -->
+        <div class="no-print px-4 py-3 bg-slate-900 text-white border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-600 font-mono text-xs font-bold shrink-0">PDF</span>
+                <span class="font-bold text-sm sm:text-base truncate">ใบเบิกอะไหล่ (Requisition Voucher)</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="printRequisitionPdf()" class="h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base flex items-center gap-2 active:scale-95 transition shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    <span>บันทึกเป็น PDF / พิมพ์</span>
+                </button>
+                <button onclick="closePdfVoucherModal()" aria-label="ปิดหน้าต่างเอกสาร" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center active:scale-95 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Approver Signature Selector Bar (Supabase Storage Folder Integration) -->
+        <div class="no-print px-4 py-2.5 bg-slate-100 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 shrink-0">
+            <div class="max-w-3xl mx-auto flex flex-wrap items-center gap-2.5">
+                <label for="approver-signature-select" class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                    ลายเซ็นผู้อนุมัติ (Supabase Storage):
+                </label>
+                <select id="approver-signature-select" onchange="handleApproverSignatureChange(this.value)" class="flex-1 min-w-[200px] h-10 px-3 rounded-xl surface-card text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">-- ยังไม่เลือกลายเซ็น (เว้นว่างสำหรับเซ็นสด) --</option>
+                </select>
+                <button type="button" onclick="loadApproverSignaturesFromStorage(true)" class="h-10 px-3 rounded-xl surface-card text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-800 transition shrink-0">
+                    รีเฟรชลายเซ็น
+                </button>
+            </div>
+        </div>
+
+        <!-- Scrollable A4 Paper Preview Area -->
+        <div class="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-200/80 dark:bg-slate-950">
+            <div id="pdf-a4-sheet" class="pdf-paper max-w-[210mm] min-h-[270mm] mx-auto bg-white text-slate-900 rounded-2xl sm:rounded-none shadow-2xl p-6 sm:p-10 flex flex-col justify-between">
+                <!-- Populated dynamically by renderPdfVoucher() -->
+            </div>
         </div>
     </div>
 
