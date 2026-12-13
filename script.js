@@ -6,6 +6,10 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const INVENTORY_TABLE = 'inventory_items';
 const TRANSACTIONS_TABLE = 'inventory_transections';
 const EMPLOYEES_TABLE = 'employees';
+const SIGNATURE_BUCKET = 'signatures';      // ชื่อ Bucket ใน Supabase Storage
+const SIGNATURE_FOLDER = 'approvers';       // ชื่อโฟลเดอร์เก็บไฟล์รูปลายเซ็น
+const STORE_HEAD_SIGNATURE_PATH = 'approvers/audy.png'; // ไฟล์ลายเซ็นหัวหน้าสโตร์ใน Bucket signatures
+const APPROVER_SIGNATURE_PATH = 'approvers/yothin.png';     // ไฟล์ลายเซ็นผู้อนุมัติใน Bucket signatures
 
 let supabaseClient = null;
 try {
@@ -463,7 +467,16 @@ let state = {
     isSubmittingWithdraw: false,
     isLoading: false,
     dataSource: "fallback",
-    currentEmployee: null
+    currentEmployee: null,
+    lastVoucherData: null,
+    storeHeadSignature: {
+        url: "",
+        name: "หัวหน้าสโตร์"
+    },
+    approverSignature: {
+        url: "",
+        name: "ผู้อนุมัติ"
+    }
 };
 
 // =====================================================================
@@ -1231,7 +1244,6 @@ async function generateNextTransactionDocNo() {
                 let maxSeq = 0;
                 for (const row of data) {
                     const doc = String(row.doc_no || "");
-                    // Expected format: RM26-12130001 -> last 4 digits are sequence
                     const match = doc.match(/^RM\d{2}-\d{4}(\d{4,})$/);
                     if (match) {
                         const seqVal = parseInt(match[1], 10);
@@ -1275,7 +1287,6 @@ async function confirmWithdrawWithJob(partId) {
         const docNo = await generateNextTransactionDocNo();
 
         if (supabaseClient && state.dataSource === "supabase") {
-            // 1. Deduct stock in inventory_items (match by article_id, fallback to id)
             let updateQuery = supabaseClient
                 .from(INVENTORY_TABLE)
                 .update({ onhand: newStock });
@@ -1293,7 +1304,6 @@ async function confirmWithdrawWithJob(partId) {
                 throw new Error("ไม่พบรายการในตาราง inventory_items หรือยังไม่ได้เปิดสิทธิ์ UPDATE (RLS)");
             }
 
-            // 2. Insert transaction log into inventory_transections
             const txPayload = {
                 doc_no: docNo,
                 transaction_type: "OUT",
@@ -1338,9 +1348,30 @@ async function confirmWithdrawWithJob(partId) {
         state.isSparePart = false;
         state.isSubmittingWithdraw = false;
 
+        state.lastVoucherData = {
+            doc_no: docNo,
+            created_at: new Date(),
+            article_id: String(part.article_id),
+            article_no: part.sku,
+            short_name: part.name,
+            article_desc: part.description,
+            brand: part.brand || "-",
+            model: part.model || "-",
+            shelf: part.shelf,
+            qty: qty,
+            unit: part.unit,
+            balance_before: prevStock,
+            balance_after: newStock,
+            job_id: state.isSparePart ? null : jobTrimmed,
+            is_spare_part: state.isSparePart,
+            emp_id: state.currentEmployee ? String(state.currentEmployee.emp_id) : "-",
+            emp_name: state.currentEmployee ? state.currentEmployee.fullname_th : "ช่างผู้ปฏิบัติงาน"
+        };
+
         renderPartsList();
         renderModalPage();
         showToast(`เบิกสำเร็จ เลขเอกสาร ${docNo} (คงเหลือ ${newStock} ${part.unit})`);
+        openPdfVoucherModal(state.lastVoucherData);
     } catch (err) {
         console.error("Withdrawal error:", err);
         state.isSubmittingWithdraw = false;
@@ -1435,6 +1466,297 @@ function showToast(message) {
 }
 
 // =====================================================================
+// MODERN PDF REQUISITION VOUCHER & SUPABASE STORAGE APPROVER SIGNATURE
+// =====================================================================
+function formatThaiDateTime(dateInput) {
+    const d = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
+    const datePart = d.toLocaleDateString("th-TH", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+    const timePart = d.toLocaleTimeString("th-TH", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+    return `${datePart} เวลา ${timePart} น.`;
+}
+
+function formatSignatureDisplayName(filename) {
+    return String(filename || "")
+        .replace(/\.[^/.]+$/, "")
+        .replace(/^\d+[_-]/, "")
+        .replace(/[_-]+/g, " ")
+        .trim();
+}
+
+function getStoragePublicUrl(objectPath) {
+    if (!supabaseClient || !objectPath) return "";
+    const { data } = supabaseClient.storage
+        .from(SIGNATURE_BUCKET)
+        .getPublicUrl(objectPath);
+    return data?.publicUrl || "";
+}
+
+async function loadDefaultSignaturesFromStorage() {
+    state.storeHeadSignature = {
+        url: getStoragePublicUrl(STORE_HEAD_SIGNATURE_PATH),
+        name: "หัวหน้าสโตร์"
+    };
+    state.approverSignature = {
+        url: getStoragePublicUrl(APPROVER_SIGNATURE_PATH),
+        name: "ผู้อนุมัติ"
+    };
+
+    if (!supabaseClient) return;
+
+    try {
+        let folderPath = SIGNATURE_FOLDER;
+        let { data: files, error } = await supabaseClient.storage
+            .from(SIGNATURE_BUCKET)
+            .list(folderPath, { limit: 50, sortBy: { column: "name", order: "asc" } });
+
+        if (error || !Array.isArray(files) || files.filter(f => f.id).length === 0) {
+            folderPath = "";
+            const rootRes = await supabaseClient.storage
+                .from(SIGNATURE_BUCKET)
+                .list("", { limit: 50, sortBy: { column: "name", order: "asc" } });
+            files = rootRes.data || [];
+        }
+
+        const imageFiles = (files || []).filter(f =>
+            f.name && /\.(png|jpg|jpeg|webp|svg)$/i.test(f.name)
+        );
+
+        const matchedStoreHead = imageFiles.find(f =>
+            /store[_-]?head|สโตร์|storekeeper/i.test(f.name)
+        );
+        const matchedApprover = imageFiles.find(f =>
+            /^approver|ผู้อนุมัติ|manager|supervisor/i.test(f.name)
+        );
+
+        if (matchedStoreHead) {
+            const path = folderPath ? `${folderPath}/${matchedStoreHead.name}` : matchedStoreHead.name;
+            state.storeHeadSignature = {
+                url: getStoragePublicUrl(path),
+                name: formatSignatureDisplayName(matchedStoreHead.name) || "หัวหน้าสโตร์"
+            };
+        }
+
+        if (matchedApprover) {
+            const path = folderPath ? `${folderPath}/${matchedApprover.name}` : matchedApprover.name;
+            state.approverSignature = {
+                url: getStoragePublicUrl(path),
+                name: formatSignatureDisplayName(matchedApprover.name) || "ผู้อนุมัติ"
+            };
+        }
+    } catch (err) {
+        console.warn("Using configured default signature paths:", err);
+    }
+}
+
+async function openPdfVoucherModal(voucherData) {
+    if (voucherData) {
+        state.lastVoucherData = voucherData;
+    }
+    if (!state.lastVoucherData) return;
+
+    await loadDefaultSignaturesFromStorage();
+
+    const modal = document.getElementById("pdf-voucher-modal");
+    if (modal) modal.classList.remove("hidden");
+
+    renderPdfVoucher();
+}
+
+function closePdfVoucherModal() {
+    const modal = document.getElementById("pdf-voucher-modal");
+    if (modal) modal.classList.add("hidden");
+}
+
+function printRequisitionPdf() {
+    window.print();
+}
+
+function buildSignatureSlotHtml(sigObj, fallbackLabel, fallbackLineWidth = "w-44") {
+    if (sigObj && sigObj.url) {
+        return `
+            <div class="h-20 flex items-center justify-center my-1">
+                <img
+                    src="${sigObj.url}"
+                    alt="${fallbackLabel}"
+                    class="max-h-18 max-w-[180px] object-contain mix-blend-multiply"
+                    onerror="this.parentElement.outerHTML='<div class=\\'h-20 flex items-end justify-center pb-2\\'><div class=\\'${fallbackLineWidth} border-b border-dashed border-slate-400\\'></div></div>'"
+                />
+            </div>
+            <div class="font-bold text-xs text-slate-900">(${sigObj.name || fallbackLabel})</div>
+        `;
+    }
+
+    return `
+        <div class="h-20 flex items-end justify-center pb-2">
+            <div class="${fallbackLineWidth} border-b border-dashed border-slate-400"></div>
+        </div>
+        <div class="text-xs text-slate-600">(................................................)</div>
+    `;
+}
+
+function renderPdfVoucher() {
+    const container = document.getElementById("pdf-a4-sheet");
+    const v = state.lastVoucherData;
+    if (!container || !v) return;
+
+    const formattedDate = formatThaiDateTime(v.created_at);
+    const jobBadge = v.is_spare_part
+        ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xs">SPARE PART (สำรองคลัง/หน้างาน)</span>`
+        : `<span class="font-mono font-bold text-slate-900">${v.job_id || "-"}</span>`;
+
+    const storeHeadSignatureBlock = buildSignatureSlotHtml(
+        state.storeHeadSignature,
+        "หัวหน้าสโตร์",
+        "w-44"
+    );
+
+    const approverSignatureBlock = buildSignatureSlotHtml(
+        state.approverSignature,
+        "ผู้อนุมัติ",
+        "w-48"
+    );
+
+    container.innerHTML = `
+        <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b-2 border-slate-900">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold tracking-wide uppercase mb-2">
+                        Material Requisition Voucher
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                        ใบเบิกอะไหล่ / อุปกรณ์ช่าง
+                    </h1>
+                    <p class="text-sm text-slate-500 mt-0.5">
+                        คลังอะไหล่ช่าง (SparePart Hub • Field Operations)
+                    </p>
+                </div>
+
+                <div class="sm:text-right bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 shrink-0">
+                    <div class="text-xs font-semibold text-slate-500">เลขที่เอกสาร (Document No.)</div>
+                    <div class="font-mono text-xl font-bold text-blue-700 mt-0.5">${v.doc_no}</div>
+                    <div class="text-xs text-slate-600 mt-1">${formattedDate}</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500 font-medium">ผู้ขอเบิก:</span>
+                        <span class="font-bold text-slate-900">${v.emp_name}</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500 font-medium">รหัสพนักงาน:</span>
+                        <span class="font-mono font-bold text-slate-800">${v.emp_id}</span>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="text-slate-500 font-medium">อ้างอิงงาน (Job ID):</span>
+                        <span>${jobBadge}</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-slate-500 font-medium">จุดจัดเก็บ (Location):</span>
+                        <span class="font-bold text-slate-800">${v.shelf}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-hidden rounded-xl border border-slate-300">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="py-3 px-3 font-bold w-12 text-center">#</th>
+                            <th class="py-3 px-3 font-bold">รหัส / รายการอะไหล่</th>
+                            <th class="py-3 px-3 font-bold hidden sm:table-cell">ยี่ห้อ / รุ่น</th>
+                            <th class="py-3 px-3 font-bold text-right w-24">จำนวนเบิก</th>
+                            <th class="py-3 px-3 font-bold text-center w-20">หน่วย</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="bg-white">
+                            <td class="py-4 px-3 text-center font-mono font-bold text-slate-600 align-top">1</td>
+                            <td class="py-4 px-3 align-top">
+                                <div class="font-mono text-xs font-bold text-blue-700">
+                                    ID: ${v.article_id} • SKU: ${v.article_no}
+                                </div>
+                                <div class="font-bold text-base text-slate-900 mt-0.5">${v.short_name}</div>
+                                <div class="text-xs text-slate-600 mt-1 leading-relaxed">${v.article_desc}</div>
+                            </td>
+                            <td class="py-4 px-3 font-mono text-xs font-semibold text-slate-700 align-top hidden sm:table-cell">
+                                ${v.brand} / ${v.model}
+                            </td>
+                            <td class="py-4 px-3 text-right font-mono text-xl font-bold text-slate-900 align-top">
+                                ${v.qty}
+                            </td>
+                            <td class="py-4 px-3 text-center font-bold text-slate-700 align-top">
+                                ${v.unit}
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="bg-slate-50 border-t border-slate-300 text-xs text-slate-600">
+                            <td colspan="5" class="py-2.5 px-4 flex flex-wrap justify-between gap-2">
+                                <span>ยอดคงเหลือก่อนเบิก: <strong class="font-mono text-slate-900">${v.balance_before}</strong> ${v.unit}</span>
+                                <span>ยอดคงเหลือสุทธิหลังเบิก: <strong class="font-mono text-emerald-700">${v.balance_after}</strong> ${v.unit}</span>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="pt-8 mt-8 border-t border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+                    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">ผู้ขอเบิก (Requester)</div>
+                    <div class="h-20 flex items-end justify-center pb-2">
+                        <span class="font-semibold text-sm text-slate-800">${v.emp_name}</span>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-600">รหัสพนักงาน: <span class="font-mono font-bold">${v.emp_id}</span></div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${new Date(v.created_at).toLocaleDateString("th-TH")}</div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
+                    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">หัวหน้าสโตร์ / ผู้จ่ายอะไหล่</div>
+                    <div>
+                        ${storeHeadSignatureBlock}
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-600">หัวหน้าสโตร์</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${new Date(v.created_at).toLocaleDateString("th-TH")}</div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl border-2 border-blue-600/30 bg-blue-50/20 flex flex-col justify-between">
+                    <div class="text-xs font-bold text-blue-800 uppercase tracking-wider">ผู้อนุมัติ (Approver)</div>
+                    <div>
+                        ${approverSignatureBlock}
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-600">ผู้อนุมัติการเบิก</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${new Date(v.created_at).toLocaleDateString("th-TH")}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center text-[11px] text-slate-400 font-mono">
+                Generated by SparePart Hub • Document Ref: ${v.doc_no}
+            </div>
+        </div>
+    `;
+}
+
+// =====================================================================
 // APPLICATION BOOTSTRAP
 // =====================================================================
 window.addEventListener("DOMContentLoaded", () => {
@@ -1444,6 +1766,7 @@ window.addEventListener("DOMContentLoaded", () => {
     updateWelcomeStats();
     renderPartsList();
     fetchInventoryFromSupabase(false);
+    loadDefaultSignaturesFromStorage();
 });
 
 window.addEventListener("resize", syncViewportMetrics);
