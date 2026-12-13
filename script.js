@@ -1275,19 +1275,29 @@ async function confirmWithdrawWithJob(partId) {
         const docNo = await generateNextTransactionDocNo();
 
         if (supabaseClient && state.dataSource === "supabase") {
-            // 1. Deduct stock in inventory_items
-            const { error: updateError } = await supabaseClient
+            // 1. Deduct stock in inventory_items (match by article_id, fallback to id)
+            let updateQuery = supabaseClient
                 .from(INVENTORY_TABLE)
-                .update({ onhand: newStock })
-                .eq("article_id", part.article_id);
+                .update({ onhand: newStock });
+
+            if (part.rawRow && Object.prototype.hasOwnProperty.call(part.rawRow, "article_id") && part.rawRow.article_id !== null) {
+                updateQuery = updateQuery.eq("article_id", part.rawRow.article_id);
+            } else {
+                updateQuery = updateQuery.eq("id", part.id);
+            }
+
+            const { data: updatedRows, error: updateError } = await updateQuery.select();
 
             if (updateError) throw updateError;
+            if (!updatedRows || updatedRows.length === 0) {
+                throw new Error("ไม่พบรายการในตาราง inventory_items หรือยังไม่ได้เปิดสิทธิ์ UPDATE (RLS)");
+            }
 
             // 2. Insert transaction log into inventory_transections
             const txPayload = {
                 doc_no: docNo,
                 transaction_type: "OUT",
-                article_id: part.article_id,
+                article_id: String(part.article_id),
                 article_no: part.sku,
                 article_desc: part.description,
                 qty: qty,
@@ -1296,7 +1306,7 @@ async function confirmWithdrawWithJob(partId) {
                 balance_after: newStock,
                 job_id: state.isSparePart ? null : jobTrimmed,
                 is_spare_part: state.isSparePart,
-                emp_id: state.currentEmployee ? state.currentEmployee.emp_id : null,
+                emp_id: state.currentEmployee ? String(state.currentEmployee.emp_id) : null,
                 emp_name: state.currentEmployee ? state.currentEmployee.fullname_th : null
             };
 
