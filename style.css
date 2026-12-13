@@ -1,11 +1,15 @@
+/* =====================================================================
+
+THEME TOKENS & BASE STYLES FOR MOBILE TECHNICIAN SPARE PART HUB
+
+===================================================================== */
 :root {
---bg-primary: #f8fafc;
+--bg-primary: #f4f7fb;
 --bg-surface: #ffffff;
 --text-primary: #0f172a;
 --text-secondary: #475569;
---border-color: #e2e8f0;
---accent: #2563eb;
---app-vh: 100svh;
+--border-subtle: #e2e8f0;
+--app-vh: 100dvh;
 }
 
 html.dark {
@@ -13,74 +17,49 @@ html.dark {
 --bg-surface: #131c31;
 --text-primary: #f8fafc;
 --text-secondary: #94a3b8;
---border-color: #1e293b;
---accent: #3b82f6;
-}
-
-html, body {
-height: 100%;
-margin: 0;
-padding: 0;
+--border-subtle: #1e293b;
 }
 
 body {
+font-family: 'Prompt', sans-serif;
 background-color: var(--bg-primary);
 color: var(--text-primary);
-font-family: 'Prompt', sans-serif;
-font-size: 16px;
-line-height: 1.45;
-transition: background-color 0.25s ease, color 0.25s ease;
+transition: background-color 0.2s ease, color 0.2s ease;
 -webkit-tap-highlight-color: transparent;
 }
 
-/* Safe viewport height accounting for mobile browser address bar & bottom navigation bar */
+.font-mono {
+font-family: 'JetBrains Mono', monospace;
+}
+
+/* Exact mobile viewport sizing without browser chrome clipping */
 .viewport-screen {
-height: 100vh;
-height: 100svh;
-height: var(--app-vh, 100svh);
-padding-top: env(safe-area-inset-top, 0px);
+height: var(--app-vh);
+max-height: var(--app-vh);
 }
 
-.safe-area-inset {
-padding-top: max(1.25rem, env(safe-area-inset-top, 0px));
-padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
-}
-
-.safe-bottom-bar {
-padding-bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
-}
-
-.max-h-sheet {
-max-height: calc(var(--app-vh, 100svh) - max(0.75rem, env(safe-area-inset-top, 0px)));
-}
-
-.surface-card {
-background-color: var(--bg-surface);
-border: 1px solid var(--border-color);
-transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.12s ease;
-}
-
-.surface-card:active {
-transform: scale(0.99);
-}
-
-/* Hide scrollbars cleanly for horizontal filter chips */
+/* Hide scrollbars on horizontal filter pill rows while keeping scroll usability */
 .no-scrollbar::-webkit-scrollbar {
 display: none;
 }
-
 .no-scrollbar {
 -ms-overflow-style: none;
 scrollbar-width: none;
 }
 
-/* Smooth modal transitions */
+/* Surface card helper */
+.surface-card {
+background-color: var(--bg-surface);
+border: 1px solid var(--border-subtle);
+}
+
+/* Bottom sheet transition */
 .modal-backdrop {
 transition: opacity 0.22s ease;
 }
 
 .bottom-sheet {
-transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bottom-sheet.closed {
@@ -91,12 +70,82 @@ transform: translateY(100%);
 transform: translateY(0);
 }
 
-/* Subtle scanner laser animation */
+.max-h-sheet {
+max-height: calc(var(--app-vh) * 0.9);
+}
+
+/* Safe area padding for notched phones & gesture bars */
+.safe-area-inset {
+padding-top: max(1rem, env(safe-area-inset-top));
+padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.safe-bottom-bar {
+padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Barcode scanner laser animation */
 @keyframes scanline {
-0%, 100% { top: 15%; }
-50% { top: 82%; }
+0%, 100% {
+top: 12%;
+}
+50% {
+top: 84%;
+}
 }
 
 .scanner-laser {
 animation: scanline 2.2s ease-in-out infinite;
+}
+
+/* ===================================================================== /
+/ A4 PDF PRINT STYLESHEET (CLEAN VECTOR OUTPUT WHEN SAVING AS PDF)       /
+/ ===================================================================== */
+@media print {
+@page {
+size: A4 portrait;
+margin: 12mm;
+}
+
+body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+
+/* Hide main app screens, modals & controls during PDF print */
+#landing-screen,
+#inventory-screen,
+#detail-modal,
+#image-zoom-modal,
+#scanner-modal,
+#toast,
+.no-print {
+    display: none !important;
+}
+
+#pdf-voucher-modal {
+    position: static !important;
+    display: block !important;
+    background: #ffffff !important;
+    inset: auto !important;
+}
+
+#pdf-voucher-modal > div {
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+}
+
+#pdf-a4-sheet {
+    max-width: 100% !important;
+    min-height: auto !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+
 }
