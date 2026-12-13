@@ -32,29 +32,10 @@
 <body class="antialiased selection:bg-blue-500 selection:text-white min-h-dvh flex flex-col text-[16px] sm:text-[17px]">
 
     <!-- ===================================================================== -->
-    <!-- 1. LANDING / WELCOME SCREEN (No Login, Large Touch Target CTA)       -->
+    <!-- 1. LANDING / EMPLOYEE ID LOGIN SCREEN                                 -->
     <!-- ===================================================================== -->
     <section id="landing-screen" class="flex-1 flex flex-col justify-between max-w-2xl w-full mx-auto px-5 py-6 safe-area-inset">
-        <!-- Top Bar: Status Badge & Theme Toggle -->
-        <div class="flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                คลังอะไหล่พร้อมใช้งานหน้างาน
-            </span>
-
-            <button onclick="toggleTheme()" aria-label="สลับโหมดมืด/สว่าง" class="h-12 px-4 rounded-2xl surface-card flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
-                <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                </svg>
-                <svg class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                </svg>
-                <span class="dark:hidden">โหมดมืด</span>
-                <span class="hidden dark:inline">โหมดสว่าง</span>
-            </button>
-        </div>
-
-        <!-- Center Brand Identity & Quick Inventory Snapshot -->
+        <!-- Center Brand Identity & Employee ID Input -->
         <div class="my-auto py-6 text-center">
             <div class="w-24 h-24 mx-auto mb-5 rounded-3xl bg-blue-600 text-white shadow-xl shadow-blue-600/25 flex items-center justify-center">
                 <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -68,30 +49,39 @@
                 SPAREPART HUB • FIELD CHECK
             </p>
             <p class="text-base text-slate-600 dark:text-slate-300 max-w-md mx-auto mt-3 leading-relaxed">
-                เช็กสต็อกอะไหล่ เครื่องมือช่าง และตำแหน่งชั้นวางหน้างานได้ทันที ไม่ต้องเข้าสู่ระบบ
+                กรุณากรอกรหัสพนักงาน (ตัวเลขเท่านั้น) เพื่อเข้าสู่ระบบค้นหาและเบิกอะไหล่
             </p>
 
-            <!-- Live Inventory Summary Cards -->
-            <div class="grid grid-cols-3 gap-3 mt-6 max-w-md mx-auto">
-                <div class="surface-card rounded-2xl p-3.5">
-                    <div id="stat-total" class="font-mono text-3xl font-bold text-slate-900 dark:text-white">0</div>
-                    <div class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-1">รายการทั้งหมด</div>
-                </div>
-                <div class="surface-card rounded-2xl p-3.5">
-                    <div id="stat-instock" class="font-mono text-3xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
-                    <div class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-1">พร้อมเบิก</div>
-                </div>
-                <div class="surface-card rounded-2xl p-3.5">
-                    <div id="stat-low" class="font-mono text-3xl font-bold text-amber-600 dark:text-amber-400">0</div>
-                    <div class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-1">ใกล้หมด</div>
+            <!-- Employee ID Input Form -->
+            <div class="mt-7 max-w-md mx-auto text-left">
+                <label for="emp-id-input" class="block text-base font-bold text-slate-800 dark:text-slate-100 mb-2">
+                    รหัสพนักงาน (Employee ID)
+                </label>
+                <input
+                    id="emp-id-input"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    oninput="handleEmpIdInput(this)"
+                    onkeydown="if(event.key==='Enter'){ verifyEmployeeAndEnter(); }"
+                    placeholder="กรอกรหัสพนักงาน เช่น 1001"
+                    class="w-full h-16 px-5 rounded-2xl surface-card font-mono text-2xl font-bold text-center tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+
+                <!-- Inline Validation / Error Banner -->
+                <div id="emp-login-error" class="hidden mt-3 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm sm:text-base font-bold flex items-center gap-2.5">
+                    <svg class="w-5 h-5 shrink-0 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+                    </svg>
+                    <span id="emp-login-error-text">กรุณากรอกรหัสพนักงานเป็นตัวเลขเท่านั้น</span>
                 </div>
             </div>
         </div>
 
         <!-- Primary Large CTA Button -->
-        <div class="pt-2">
-            <button onclick="enterApp()" class="w-full h-16 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl shadow-xl shadow-blue-600/25 flex items-center justify-center gap-3 active:scale-[0.98] transition">
-                <span>เข้าสู่ระบบค้นหาอะไหล่</span>
+        <div class="pt-2 max-w-md w-full mx-auto">
+            <button id="emp-login-btn" onclick="verifyEmployeeAndEnter()" class="w-full h-16 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl shadow-xl shadow-blue-600/25 flex items-center justify-center gap-3 active:scale-[0.98] transition disabled:opacity-60 disabled:pointer-events-none">
+                <span id="emp-login-btn-text">เข้าสู่ระบบค้นหาอะไหล่</span>
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                 </svg>
@@ -106,18 +96,21 @@
         <!-- Simplified Top Search & Filter Header -->
         <header id="inventory-header" class="px-4 pt-3 pb-2 space-y-2.5 shrink-0 bg-[var(--bg-primary)]">
             <div class="flex items-center justify-between gap-2">
-                <button onclick="goHome()" class="h-12 px-3.5 rounded-2xl surface-card flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
+                <button onclick="goHome()" class="h-12 px-3.5 rounded-2xl surface-card flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                     </svg>
-                    <span>หน้าแรก</span>
+                    <span>ออก</span>
                 </button>
 
-                <div class="text-center min-w-0">
+                <div class="text-center min-w-0 flex-1 px-1">
                     <div class="text-base sm:text-lg font-bold truncate">ค้นหาอะไหล่ / เครื่องมือ</div>
+                    <div id="logged-in-employee-badge" class="hidden text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 truncate">
+                        ช่าง: <span id="logged-in-employee-name">-</span>
+                    </div>
                 </div>
 
-                <button onclick="toggleTheme()" aria-label="สลับโหมดมืด/สว่าง" class="w-12 h-12 rounded-2xl surface-card flex items-center justify-center active:scale-95 transition">
+                <button onclick="toggleTheme()" aria-label="สลับโหมดมืด/สว่าง" class="w-12 h-12 rounded-2xl surface-card flex items-center justify-center active:scale-95 transition shrink-0">
                     <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                     </svg>
