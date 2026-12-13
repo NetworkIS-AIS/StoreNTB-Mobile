@@ -4,6 +4,7 @@
 const SUPABASE_URL = 'https://fsxyvpcamnskexkrflpi.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZzeHl2cGNhbW5za2V4a3JmbHBpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjA2MTAsImV4cCI6MjExMTc5NjYxMH0.gLqkBY4C1WmhszzhZTUvOU6hXK5tx4b4vhml2Pw0XaM';
 const INVENTORY_TABLE = 'inventory_items';
+const TRANSACTIONS_TABLE = 'inventory_transections';
 const EMPLOYEES_TABLE = 'employees';
 
 let supabaseClient = null;
@@ -181,6 +182,48 @@ function renderPartMedia(item, extraClasses = "") {
 // =====================================================================
 // DATA NORMALIZATION & FALLBACK INVENTORY DATASET
 // =====================================================================
+const EXCLUDED_SPEC_COLUMNS = new Set([
+    "in-repair",
+    "in_repair",
+    "borrowed_out",
+    "disposed_total",
+    "min_stock",
+    "created_at",
+    "createdat",
+    "image"
+]);
+
+const SPEC_COLUMN_LABELS = {
+    article_id: "รหัสอะไหล่ (article_id)",
+    article_no: "เลขที่อะไหล่ (article_no)",
+    short_name: "ชื่อย่อ (short_name)",
+    article_desc: "รายละเอียด (article_desc)",
+    group_name: "กลุ่มอะไหล่ (group_name)",
+    brand: "ยี่ห้อ (brand)",
+    model: "รุ่น (model)",
+    type: "ประเภท (type)",
+    unit: "หน่วยนับ (unit)",
+    shelf_id: "โซน/ตู้จัดเก็บ (shelf_id)",
+    shelf_row: "ชั้น/แถว (shelf_row)",
+    onhand: "คงเหลือในคลัง (onhand)",
+    serial_no: "Serial Number",
+    remark: "หมายเหตุ (remark)",
+    updated_at: "อัปเดตล่าสุด (updated_at)"
+};
+
+function buildAllColumnSpecs(row) {
+    const specs = {};
+    if (!row || typeof row !== "object") return specs;
+
+    Object.entries(row).forEach(([key, val]) => {
+        const lowerKey = key.toLowerCase();
+        if (EXCLUDED_SPEC_COLUMNS.has(lowerKey)) return;
+        const label = SPEC_COLUMN_LABELS[lowerKey] || key;
+        specs[label] = (val === null || val === undefined || String(val).trim() === "") ? "-" : String(val);
+    });
+    return specs;
+}
+
 function normalizeInventoryRow(row, index = 0) {
     const rawId = row.article_id ?? row.id ?? (index + 1);
     const sku = String(row.article_no || row.sku || `ART-${rawId}`).trim();
@@ -217,13 +260,7 @@ function normalizeInventoryRow(row, index = 0) {
     else if (probe.includes("เกจ") || probe.includes("gauge")) illustrationKey = "gauge";
     else if (probe.includes("รีเลย์") || probe.includes("relay")) illustrationKey = "relay";
 
-    const specs = {};
-    if (desc && desc !== displayName) specs["รายละเอียดอะไหล่"] = desc;
-    if (brand) specs["ยี่ห้อ (Brand)"] = brand;
-    if (model) specs["รุ่น (Model)"] = model;
-    if (typeVal) specs["ประเภท (Type)"] = typeVal;
-    specs["กลุ่มอะไหล่ (Group)"] = groupName;
-    specs["ตำแหน่งจัดเก็บ"] = `${shelfId}${shelfRow ? ` • แถว/ชั้น ${shelfRow}` : ""}`;
+    const specs = buildAllColumnSpecs(row);
 
     return {
         id: rawId,
@@ -244,6 +281,7 @@ function normalizeInventoryRow(row, index = 0) {
         minStock: Number.isFinite(minStockNum) ? Math.max(0, minStockNum) : 0,
         unit,
         illustration: illustrationKey,
+        rawRow: row,
         specs
     };
 }
@@ -418,6 +456,11 @@ let state = {
     itemsPerPage: 5,
     selectedPartId: null,
     modalPage: 1,
+    withdrawQty: 1,
+    showJobConfirm: false,
+    jobIdInput: "",
+    isSparePart: false,
+    isSubmittingWithdraw: false,
     isLoading: false,
     dataSource: "fallback",
     currentEmployee: null
@@ -436,7 +479,7 @@ async function fetchInventoryFromSupabase(showFeedback = false) {
     try {
         const { data, error } = await supabaseClient
             .from(INVENTORY_TABLE)
-            .select("article_id, group_name, article_no, article_desc, brand, model, short_name, unit, type, image, shelf_id, shelf_row, onhand, min_stock")
+            .select("*")
             .order("article_id", { ascending: true });
 
         if (error) {
@@ -886,6 +929,11 @@ function openDetailModal(partId) {
 
     state.selectedPartId = part.article_id ?? part.id;
     state.modalPage = 1;
+    state.withdrawQty = part.stock > 0 ? 1 : 0;
+    state.showJobConfirm = false;
+    state.jobIdInput = "";
+    state.isSparePart = false;
+    state.isSubmittingWithdraw = false;
 
     const modal = document.getElementById("detail-modal");
     const backdrop = document.getElementById("modal-backdrop");
@@ -907,6 +955,7 @@ function closeDetailModal() {
     const backdrop = document.getElementById("modal-backdrop");
     const sheet = document.getElementById("bottom-sheet");
 
+    state.showJobConfirm = false;
     backdrop.classList.remove("opacity-100");
     backdrop.classList.add("opacity-0");
     sheet.classList.remove("open");
@@ -919,12 +968,64 @@ function closeDetailModal() {
 
 function setModalPage(pageNum) {
     state.modalPage = pageNum;
+    state.showJobConfirm = false;
+    renderModalPage();
+}
+
+function adjustWithdrawQty(delta) {
+    const part = INVENTORY_DATA.find(p => String(p.article_id ?? p.id) === String(state.selectedPartId));
+    if (!part || part.stock <= 0) return;
+
+    const nextQty = Math.min(part.stock, Math.max(1, state.withdrawQty + delta));
+    if (nextQty !== state.withdrawQty) {
+        state.withdrawQty = nextQty;
+        renderModalPage();
+    }
+}
+
+function openJobConfirmPrompt() {
+    const part = INVENTORY_DATA.find(p => String(p.article_id ?? p.id) === String(state.selectedPartId));
+    if (!part || part.stock <= 0 || state.withdrawQty <= 0) return;
+
+    state.showJobConfirm = true;
+    renderModalPage();
+
+    requestAnimationFrame(() => {
+        const jobInput = document.getElementById("withdraw-job-id-input");
+        if (jobInput && !state.isSparePart) {
+            jobInput.focus();
+        }
+    });
+}
+
+function closeJobConfirmPrompt() {
+    state.showJobConfirm = false;
+    renderModalPage();
+}
+
+function handleJobIdChange(val) {
+    state.jobIdInput = val;
+    const errEl = document.getElementById("withdraw-job-error");
+    if (errEl) errEl.classList.add("hidden");
+}
+
+function toggleSparePartCheckbox(checked) {
+    state.isSparePart = Boolean(checked);
+    if (state.isSparePart) {
+        state.jobIdInput = "";
+    }
     renderModalPage();
 }
 
 function renderModalPage() {
     const part = INVENTORY_DATA.find(p => String(p.article_id ?? p.id) === String(state.selectedPartId));
     if (!part) return;
+
+    if (part.stock > 0 && (state.withdrawQty < 1 || state.withdrawQty > part.stock)) {
+        state.withdrawQty = Math.min(part.stock, Math.max(1, state.withdrawQty || 1));
+    } else if (part.stock <= 0) {
+        state.withdrawQty = 0;
+    }
 
     const stepBadge = document.getElementById("modal-step-badge");
     const stepTitle = document.getElementById("modal-step-title");
@@ -935,7 +1036,7 @@ function renderModalPage() {
 
     if (stepBadge) stepBadge.textContent = `หน้า ${state.modalPage} / 2`;
     if (stepTitle) {
-        stepTitle.textContent = state.modalPage === 1 ? "ภาพรวม สต็อก และชั้นวาง" : "รายละเอียดและสเปกอะไหล่";
+        stepTitle.textContent = state.modalPage === 1 ? "ภาพรวม สต็อก และชั้นวาง" : "สเปกอะไหล่ทั้งหมด";
     }
 
     if (tab1 && tab2) {
@@ -958,26 +1059,75 @@ function renderModalPage() {
         stockNumColor = "text-amber-500 dark:text-amber-400";
     }
 
+    const safeId = String(part.article_id ?? part.id).replace(/'/g, "\\'");
+
     if (state.modalPage === 1) {
+        const jobConfirmHtml = state.showJobConfirm ? `
+            <div class="p-4 rounded-2xl bg-blue-50/90 dark:bg-slate-800/95 border-2 border-blue-500/40 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm sm:text-base font-bold text-blue-800 dark:text-blue-300">
+                        ระบุข้อมูลการเบิก (${state.withdrawQty} ${part.unit})
+                    </span>
+                    <button type="button" onclick="closeJobConfirmPrompt()" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400">
+                        ยกเลิก
+                    </button>
+                </div>
+
+                <div>
+                    <label for="withdraw-job-id-input" class="block text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
+                        เลขที่งาน (Job ID)
+                    </label>
+                    <input
+                        id="withdraw-job-id-input"
+                        type="text"
+                        value="${state.jobIdInput.replace(/"/g, "&quot;")}"
+                        oninput="handleJobIdChange(this.value)"
+                        ${state.isSparePart ? "disabled" : ""}
+                        placeholder="${state.isSparePart ? "เลือกเป็น Spare part แล้ว" : "กรอกเลข Job ID เช่น JOB-2026-001"}"
+                        class="w-full h-12 px-3.5 rounded-xl surface-card font-mono text-base font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                    >
+                </div>
+
+                <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+                    <input
+                        type="checkbox"
+                        ${state.isSparePart ? "checked" : ""}
+                        onchange="toggleSparePartCheckbox(this.checked)"
+                        class="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    >
+                    <span class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
+                        Spare part (ไม่มี Job ID)
+                    </span>
+                </label>
+
+                <p id="withdraw-job-error" class="hidden text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400">
+                    กรุณากรอกเลข Job ID หรือติ๊กเลือก Spare part
+                </p>
+            </div>
+        ` : "";
+
         contentEl.innerHTML = `
-            <div class="space-y-4">
-                <div class="flex items-center gap-3.5">
-                    <div onclick="openImageZoom()" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700 cursor-zoom-in relative">
+            <div class="space-y-3.5">
+                <!-- Centered & Enlarged Part Image -->
+                <div class="flex flex-col items-center text-center">
+                    <div onclick="openImageZoom()" class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-zoom-in shadow-xs">
                         ${renderPartMedia(part)}
                     </div>
-                    <div class="min-w-0 flex-1 space-y-1">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
-                                ID: ${part.article_id}
-                            </span>
-                            ${stockBadge}
-                        </div>
-                        <h3 class="font-bold text-lg sm:text-xl leading-snug">${part.name}</h3>
-                        <p class="font-mono text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
-                            Article No: ${part.sku}
-                        </p>
+
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+                        <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                            ID: ${part.article_id}
+                        </span>
+                        ${stockBadge}
                     </div>
+
+                    <h3 class="font-bold text-lg sm:text-xl leading-snug mt-1.5 px-2">${part.name}</h3>
+                    <p class="font-mono text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                        Article No: ${part.sku}
+                    </p>
                 </div>
+
+                ${jobConfirmHtml}
 
                 <div class="grid grid-cols-2 gap-3">
                     <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80">
@@ -1001,22 +1151,45 @@ function renderModalPage() {
             </div>
         `;
 
-        const safeId = String(part.article_id ?? part.id).replace(/'/g, "\\'");
-        actionsEl.innerHTML = `
-            <button onclick="setModalPage(2)" class="h-14 px-4 rounded-2xl surface-card font-bold text-sm sm:text-base shrink-0 active:scale-95 transition">
-                ดูสเปก →
-            </button>
-            <button onclick="requestSparePart('${safeId}')" ${part.stock <= 0 ? "disabled" : ""} class="flex-1 h-14 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition shadow-sm">
-                <span>${part.stock > 0 ? "ยืนยันเบิก 1 " + part.unit : "สินค้าหมดสต็อก"}</span>
-            </button>
-        `;
+        if (state.showJobConfirm) {
+            actionsEl.innerHTML = `
+                <button type="button" onclick="closeJobConfirmPrompt()" ${state.isSubmittingWithdraw ? "disabled" : ""} class="h-14 px-5 rounded-2xl surface-card font-bold text-base shrink-0 active:scale-95 transition">
+                    ย้อนกลับ
+                </button>
+                <button type="button" onclick="confirmWithdrawWithJob('${safeId}')" ${state.isSubmittingWithdraw ? "disabled" : ""} class="flex-1 h-14 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2 disabled:opacity-50 active:scale-95 transition shadow-sm">
+                    <span>${state.isSubmittingWithdraw ? "กำลังบันทึก..." : `บันทึกเบิก ${state.withdrawQty} ${part.unit}`}</span>
+                </button>
+            `;
+        } else {
+            actionsEl.innerHTML = `
+                <!-- Quantity Stepper (- / qty / +) -->
+                <div class="flex items-center gap-1.5 surface-card rounded-2xl p-1 shrink-0">
+                    <button type="button" onclick="adjustWithdrawQty(-1)" ${part.stock <= 0 || state.withdrawQty <= 1 ? "disabled" : ""} aria-label="ลดจำนวน" class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-mono text-2xl font-bold flex items-center justify-center disabled:opacity-35 active:scale-95 transition">
+                        −
+                    </button>
+                    <span class="font-mono text-xl font-bold w-11 text-center select-none">
+                        ${part.stock > 0 ? state.withdrawQty : 0}
+                    </span>
+                    <button type="button" onclick="adjustWithdrawQty(1)" ${part.stock <= 0 || state.withdrawQty >= part.stock ? "disabled" : ""} aria-label="เพิ่มจำนวน" class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-mono text-2xl font-bold flex items-center justify-center disabled:opacity-35 active:scale-95 transition">
+                        +
+                    </button>
+                </div>
+
+                <button type="button" onclick="openJobConfirmPrompt()" ${part.stock <= 0 ? "disabled" : ""} class="flex-1 h-14 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition shadow-sm">
+                    <span>${part.stock > 0 ? `ยืนยันเบิก ${state.withdrawQty} ${part.unit}` : "สินค้าหมดสต็อก"}</span>
+                </button>
+            `;
+        }
     } else {
-        const specRows = Object.entries(part.specs || {}).map(([k, v]) => `
-            <div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800 last:border-b-0">
-                <span class="text-sm font-semibold text-slate-500 dark:text-slate-400 shrink-0">${k}</span>
-                <span class="text-sm sm:text-base font-bold text-right text-slate-900 dark:text-white">${v}</span>
-            </div>
-        `).join("");
+        const specEntries = Object.entries(part.specs || {});
+        const specRows = specEntries.length > 0
+            ? specEntries.map(([k, v]) => `
+                <div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800 last:border-b-0">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 shrink-0">${k}</span>
+                    <span class="text-sm sm:text-base font-bold text-right text-slate-900 dark:text-white break-words">${v}</span>
+                </div>
+            `).join("")
+            : `<p class="text-sm text-slate-500 text-center py-4">ไม่มีข้อมูลสเปกเพิ่มเติม</p>`;
 
         contentEl.innerHTML = `
             <div class="space-y-3">
@@ -1031,6 +1204,138 @@ function renderModalPage() {
                 ← กลับหน้าภาพรวม / เบิกอะไหล่
             </button>
         `;
+    }
+}
+
+// Generate document number: RM{YY}-{MMDD}{NNNN}, resetting sequence to 0001 each new year
+async function generateNextTransactionDocNo() {
+    const now = new Date();
+    const yy = String(now.getFullYear()).slice(-2);
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    const yearPrefix = `RM${yy}-`;
+    const datePrefix = `RM${yy}-${mm}${dd}`;
+
+    let nextSeq = 1;
+
+    if (supabaseClient) {
+        try {
+            const { data, error } = await supabaseClient
+                .from(TRANSACTIONS_TABLE)
+                .select("doc_no")
+                .like("doc_no", `${yearPrefix}%`)
+                .order("doc_no", { ascending: false })
+                .limit(20);
+
+            if (!error && Array.isArray(data) && data.length > 0) {
+                let maxSeq = 0;
+                for (const row of data) {
+                    const doc = String(row.doc_no || "");
+                    // Expected format: RM26-12130001 -> last 4 digits are sequence
+                    const match = doc.match(/^RM\d{2}-\d{4}(\d{4,})$/);
+                    if (match) {
+                        const seqVal = parseInt(match[1], 10);
+                        if (Number.isFinite(seqVal) && seqVal > maxSeq) {
+                            maxSeq = seqVal;
+                        }
+                    }
+                }
+                nextSeq = maxSeq + 1;
+            }
+        } catch (err) {
+            console.warn("Unable to query previous doc_no, defaulting to 0001:", err);
+        }
+    }
+
+    const seqPadded = String(nextSeq).padStart(4, "0");
+    return `${datePrefix}${seqPadded}`;
+}
+
+async function confirmWithdrawWithJob(partId) {
+    const part = INVENTORY_DATA.find(p => String(p.article_id ?? p.id) === String(partId));
+    if (!part || part.stock <= 0 || state.isSubmittingWithdraw) return;
+
+    const jobTrimmed = state.jobIdInput.trim();
+    if (!state.isSparePart && !jobTrimmed) {
+        const errEl = document.getElementById("withdraw-job-error");
+        if (errEl) errEl.classList.remove("hidden");
+        const jobInput = document.getElementById("withdraw-job-id-input");
+        if (jobInput) jobInput.focus();
+        return;
+    }
+
+    const qty = Math.min(part.stock, Math.max(1, state.withdrawQty));
+    const prevStock = part.stock;
+    const newStock = Math.max(0, prevStock - qty);
+
+    state.isSubmittingWithdraw = true;
+    renderModalPage();
+
+    try {
+        const docNo = await generateNextTransactionDocNo();
+
+        if (supabaseClient && state.dataSource === "supabase") {
+            // 1. Deduct stock in inventory_items
+            const { error: updateError } = await supabaseClient
+                .from(INVENTORY_TABLE)
+                .update({ onhand: newStock })
+                .eq("article_id", part.article_id);
+
+            if (updateError) throw updateError;
+
+            // 2. Insert transaction log into inventory_transections
+            const txPayload = {
+                doc_no: docNo,
+                transaction_type: "OUT",
+                article_id: part.article_id,
+                article_no: part.sku,
+                article_desc: part.description,
+                qty: qty,
+                unit: part.unit,
+                balance_before: prevStock,
+                balance_after: newStock,
+                job_id: state.isSparePart ? null : jobTrimmed,
+                is_spare_part: state.isSparePart,
+                emp_id: state.currentEmployee ? state.currentEmployee.emp_id : null,
+                emp_name: state.currentEmployee ? state.currentEmployee.fullname_th : null
+            };
+
+            const { error: insertError } = await supabaseClient
+                .from(TRANSACTIONS_TABLE)
+                .insert([txPayload]);
+
+            if (insertError) {
+                console.error("Failed to insert into inventory_transections:", insertError);
+                part.stock = newStock;
+                state.showJobConfirm = false;
+                state.isSubmittingWithdraw = false;
+                renderPartsList();
+                renderModalPage();
+                showToast(`ตัดสต็อกแล้ว แต่บันทึกใบเบิก ${docNo} ไม่สำเร็จ: ${insertError.message}`);
+                return;
+            }
+        }
+
+        part.stock = newStock;
+        if (part.rawRow && typeof part.rawRow === "object") {
+            part.rawRow.onhand = newStock;
+            part.specs = buildAllColumnSpecs(part.rawRow);
+        }
+
+        state.withdrawQty = newStock > 0 ? 1 : 0;
+        state.showJobConfirm = false;
+        state.jobIdInput = "";
+        state.isSparePart = false;
+        state.isSubmittingWithdraw = false;
+
+        renderPartsList();
+        renderModalPage();
+        showToast(`เบิกสำเร็จ เลขเอกสาร ${docNo} (คงเหลือ ${newStock} ${part.unit})`);
+    } catch (err) {
+        console.error("Withdrawal error:", err);
+        state.isSubmittingWithdraw = false;
+        renderModalPage();
+        showToast(`ตัดเบิกไม่สำเร็จ: ${err.message || "เกิดข้อผิดพลาด"}`);
     }
 }
 
