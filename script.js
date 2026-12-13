@@ -4,6 +4,7 @@
 const SUPABASE_URL = 'https://fsxyvpcamnskexkrflpi.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZzeHl2cGNhbW5za2V4a3JmbHBpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMjA2MTAsImV4cCI6MjExMTc5NjYxMH0.gLqkBY4C1WmhszzhZTUvOU6hXK5tx4b4vhml2Pw0XaM';
 const INVENTORY_TABLE = 'inventory_items';
+const EMPLOYEES_TABLE = 'employees';
 
 let supabaseClient = null;
 try {
@@ -418,7 +419,8 @@ let state = {
     selectedPartId: null,
     modalPage: 1,
     isLoading: false,
-    dataSource: "fallback"
+    dataSource: "fallback",
+    currentEmployee: null
 };
 
 // =====================================================================
@@ -472,35 +474,111 @@ async function fetchInventoryFromSupabase(showFeedback = false) {
 }
 
 // =====================================================================
-// FIXED ITEMS PER PAGE (5 ITEMS PER PAGE)
+// EMPLOYEE LOGIN & NAVIGATION
 // =====================================================================
-function calculateItemsPerPage() {
-    syncViewportMetrics();
-    state.itemsPerPage = 5;
-}
+function showEmpLoginError(message) {
+    const errorBox = document.getElementById("emp-login-error");
+    const errorText = document.getElementById("emp-login-error-text");
+    const inputEl = document.getElementById("emp-id-input");
 
-// =====================================================================
-// THEME MANAGEMENT (LIGHT / DARK MODE)
-// =====================================================================
-function initTheme() {
-    const savedTheme = localStorage.getItem("sparepart_theme");
-    if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-        document.documentElement.classList.add("dark");
-    } else {
-        document.documentElement.classList.remove("dark");
+    if (errorText) errorText.textContent = message;
+    if (errorBox) errorBox.classList.remove("hidden");
+    if (inputEl) {
+        inputEl.classList.add("border-rose-500", "ring-2", "ring-rose-500/40");
     }
 }
 
-function toggleTheme() {
-    const htmlEl = document.documentElement;
-    htmlEl.classList.toggle("dark");
-    const isDark = htmlEl.classList.contains("dark");
-    localStorage.setItem("sparepart_theme", isDark ? "dark" : "light");
+function clearEmpLoginError() {
+    const errorBox = document.getElementById("emp-login-error");
+    const inputEl = document.getElementById("emp-id-input");
+
+    if (errorBox) errorBox.classList.add("hidden");
+    if (inputEl) {
+        inputEl.classList.remove("border-rose-500", "ring-2", "ring-rose-500/40");
+    }
 }
 
-// =====================================================================
-// NAVIGATION & WELCOME STATS
-// =====================================================================
+function handleEmpIdInput(inputEl) {
+    const rawVal = inputEl.value;
+    if (!rawVal) {
+        clearEmpLoginError();
+        return;
+    }
+    if (!/^\d+$/.test(rawVal)) {
+        showEmpLoginError("ไม่อนุญาตให้กรอกตัวอักษรหรือสัญลักษณ์ กรุณาใส่รหัสพนักงานเป็นตัวเลขเท่านั้น");
+    } else {
+        clearEmpLoginError();
+    }
+}
+
+async function verifyEmployeeAndEnter() {
+    const inputEl = document.getElementById("emp-id-input");
+    const loginBtn = document.getElementById("emp-login-btn");
+    const loginBtnText = document.getElementById("emp-login-btn-text");
+
+    if (!inputEl) return;
+    const rawEmpId = inputEl.value.trim();
+
+    if (!rawEmpId) {
+        showEmpLoginError("กรุณากรอกรหัสพนักงานก่อนเข้าสู่ระบบ");
+        inputEl.focus();
+        return;
+    }
+
+    if (!/^\d+$/.test(rawEmpId)) {
+        showEmpLoginError("รหัสพนักงานต้องเป็นตัวเลขเท่านั้น (ห้ามใส่ตัวอักษร)");
+        inputEl.focus();
+        return;
+    }
+
+    if (!supabaseClient) {
+        showEmpLoginError("ไม่สามารถเชื่อมต่อฐานข้อมูล Supabase ได้");
+        return;
+    }
+
+    if (loginBtn) loginBtn.disabled = true;
+    if (loginBtnText) loginBtnText.textContent = "กำลังตรวจสอบรหัสพนักงาน...";
+
+    try {
+        const numericEmpId = Number(rawEmpId);
+        const { data, error } = await supabaseClient
+            .from(EMPLOYEES_TABLE)
+            .select("emp_id, fullname_th")
+            .eq("emp_id", numericEmpId)
+            .maybeSingle();
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data) {
+            showEmpLoginError(`ไม่พบรหัสพนักงาน "${rawEmpId}" ในระบบ กรุณาตรวจสอบอีกครั้ง`);
+            inputEl.focus();
+            return;
+        }
+
+        clearEmpLoginError();
+        state.currentEmployee = {
+            emp_id: data.emp_id,
+            fullname_th: data.fullname_th || `พนักงาน ${data.emp_id}`
+        };
+
+        const empBadge = document.getElementById("logged-in-employee-badge");
+        const empNameEl = document.getElementById("logged-in-employee-name");
+        if (empNameEl) empNameEl.textContent = state.currentEmployee.fullname_th;
+        if (empBadge) empBadge.classList.remove("hidden");
+
+        enterApp();
+        showToast(`ยินดีต้อนรับ ${state.currentEmployee.fullname_th}`);
+    } catch (err) {
+        console.error("Employee verification error:", err);
+        showEmpLoginError(`ตรวจสอบรหัสพนักงานไม่สำเร็จ: ${err.message || "กรุณาตรวจสอบสิทธิ์ตาราง employees"}`);
+    } finally {
+        if (loginBtn) loginBtn.disabled = false;
+        if (loginBtnText) loginBtnText.textContent = "เข้าสู่ระบบค้นหาอะไหล่";
+    }
+}
+
 function enterApp() {
     document.getElementById("landing-screen").classList.add("hidden");
     const invScreen = document.getElementById("inventory-screen");
@@ -518,6 +596,16 @@ function goHome() {
     invScreen.classList.add("hidden");
     invScreen.classList.remove("flex");
     document.getElementById("landing-screen").classList.remove("hidden");
+
+    state.currentEmployee = null;
+    const empBadge = document.getElementById("logged-in-employee-badge");
+    if (empBadge) empBadge.classList.add("hidden");
+
+    const inputEl = document.getElementById("emp-id-input");
+    if (inputEl) {
+        inputEl.value = "";
+        clearEmpLoginError();
+    }
 }
 
 function updateWelcomeStats() {
