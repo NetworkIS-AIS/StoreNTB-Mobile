@@ -1154,6 +1154,7 @@ async function confirmWithdrawWithJob(partId) {
 
     try {
         const docNo = await generateNextTransactionDocNo();
+        const isSparePartWithdrawal = Boolean(state.isSparePart);
 
         if (supabaseClient && state.dataSource === "supabase") {
             let updateQuery = supabaseClient
@@ -1183,8 +1184,8 @@ async function confirmWithdrawWithJob(partId) {
                 unit: part.unit,
                 balance_before: prevStock,
                 balance_after: newStock,
-                job_id: state.isSparePart ? null : jobTrimmed,
-                is_spare_part: state.isSparePart,
+                job_id: isSparePartWithdrawal ? null : jobTrimmed,
+                is_spare_part: isSparePartWithdrawal,
                 emp_id: state.currentEmployee ? String(state.currentEmployee.emp_id) : null,
                 emp_name: state.currentEmployee ? state.currentEmployee.fullname_th : null
             };
@@ -1216,8 +1217,6 @@ async function confirmWithdrawWithJob(partId) {
         state.jobIdInput = "";
         state.isSparePart = false;
         state.isSubmittingWithdraw = false;
-
-        const isSparePartWithdrawal = Boolean(txPayload.is_spare_part);
 
         state.lastVoucherData = {
             doc_no: docNo,
