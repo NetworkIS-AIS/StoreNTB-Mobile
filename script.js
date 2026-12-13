@@ -678,6 +678,448 @@ function renderCategoryFilters() {
 }
 
 // =====================================================================
+// FILTERING, PAGINATION & PARTS LIST RENDERING
+// =====================================================================
+function getFilteredParts() {
+    const q = state.searchQuery.trim().toLowerCase();
+
+    return INVENTORY_DATA.filter(item => {
+        if (state.statusFilter === "in_stock" && !(item.stock > item.minStock)) return false;
+        if (state.statusFilter === "low_stock" && !(item.stock > 0 && item.stock <= item.minStock)) return false;
+        if (state.statusFilter === "out_of_stock" && !(item.stock === 0)) return false;
+
+        if (state.categoryFilter !== "all" && item.category !== state.categoryFilter) return false;
+
+        if (!q) return true;
+        const haystack = [
+            item.article_id,
+            item.sku,
+            item.name,
+            item.description,
+            item.brand,
+            item.model,
+            item.category,
+            item.shelf
+        ].join(" ").toLowerCase();
+
+        return haystack.includes(q);
+    });
+}
+
+function handleSearch() {
+    const input = document.getElementById("search-input");
+    const clearBtn = document.getElementById("clear-search-btn");
+    state.searchQuery = input ? input.value : "";
+    state.currentPage = 1;
+
+    if (clearBtn) {
+        clearBtn.classList.toggle("hidden", !state.searchQuery);
+    }
+    renderPartsList();
+}
+
+function clearSearch() {
+    const input = document.getElementById("search-input");
+    const clearBtn = document.getElementById("clear-search-btn");
+    if (input) input.value = "";
+    if (clearBtn) clearBtn.classList.add("hidden");
+    state.searchQuery = "";
+    state.currentPage = 1;
+    renderPartsList();
+}
+
+function setStatusFilter(status) {
+    state.statusFilter = status;
+    state.currentPage = 1;
+
+    document.querySelectorAll(".status-pill").forEach(btn => {
+        const isSelected = btn.getAttribute("data-status") === status;
+        if (isSelected) {
+            btn.className = "status-pill h-11 px-4 rounded-xl text-sm sm:text-base font-bold whitespace-nowrap transition flex items-center gap-2 bg-blue-600 text-white shadow-sm";
+        } else {
+            btn.className = "status-pill h-11 px-4 rounded-xl text-sm sm:text-base font-semibold whitespace-nowrap transition flex items-center gap-2 surface-card text-slate-700 dark:text-slate-200";
+        }
+    });
+
+    renderPartsList();
+}
+
+function setCategoryFilter(category) {
+    state.categoryFilter = category;
+    state.currentPage = 1;
+    renderCategoryFilters();
+    renderPartsList();
+}
+
+function resetAllFilters() {
+    state.searchQuery = "";
+    state.statusFilter = "all";
+    state.categoryFilter = "all";
+    state.currentPage = 1;
+
+    const input = document.getElementById("search-input");
+    const clearBtn = document.getElementById("clear-search-btn");
+    if (input) input.value = "";
+    if (clearBtn) clearBtn.classList.add("hidden");
+
+    setStatusFilter("all");
+    renderCategoryFilters();
+    renderPartsList();
+}
+
+function changePage(delta) {
+    const filtered = getFilteredParts();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / state.itemsPerPage));
+    const nextPage = Math.min(totalPages, Math.max(1, state.currentPage + delta));
+    if (nextPage !== state.currentPage) {
+        state.currentPage = nextPage;
+        renderPartsList();
+        const listEl = document.getElementById("parts-list");
+        if (listEl && listEl.parentElement) {
+            listEl.parentElement.scrollTop = 0;
+        }
+    }
+}
+
+function renderPartsList() {
+    const listContainer = document.getElementById("parts-list");
+    const emptyState = document.getElementById("empty-state");
+    const pageIndicator = document.getElementById("page-indicator");
+    const pageDots = document.getElementById("page-dots");
+    const prevBtn = document.getElementById("prev-page-btn");
+    const nextBtn = document.getElementById("next-page-btn");
+
+    if (!listContainer) return;
+
+    const filtered = getFilteredParts();
+    const totalItems = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / state.itemsPerPage));
+
+    if (state.currentPage > totalPages) {
+        state.currentPage = totalPages;
+    }
+
+    if (totalItems === 0) {
+        listContainer.innerHTML = "";
+        if (emptyState) {
+            emptyState.classList.remove("hidden");
+            emptyState.classList.add("flex");
+        }
+    } else {
+        if (emptyState) {
+            emptyState.classList.add("hidden");
+            emptyState.classList.remove("flex");
+        }
+
+        const startIdx = (state.currentPage - 1) * state.itemsPerPage;
+        const pageItems = filtered.slice(startIdx, startIdx + state.itemsPerPage);
+
+        listContainer.innerHTML = pageItems.map(item => {
+            const safeId = String(item.article_id ?? item.id).replace(/'/g, "\\'");
+            const brandModel = [item.brand, item.model].filter(Boolean).join(" / ") || "-";
+
+            let stockColor = "text-emerald-600 dark:text-emerald-400";
+            if (item.stock === 0) {
+                stockColor = "text-rose-600 dark:text-rose-400";
+            } else if (item.stock <= item.minStock) {
+                stockColor = "text-amber-500 dark:text-amber-400";
+            }
+
+            return `
+                <article onclick="openDetailModal('${safeId}')" class="surface-card rounded-2xl p-3.5 cursor-pointer shadow-xs hover:border-blue-400 dark:hover:border-blue-500 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-200/70 dark:border-slate-700/70">
+                            ${renderPartMedia(item)}
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                            <div class="inline-block font-mono text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 mb-1">
+                                ${item.article_id}
+                            </div>
+                            <h3 class="font-bold text-base sm:text-lg leading-snug text-slate-900 dark:text-white line-clamp-2">
+                                ${item.name}
+                            </h3>
+                            <p class="font-mono text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                ${brandModel}
+                            </p>
+                        </div>
+
+                        <div class="text-right shrink-0 pl-1">
+                            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">คงเหลือ</div>
+                            <div class="font-mono text-3xl sm:text-4xl font-bold leading-none mt-0.5 ${stockColor}">
+                                ${item.stock}
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 line-clamp-2">
+                        ${item.description}
+                    </p>
+                </article>
+            `;
+        }).join("");
+    }
+
+    if (pageIndicator) {
+        pageIndicator.textContent = `หน้า ${state.currentPage} / ${totalPages}`;
+    }
+    if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
+
+    if (pageDots) {
+        const maxDots = Math.min(totalPages, 7);
+        let dotsHtml = "";
+        for (let i = 1; i <= maxDots; i++) {
+            const active = i === state.currentPage;
+            dotsHtml += `<span class="h-1.5 rounded-full transition-all ${active ? "w-5 bg-blue-600" : "w-1.5 bg-slate-300 dark:bg-slate-700"}"></span>`;
+        }
+        pageDots.innerHTML = dotsHtml;
+    }
+}
+
+// =====================================================================
+// 2-PAGE DETAIL BOTTOM SHEET MODAL & STOCK WITHDRAWAL
+// =====================================================================
+function openDetailModal(partId) {
+    const part = INVENTORY_DATA.find(p => String(p.article_id ?? p.id) === String(partId));
+    if (!part) return;
+
+    state.selectedPartId = part.article_id ?? part.id;
+    state.modalPage = 1;
+
+    const modal = document.getElementById("detail-modal");
+    const backdrop = document.getElementById("modal-backdrop");
+    const sheet = document.getElementById("bottom-sheet");
+
+    renderModalPage();
+
+    modal.classList.remove("hidden");
+    requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+        backdrop.classList.add("opacity-100");
+        sheet.classList.remove("closed");
+        sheet.classList.add("open");
+    });
+}
+
+function closeDetailModal() {
+    const modal = document.getElementById("detail-modal");
+    const backdrop = document.getElementById("modal-backdrop");
+    const sheet = document.getElementById("bottom-sheet");
+
+    backdrop.classList.remove("opacity-100");
+    backdrop.classList.add("opacity-0");
+    sheet.classList.remove("open");
+    sheet.classList.add("closed");
+
+    setTimeout(() => {
+        modal.classList.add("hidden");
+    }, 240);
+}
+
+function setModalPage(pageNum) {
+    state.modalPage = pageNum;
+    renderModalPage();
+}
+
+function renderModalPage() {
+    const part = INVENTORY_DATA.find(p => String(p.article_id ?? p.id) === String(state.selectedPartId));
+    if (!part) return;
+
+    const stepBadge = document.getElementById("modal-step-badge");
+    const stepTitle = document.getElementById("modal-step-title");
+    const tab1 = document.getElementById("modal-tab-1");
+    const tab2 = document.getElementById("modal-tab-2");
+    const contentEl = document.getElementById("modal-content");
+    const actionsEl = document.getElementById("modal-actions");
+
+    if (stepBadge) stepBadge.textContent = `หน้า ${state.modalPage} / 2`;
+    if (stepTitle) {
+        stepTitle.textContent = state.modalPage === 1 ? "ภาพรวม สต็อก และชั้นวาง" : "รายละเอียดและสเปกอะไหล่";
+    }
+
+    if (tab1 && tab2) {
+        if (state.modalPage === 1) {
+            tab1.className = "h-11 rounded-xl text-sm font-bold transition flex items-center justify-center bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs";
+            tab2.className = "h-11 rounded-xl text-sm font-semibold transition flex items-center justify-center text-slate-600 dark:text-slate-300";
+        } else {
+            tab1.className = "h-11 rounded-xl text-sm font-semibold transition flex items-center justify-center text-slate-600 dark:text-slate-300";
+            tab2.className = "h-11 rounded-xl text-sm font-bold transition flex items-center justify-center bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs";
+        }
+    }
+
+    let stockBadge = `<span class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">พร้อมเบิกใช้งาน</span>`;
+    let stockNumColor = "text-emerald-600 dark:text-emerald-400";
+    if (part.stock === 0) {
+        stockBadge = `<span class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">หมดสต็อก</span>`;
+        stockNumColor = "text-rose-600 dark:text-rose-400";
+    } else if (part.stock <= part.minStock) {
+        stockBadge = `<span class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">ใกล้หมด (ควรเติม)</span>`;
+        stockNumColor = "text-amber-500 dark:text-amber-400";
+    }
+
+    if (state.modalPage === 1) {
+        contentEl.innerHTML = `
+            <div class="space-y-4">
+                <div class="flex items-center gap-3.5">
+                    <div onclick="openImageZoom()" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700 cursor-zoom-in relative">
+                        ${renderPartMedia(part)}
+                    </div>
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                                ID: ${part.article_id}
+                            </span>
+                            ${stockBadge}
+                        </div>
+                        <h3 class="font-bold text-lg sm:text-xl leading-snug">${part.name}</h3>
+                        <p class="font-mono text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
+                            Article No: ${part.sku}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80">
+                        <div class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">ยอดคงเหลือ</div>
+                        <div class="font-mono text-3xl sm:text-4xl font-bold mt-1 ${stockNumColor}">
+                            ${part.stock} <span class="text-base font-sans font-bold text-slate-600 dark:text-slate-300">${part.unit}</span>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/20">
+                        <div class="text-xs sm:text-sm font-semibold text-blue-700 dark:text-blue-300">ตำแหน่งชั้นวาง</div>
+                        <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-1.5 leading-snug">
+                            ${part.shelf}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl surface-card">
+                    <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">รายละเอียด</div>
+                    <p class="text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">${part.description}</p>
+                </div>
+            </div>
+        `;
+
+        const safeId = String(part.article_id ?? part.id).replace(/'/g, "\\'");
+        actionsEl.innerHTML = `
+            <button onclick="setModalPage(2)" class="h-14 px-4 rounded-2xl surface-card font-bold text-sm sm:text-base shrink-0 active:scale-95 transition">
+                ดูสเปก →
+            </button>
+            <button onclick="requestSparePart('${safeId}')" ${part.stock <= 0 ? "disabled" : ""} class="flex-1 h-14 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition shadow-sm">
+                <span>${part.stock > 0 ? "ยืนยันเบิก 1 " + part.unit : "สินค้าหมดสต็อก"}</span>
+            </button>
+        `;
+    } else {
+        const specRows = Object.entries(part.specs || {}).map(([k, v]) => `
+            <div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 dark:border-slate-800 last:border-b-0">
+                <span class="text-sm font-semibold text-slate-500 dark:text-slate-400 shrink-0">${k}</span>
+                <span class="text-sm sm:text-base font-bold text-right text-slate-900 dark:text-white">${v}</span>
+            </div>
+        `).join("");
+
+        contentEl.innerHTML = `
+            <div class="space-y-3">
+                <div class="p-4 rounded-2xl surface-card">
+                    ${specRows}
+                </div>
+            </div>
+        `;
+
+        actionsEl.innerHTML = `
+            <button onclick="setModalPage(1)" class="flex-1 h-14 px-5 rounded-2xl surface-card font-bold text-base active:scale-95 transition">
+                ← กลับหน้าภาพรวม / เบิกอะไหล่
+            </button>
+        `;
+    }
+}
+
+async function requestSparePart(partId) {
+    const part = INVENTORY_DATA.find(p => String(p.article_id ?? p.id) === String(partId));
+    if (!part || part.stock <= 0) return;
+
+    const newStock = Math.max(0, part.stock - 1);
+    part.stock = newStock;
+    renderPartsList();
+    renderModalPage();
+
+    if (supabaseClient && state.dataSource === "supabase") {
+        try {
+            const { error } = await supabaseClient
+                .from(INVENTORY_TABLE)
+                .update({ onhand: newStock })
+                .eq("article_id", part.article_id);
+
+            if (error) throw error;
+            showToast(`ตัดเบิก ${part.name} สำเร็จ (คงเหลือ ${newStock} ${part.unit})`);
+        } catch (err) {
+            console.error("Failed to update stock in Supabase:", err);
+            showToast(`ตัดเบิกบนหน้าจอแล้ว แต่บันทึกฐานข้อมูลไม่สำเร็จ: ${err.message}`);
+        }
+    } else {
+        showToast(`เบิก ${part.name} 1 ${part.unit} เรียบร้อย`);
+    }
+}
+
+// =====================================================================
+// IMAGE ZOOM, SCANNER SIMULATION & TOAST
+// =====================================================================
+function openImageZoom() {
+    const part = INVENTORY_DATA.find(p => String(p.article_id ?? p.id) === String(state.selectedPartId));
+    if (!part) return;
+
+    const modal = document.getElementById("image-zoom-modal");
+    const container = document.getElementById("zoomed-image-container");
+    const caption = document.getElementById("zoomed-caption");
+
+    if (container) container.innerHTML = `<div class="aspect-square w-full">${renderPartMedia(part, "rounded-2xl")}</div>`;
+    if (caption) caption.textContent = `${part.article_id} • ${part.name}`;
+    if (modal) modal.classList.remove("hidden");
+}
+
+function closeImageZoom() {
+    const modal = document.getElementById("image-zoom-modal");
+    if (modal) modal.classList.add("hidden");
+}
+
+function openScannerModal() {
+    const modal = document.getElementById("scanner-modal");
+    if (modal) modal.classList.remove("hidden");
+}
+
+function closeScannerModal() {
+    const modal = document.getElementById("scanner-modal");
+    if (modal) modal.classList.add("hidden");
+}
+
+function simulateScanSuccess(code) {
+    closeScannerModal();
+    const input = document.getElementById("search-input");
+    if (input) {
+        input.value = code;
+        handleSearch();
+    }
+    showToast(`สแกนรหัส ${code}`);
+}
+
+let toastTimer = null;
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    const msgEl = document.getElementById("toast-message");
+    if (!toast || !msgEl) return;
+
+    msgEl.textContent = message;
+    toast.classList.remove("opacity-0", "translate-y-4");
+    toast.classList.add("opacity-100", "translate-y-0");
+
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-4");
+    }, 2800);
+}
+
+// =====================================================================
 // APPLICATION BOOTSTRAP
 // =====================================================================
 window.addEventListener("DOMContentLoaded", () => {
