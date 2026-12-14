@@ -29,139 +29,128 @@
     <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="antialiased selection:bg-blue-500 selection:text-white min-h-dvh flex flex-col text-[15px] sm:text-[16px]">
+<body class="antialiased selection:bg-blue-600 selection:text-white min-h-dvh flex flex-col">
 
     <!-- ===================================================================== -->
-    <!-- 1. LANDING / EMAIL + EMP_ID LOGIN SCREEN                              -->
+    <!-- 1. LANDING / SENIOR-FRIENDLY EMAIL + EMP_ID LOGIN SCREEN              -->
     <!-- ===================================================================== -->
-    <section id="landing-screen" class="flex-1 flex flex-col justify-between max-w-md w-full mx-auto px-5 py-6 safe-area-inset">
-        <!-- Top Theme Toggle -->
-        <div class="flex justify-end">
-            <button type="button" onclick="toggleTheme()" aria-label="สลับโหมดมืด/สว่าง" class="w-11 h-11 rounded-2xl surface-card flex items-center justify-center active:scale-95 transition shadow-sm">
+    <section id="landing-screen" class="flex-1 flex flex-col justify-between max-w-lg w-full mx-auto px-4 sm:px-6 py-5 safe-area-inset">
+        <!-- Top Accessibility Bar: Text Size + Theme Toggle -->
+        <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle h-12 px-4 rounded-2xl surface-card flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition shadow-sm">
+                <span class="font-mono text-base font-bold text-blue-600 dark:text-blue-400">ก+</span>
+                <span class="large-text-label">ขยายตัวอักษร</span>
+            </button>
+
+            <button type="button" onclick="toggleTheme()" aria-label="สลับโหมดมืด/สว่าง" class="h-12 px-4 rounded-2xl surface-card flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition shadow-sm">
                 <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                 </svg>
                 <svg class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                 </svg>
+                <span class="dark:hidden">โหมดมืด</span>
+                <span class="hidden dark:inline">โหมดสว่าง</span>
             </button>
         </div>
 
-        <!-- Center Brand Identity & Login Card -->
+        <!-- Center Brand Identity & Clear 2-Step Login Form -->
         <div class="my-auto py-4">
             <div class="text-center mb-6">
-                <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-xl shadow-blue-600/25 flex items-center justify-center">
-                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="w-20 h-20 mx-auto mb-3.5 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl shadow-blue-600/25 flex items-center justify-center">
+                    <svg class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
                 </div>
 
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">คลังอะไหล่ช่าง</h1>
-                <p class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400 mt-1 tracking-wider">
-                    SPAREPART HUB • V.2.0
-                </p>
-                <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
-                    เข้าสู่ระบบเพื่อค้นหา สแกน และเบิกอะไหล่อัตโนมัติ
+                <h1 class="text-3xl font-bold tracking-tight">คลังอะไหล่ช่าง</h1>
+                <p class="text-base text-slate-600 dark:text-slate-300 mt-1.5 font-medium">
+                    ระบบค้นหาและเบิกอะไหล่อัตโนมัติ
                 </p>
             </div>
 
             <!-- Login Form Card -->
-            <form onsubmit="event.preventDefault(); verifyEmployeeAndEnter();" class="surface-card rounded-3xl p-5 shadow-sm space-y-4">
+            <form onsubmit="event.preventDefault(); verifyEmployeeAndEnter();" class="surface-card rounded-3xl p-5 sm:p-6 shadow-md space-y-5">
                 <div>
-                    <label for="emp-email-input" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                        อีเมลพนักงาน (Email)
+                    <label for="emp-email-input" class="block text-base font-bold text-slate-800 dark:text-slate-100 mb-2">
+                        1. อีเมลพนักงาน (Email)
                     </label>
-                    <div class="relative">
-                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                        </svg>
-                        <input
-                            id="emp-email-input"
-                            type="email"
-                            inputmode="email"
-                            autocomplete="email"
-                            placeholder="name@company.com"
-                            oninput="handleLoginFieldInput()"
-                            class="w-full h-12 py-3 pl-11 pr-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                        >
-                    </div>
+                    <input
+                        id="emp-email-input"
+                        type="email"
+                        inputmode="email"
+                        autocomplete="email"
+                        placeholder="ตัวอย่าง: name@company.com"
+                        oninput="handleLoginFieldInput()"
+                        class="w-full h-14 px-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 text-lg font-medium focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30 transition"
+                    >
                 </div>
 
                 <div>
-                    <label for="emp-id-input" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                        รหัสผ่าน (รหัสพนักงาน)
-                    </label>
-                    <div class="relative">
-                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                        </svg>
-                        <input
-                            id="emp-id-input"
-                            type="password"
-                            inputmode="numeric"
-                            autocomplete="current-password"
-                            placeholder="กรอกรหัสพนักงานตัวเลข"
-                            oninput="handleEmpIdInput(this)"
-                            class="w-full h-12 py-3 pl-11 pr-12 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 font-mono text-lg font-bold tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                        >
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <label for="emp-id-input" class="block text-base font-bold text-slate-800 dark:text-slate-100">
+                            2. รหัสพนักงาน (รหัสผ่าน)
+                        </label>
                         <button
                             id="toggle-emp-id-btn"
                             type="button"
                             onclick="toggleEmpIdVisibility()"
-                            aria-label="แสดง/ซ่อนรหัสพนักงาน"
-                            class="w-10 h-10 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2"
+                            class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-blue-700 dark:text-blue-300 active:scale-95 transition"
                         >
-                            <svg id="eye-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                            </svg>
-                            <svg id="eye-icon-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
-                            </svg>
+                            <span id="toggle-emp-id-text">แสดงตัวเลข</span>
                         </button>
                     </div>
+                    <input
+                        id="emp-id-input"
+                        type="password"
+                        inputmode="numeric"
+                        autocomplete="current-password"
+                        placeholder="กรอกรหัสพนักงาน (ตัวเลข)"
+                        oninput="handleEmpIdInput(this)"
+                        class="w-full h-14 px-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 font-mono text-xl font-bold tracking-wider focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30 transition"
+                    >
                 </div>
 
                 <!-- Inline Validation / Error Banner -->
-                <div id="emp-login-error" class="hidden p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm font-semibold flex items-start gap-2.5">
-                    <svg class="w-5 h-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <div id="emp-login-error" class="hidden p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500/40 text-rose-800 dark:text-rose-200 text-base font-bold flex items-start gap-3">
+                    <svg class="w-6 h-6 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
                     </svg>
                     <span id="emp-login-error-text">กรุณากรอกข้อมูลให้ถูกต้อง</span>
                 </div>
 
-                <button id="emp-login-btn" type="submit" class="w-full h-14 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-lg shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2.5 active:scale-[0.98] transition disabled:opacity-60 disabled:pointer-events-none">
+                <button id="emp-login-btn" type="submit" class="w-full h-16 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-3 active:scale-[0.98] transition disabled:opacity-60 disabled:pointer-events-none">
                     <span id="emp-login-btn-text">เข้าสู่ระบบค้นหาอะไหล่</span>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                     </svg>
                 </button>
             </form>
         </div>
 
-        <p class="text-center text-xs text-slate-400 dark:text-slate-500 pt-2">
-            ใช้อีเมลบริษัทและรหัสพนักงานเพื่อบันทึกผู้ขอเบิกอัตโนมัติ
+        <p class="text-center text-sm text-slate-500 dark:text-slate-400 pt-2">
+            ระบบจะจำชื่อผู้เบิกอัตโนมัติในใบเบิก PDF
         </p>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 2. INVENTORY SEARCH & SCROLLABLE PAGINATED LIST SCREEN                -->
+    <!-- 2. INVENTORY SEARCH & ACCESSIBLE PARTS LIST SCREEN                    -->
     <!-- ===================================================================== -->
     <section id="inventory-screen" class="hidden flex-col viewport-screen max-w-2xl w-full mx-auto overflow-hidden">
-        <!-- Top Header & Filter Controls -->
-        <header id="inventory-header" class="px-4 pt-3 pb-2.5 space-y-2.5 shrink-0 glass-header border-b border-slate-200/70 dark:border-slate-800/80">
-            <!-- User Bar & Quick Action Buttons -->
+        <!-- Clear High-Contrast Header (Icons + Thai Labels) -->
+        <header id="inventory-header" class="px-4 pt-3 pb-3 space-y-3 shrink-0 glass-header border-b border-slate-200 dark:border-slate-800">
+            <!-- Row 1: Technician Identity + Logout -->
             <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <div class="text-sm sm:text-base font-bold truncate leading-tight">คลังอะไหล่ช่าง</div>
-                        <div id="logged-in-employee-badge" class="hidden text-xs font-semibold text-blue-600 dark:text-blue-400 truncate">
+                        <div class="text-base sm:text-lg font-bold truncate leading-tight">คลังอะไหล่ช่าง</div>
+                        <div id="logged-in-employee-badge" class="hidden text-sm font-bold text-blue-700 dark:text-blue-300 truncate">
                             <span id="logged-in-employee-name">-</span>
                             <span class="text-slate-400 dark:text-slate-500">•</span>
                             <span id="logged-in-employee-id" class="font-mono">-</span>
@@ -169,131 +158,126 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openHistoryModal()" title="ประวัติการเบิก" class="h-10 px-3 rounded-xl surface-card flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 active:scale-95 transition">
-                        <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                        <span class="hidden sm:inline">ประวัติเบิก</span>
-                    </button>
-
-                    <button id="refresh-inventory-btn" type="button" onclick="refreshInventory()" aria-label="รีเฟรชข้อมูลสต็อก" title="รีเฟรชสต็อกล่าสุด" class="w-10 h-10 rounded-xl surface-card flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
-                        <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                        </svg>
-                    </button>
-
-                    <button type="button" onclick="toggleTheme()" aria-label="สลับโหมดมืด/สว่าง" class="w-10 h-10 rounded-xl surface-card flex items-center justify-center active:scale-95 transition">
-                        <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                        </svg>
-                        <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                        </svg>
-                    </button>
-
-                    <button type="button" onclick="goHome()" aria-label="ออกจากระบบ" title="ออกจากระบบ" class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center active:scale-95 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                        </svg>
-                    </button>
-                </div>
+                <button type="button" onclick="goHome()" class="h-11 px-3.5 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1.5 text-sm font-bold active:scale-95 transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    <span>ออก</span>
+                </button>
             </div>
 
-            <!-- Compact Live Stats Strip -->
-            <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="setStatusFilter('all')" class="px-3 py-1.5 rounded-xl surface-card text-left hover:border-blue-400 transition">
-                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">ทั้งหมด</div>
-                    <div id="stat-total" class="font-mono text-base font-bold text-slate-900 dark:text-white leading-tight">-</div>
+            <!-- Row 2: Clear Labeled Utility Buttons (No mystery icons) -->
+            <div class="grid grid-cols-4 gap-2">
+                <button type="button" onclick="openHistoryModal()" class="h-11 px-2 rounded-xl surface-card flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
+                    <svg class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span class="truncate">ประวัติเบิก</span>
                 </button>
-                <button type="button" onclick="setStatusFilter('in_stock')" class="px-3 py-1.5 rounded-xl surface-card text-left hover:border-emerald-400 transition">
-                    <div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">พร้อมเบิก</div>
-                    <div id="stat-instock" class="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400 leading-tight">-</div>
+
+                <button id="refresh-inventory-btn" type="button" onclick="refreshInventory()" class="h-11 px-2 rounded-xl surface-card flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
+                    <svg id="refresh-icon" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span class="truncate">รีเฟรช</span>
                 </button>
-                <button type="button" onclick="setStatusFilter('low_stock')" class="px-3 py-1.5 rounded-xl surface-card text-left hover:border-amber-400 transition">
-                    <div class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">ใกล้หมด</div>
-                    <div id="stat-low" class="font-mono text-base font-bold text-amber-600 dark:text-amber-400 leading-tight">-</div>
+
+                <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle h-11 px-2 rounded-xl surface-card flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
+                    <span class="font-mono font-bold text-blue-600 dark:text-blue-400">ก+</span>
+                    <span class="large-text-label truncate">ตัวใหญ่</span>
+                </button>
+
+                <button type="button" onclick="toggleTheme()" class="h-11 px-2 rounded-xl surface-card flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                    <span class="dark:hidden truncate">จอสว่าง</span>
+                    <span class="hidden dark:inline truncate">จอมืด</span>
                 </button>
             </div>
 
             <!-- Offline / Fallback Data Warning Banner -->
-            <div id="fallback-warning-banner" class="hidden px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs font-semibold flex items-center justify-between gap-2">
-                <span>ไม่สามารถเชื่อมต่อฐานข้อมูลจริง (แสดงข้อมูลตัวอย่าง — งดเบิกชั่วคราว)</span>
-                <button type="button" onclick="refreshInventory()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold shrink-0">ลองใหม่</button>
+            <div id="fallback-warning-banner" class="hidden px-3.5 py-2.5 rounded-2xl bg-amber-500/15 border-2 border-amber-500/40 text-amber-900 dark:text-amber-200 text-sm font-bold flex items-center justify-between gap-2">
+                <span>เชื่อมต่อฐานข้อมูลไม่ได้ (งดเบิกชั่วคราว)</span>
+                <button type="button" onclick="refreshInventory()" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-sm font-bold shrink-0">ลองใหม่</button>
             </div>
 
-            <!-- Search Input + Barcode Scanner Button -->
+            <!-- Row 3: Large Search Input + Big Barcode Scanner Button -->
             <div class="flex items-center gap-2">
                 <div class="relative flex-1">
-                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <svg class="w-6 h-6 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
-                    <input id="search-input" type="text" oninput="handleSearch()" placeholder="ค้นหาชื่ออะไหล่, รหัส, รุ่น, ชั้นวาง..." class="w-full h-12 pl-10 pr-10 rounded-2xl surface-card text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <button id="clear-search-btn" type="button" onclick="clearSearch()" aria-label="ล้างคำค้นหา" class="hidden w-8 h-8 rounded-xl bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <input id="search-input" type="text" oninput="handleSearch()" placeholder="พิมพ์ชื่ออะไหล่ รหัส หรือชั้นวาง..." class="w-full h-14 pl-11 pr-12 rounded-2xl surface-card border-2 text-base sm:text-lg font-medium focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30">
+                    <button id="clear-search-btn" type="button" onclick="clearSearch()" aria-label="ล้างคำค้นหา" class="hidden w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
                     </button>
                 </div>
 
-                <button type="button" onclick="openScannerModal()" aria-label="สแกนบาร์โค้ด" class="h-12 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 text-sm sm:text-base font-bold shrink-0 active:scale-95 transition shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button type="button" onclick="openScannerModal()" class="h-14 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 text-base font-bold shrink-0 active:scale-95 transition shadow-sm">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
                     </svg>
                     <span>สแกน</span>
                 </button>
             </div>
 
-            <!-- Status Filter Pills -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <button type="button" onclick="setStatusFilter('all')" data-status="all" class="status-pill h-9 px-3.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm">
+            <!-- Row 4: Large Status Filter Buttons with Counts -->
+            <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" onclick="setStatusFilter('all')" data-status="all" class="status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center bg-blue-600 text-white shadow-sm">
                     <span>ทั้งหมด</span>
+                    <span id="stat-total" class="font-mono text-xs opacity-90">-</span>
                 </button>
-                <button type="button" onclick="setStatusFilter('in_stock')" data-status="in_stock" class="status-pill h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 surface-card text-slate-700 dark:text-slate-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <button type="button" onclick="setStatusFilter('in_stock')" data-status="in_stock" class="status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center surface-card text-emerald-700 dark:text-emerald-300">
                     <span>พร้อมเบิก</span>
+                    <span id="stat-instock" class="font-mono text-xs">-</span>
                 </button>
-                <button type="button" onclick="setStatusFilter('low_stock')" data-status="low_stock" class="status-pill h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 surface-card text-slate-700 dark:text-slate-200">
-                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <button type="button" onclick="setStatusFilter('low_stock')" data-status="low_stock" class="status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center surface-card text-amber-700 dark:text-amber-300">
                     <span>ใกล้หมด</span>
+                    <span id="stat-low" class="font-mono text-xs">-</span>
                 </button>
-                <button type="button" onclick="setStatusFilter('out_of_stock')" data-status="out_of_stock" class="status-pill h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 surface-card text-slate-700 dark:text-slate-200">
-                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                <button type="button" onclick="setStatusFilter('out_of_stock')" data-status="out_of_stock" class="status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center surface-card text-rose-700 dark:text-rose-300">
                     <span>หมดสต็อก</span>
+                    <span id="stat-out" class="font-mono text-xs">-</span>
                 </button>
             </div>
 
-            <!-- Category Filter Pills (Dynamically populated from group_name) -->
-            <div id="category-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <button type="button" onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill h-8 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900">
+            <!-- Row 5: Category Filter Pills -->
+            <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <button type="button" onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900">
                     ทุกหมวดหมู่
                 </button>
             </div>
         </header>
 
         <!-- Scrollable Parts List Container -->
-        <main class="flex-1 min-h-0 px-4 py-2.5 overflow-y-auto overscroll-contain">
+        <main class="flex-1 min-h-0 px-4 py-3 overflow-y-auto overscroll-contain">
             <!-- Loading Skeleton -->
-            <div id="loading-state" class="hidden space-y-2.5">
-                <div class="surface-card rounded-2xl p-3.5 animate-pulse flex items-center gap-3">
-                    <div class="w-16 h-16 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0"></div>
-                    <div class="flex-1 space-y-2">
-                        <div class="h-3 w-20 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                        <div class="h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                        <div class="h-3 w-1/2 bg-slate-200 dark:bg-slate-800 rounded"></div>
+            <div id="loading-state" class="hidden space-y-3">
+                <div class="surface-card rounded-3xl p-4 animate-pulse flex items-center gap-4">
+                    <div class="w-24 h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0"></div>
+                    <div class="flex-1 space-y-2.5">
+                        <div class="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded"></div>
+                        <div class="h-5 w-3/4 bg-slate-200 dark:bg-slate-800 rounded"></div>
+                        <div class="h-4 w-1/2 bg-slate-200 dark:bg-slate-800 rounded"></div>
                     </div>
                 </div>
-                <div class="surface-card rounded-2xl p-3.5 animate-pulse flex items-center gap-3">
-                    <div class="w-16 h-16 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0"></div>
-                    <div class="flex-1 space-y-2">
-                        <div class="h-3 w-24 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                        <div class="h-4 w-2/3 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                        <div class="h-3 w-1/3 bg-slate-200 dark:bg-slate-800 rounded"></div>
+                <div class="surface-card rounded-3xl p-4 animate-pulse flex items-center gap-4">
+                    <div class="w-24 h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0"></div>
+                    <div class="flex-1 space-y-2.5">
+                        <div class="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded"></div>
+                        <div class="h-5 w-2/3 bg-slate-200 dark:bg-slate-800 rounded"></div>
+                        <div class="h-4 w-1/3 bg-slate-200 dark:bg-slate-800 rounded"></div>
                     </div>
                 </div>
             </div>
 
-            <div id="parts-list" class="space-y-2.5 pb-2">
+            <div id="parts-list" class="space-y-3 pb-2">
                 <!-- Cards rendered dynamically -->
             </div>
 
@@ -304,32 +288,32 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                 </div>
-                <p class="font-bold text-lg">ไม่พบอะไหล่ที่ค้นหา</p>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">ลองเปลี่ยนคำค้นหา รหัส หรือล้างตัวกรอง</p>
-                <button type="button" onclick="resetAllFilters()" class="mt-4 h-11 px-5 rounded-2xl bg-blue-600 text-white text-sm font-bold active:scale-95 transition">
+                <p class="font-bold text-xl">ไม่พบอะไหล่ที่ค้นหา</p>
+                <p class="text-base text-slate-600 dark:text-slate-300 mt-1">ลองเปลี่ยนคำค้นหา หรือกดปุ่มด้านล่าง</p>
+                <button type="button" onclick="resetAllFilters()" class="mt-5 h-14 px-6 rounded-2xl bg-blue-600 text-white text-base font-bold active:scale-95 transition">
                     แสดงอะไหล่ทั้งหมด
                 </button>
             </div>
         </main>
 
-        <!-- Bottom Pagination Bar -->
-        <footer id="pagination-bar" class="px-4 py-2.5 safe-bottom-bar border-t border-slate-200/70 dark:border-slate-800/80 bg-[var(--bg-surface)] shrink-0">
+        <!-- Bottom Large Pagination Bar -->
+        <footer id="pagination-bar" class="px-4 py-2.5 safe-bottom-bar border-t border-slate-200 dark:border-slate-800 bg-[var(--bg-surface)] shrink-0">
             <div class="flex items-center justify-between gap-3">
-                <button id="prev-page-btn" type="button" onclick="changePage(-1)" class="h-12 px-5 rounded-2xl surface-card font-bold text-sm sm:text-base flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <button id="prev-page-btn" type="button" onclick="changePage(-1)" class="h-14 px-5 rounded-2xl surface-card font-bold text-base flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                     </svg>
                     <span>ก่อนหน้า</span>
                 </button>
 
                 <div class="flex flex-col items-center justify-center gap-1 min-w-0">
-                    <span id="page-indicator" class="font-mono text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">หน้า 1 / 1</span>
+                    <span id="page-indicator" class="text-base font-bold text-slate-900 dark:text-white">หน้า 1 จาก 1</span>
                     <div id="page-dots" class="flex items-center gap-1"></div>
                 </div>
 
-                <button id="next-page-btn" type="button" onclick="changePage(1)" class="h-12 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition shadow-sm">
+                <button id="next-page-btn" type="button" onclick="changePage(1)" class="h-14 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition shadow-sm">
                     <span>ถัดไป</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                     </svg>
                 </button>
@@ -338,51 +322,52 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 3. 2-PAGE SPARE PART DETAIL BOTTOM SHEET MODAL                        -->
+    <!-- 3. 2-PAGE SPARE PART DETAIL & GUIDED WITHDRAWAL SHEET                 -->
     <!-- ===================================================================== -->
     <div id="detail-modal" class="hidden fixed inset-0 z-40 flex flex-col justify-end">
-        <div id="modal-backdrop" onclick="closeDetailModal()" class="modal-backdrop opacity-0 fixed inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+        <div id="modal-backdrop" onclick="closeDetailModal()" class="modal-backdrop opacity-0 fixed inset-0 bg-slate-950/65 backdrop-blur-sm"></div>
 
-        <div id="bottom-sheet" class="bottom-sheet closed relative z-10 max-w-2xl w-full mx-auto max-h-sheet rounded-t-3xl surface-card border-b-0 flex flex-col overflow-hidden shadow-2xl">
+        <div id="bottom-sheet" class="bottom-sheet closed relative z-10 max-w-2xl w-full mx-auto rounded-t-3xl surface-card border-b-0 flex flex-col overflow-hidden shadow-2xl">
             <!-- Handle & Top Header -->
-            <div class="px-4 pt-2.5 pb-2.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
-                <div class="w-11 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-2"></div>
+            <div class="px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
+                <div class="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-2.5"></div>
 
-                <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-2 min-w-0">
-                        <span id="modal-step-badge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600 text-white shrink-0">
-                            หน้า 1 / 2
+                        <span id="modal-step-badge" class="font-mono text-sm font-bold px-3 py-1 rounded-xl bg-blue-600 text-white shrink-0">
+                            1 / 2
                         </span>
-                        <span id="modal-step-title" class="text-sm sm:text-base font-bold truncate">
-                            ภาพรวม สต็อก และชั้นวาง
+                        <span id="modal-step-title" class="text-base sm:text-lg font-bold truncate">
+                            ภาพรวมและเบิกอะไหล่
                         </span>
                     </div>
 
-                    <button type="button" onclick="closeDetailModal()" aria-label="ปิดหน้าต่างรายละเอียด" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition shrink-0">
+                    <button type="button" onclick="closeDetailModal()" aria-label="ปิดหน้าต่าง" class="h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
+                        <span>ปิด</span>
                     </button>
                 </div>
 
                 <!-- 2-Page Switcher Tabs -->
-                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
-                    <button id="modal-tab-1" type="button" onclick="setModalPage(1)" class="h-10 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm">
-                        1. ภาพรวม / เบิกอะไหล่
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+                    <button id="modal-tab-1" type="button" onclick="setModalPage(1)" class="h-11 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-300 shadow-sm">
+                        ข้อมูล / เบิกของ
                     </button>
-                    <button id="modal-tab-2" type="button" onclick="setModalPage(2)" class="h-10 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center text-slate-600 dark:text-slate-300">
-                        2. สเปกอะไหล่
+                    <button id="modal-tab-2" type="button" onclick="setModalPage(2)" class="h-11 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center text-slate-600 dark:text-slate-300">
+                        สเปกอะไหล่
                     </button>
                 </div>
             </div>
 
             <!-- Page Body Content -->
-            <div id="modal-content" class="flex-1 min-h-0 px-4 py-3 overflow-y-auto overscroll-contain">
+            <div id="modal-content" class="flex-1 min-h-0 px-4 py-3.5 overflow-y-auto overscroll-contain">
                 <!-- Populated dynamically by renderModalPage() -->
             </div>
 
             <!-- Modal Action Footer -->
-            <div id="modal-actions" class="px-4 py-3 safe-bottom-bar border-t border-slate-100 dark:border-slate-800 bg-[var(--bg-surface)] flex items-center gap-2.5 shrink-0">
+            <div id="modal-actions" class="px-4 py-3 safe-bottom-bar border-t border-slate-200 dark:border-slate-800 bg-[var(--bg-surface)] flex items-center gap-2.5 shrink-0">
                 <!-- Populated dynamically by renderModalPage() -->
             </div>
         </div>
@@ -392,16 +377,17 @@
     <!-- 4. IMAGE ZOOM MODAL                                                   -->
     <!-- ===================================================================== -->
     <div id="image-zoom-modal" onclick="closeImageZoom()" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
-        <button type="button" onclick="closeImageZoom()" aria-label="ปิดรูปขยาย" class="absolute top-4 right-4 w-11 h-11 rounded-2xl bg-white/15 text-white flex items-center justify-center active:scale-95 transition">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <button type="button" onclick="closeImageZoom()" class="mb-3 self-end h-12 px-4 rounded-2xl bg-white/15 text-white font-bold text-base flex items-center gap-2 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
+            <span>ปิดรูปขยาย</span>
         </button>
 
         <div id="zoomed-image-container" onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl overflow-hidden bg-white dark:bg-slate-900 p-4 shadow-2xl">
             <!-- Populated dynamically -->
         </div>
-        <p id="zoomed-caption" class="text-white font-bold text-base text-center mt-3 max-w-md"></p>
+        <p id="zoomed-caption" class="text-white font-bold text-lg text-center mt-3 max-w-md leading-snug"></p>
     </div>
 
     <!-- ===================================================================== -->
@@ -411,46 +397,41 @@
         <div onclick="event.stopPropagation()" class="surface-card rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between gap-2">
                 <div>
-                    <h3 class="font-bold text-lg">สแกนบาร์โค้ด / QR Code</h3>
-                    <p id="scanner-status-text" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">กำลังเตรียมกล้อง...</p>
+                    <h3 class="font-bold text-xl">สแกนบาร์โค้ด / QR Code</h3>
+                    <p id="scanner-status-text" class="text-sm text-slate-600 dark:text-slate-300">กำลังเตรียมกล้อง...</p>
                 </div>
-                <button type="button" onclick="closeScannerModal()" aria-label="ปิดหน้าต่างสแกน" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
+                <button type="button" onclick="closeScannerModal()" class="h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm flex items-center gap-1 shrink-0">
+                    <span>ปิด</span>
                 </button>
             </div>
 
             <!-- Live Camera Region -->
             <div class="relative rounded-2xl bg-slate-950 overflow-hidden border border-slate-700 min-h-[220px] flex items-center justify-center">
                 <div id="qr-reader" class="w-full"></div>
-                <div id="scanner-fallback-view" class="hidden p-5 text-center space-y-2.5">
+                <div id="scanner-fallback-view" class="hidden p-5 text-center space-y-3">
                     <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-800 text-slate-300 flex items-center justify-center">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
                     </div>
-                    <p id="scanner-error-detail" class="text-xs text-slate-300 leading-relaxed">
+                    <p id="scanner-error-detail" class="text-sm text-slate-200 leading-relaxed">
                         ไม่สามารถเปิดกล้องได้ (กรุณาอนุญาตสิทธิ์กล้อง หรือใช้งานผ่าน HTTPS)
                     </p>
-                    <button type="button" onclick="startLiveScanner()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">
+                    <button type="button" onclick="startLiveScanner()" class="h-11 px-4 rounded-xl bg-blue-600 text-white text-sm font-bold">
                         ลองเปิดกล้องอีกครั้ง
                     </button>
                 </div>
             </div>
 
-            <!-- Manual Input / Quick Sample Codes -->
-            <div class="space-y-2 pt-1 border-t border-slate-200/70 dark:border-slate-800">
-                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    ทดสอบรหัสด่วน (หรือพิมพ์ค้นหาเอง):
+            <!-- Quick Sample Codes -->
+            <div class="space-y-2 pt-1 border-t border-slate-200 dark:border-slate-800">
+                <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                    แตะเลือกรหัสด่วน:
                 </div>
                 <div id="scanner-quick-codes" class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="simulateScanSuccess('SKF-6205-2RS')" class="h-10 px-2.5 rounded-xl surface-card font-mono text-xs font-bold text-blue-600 dark:text-blue-400 truncate">
+                    <button type="button" onclick="simulateScanSuccess('SKF-6205-2RS')" class="h-12 px-3 rounded-xl surface-card font-mono text-sm font-bold text-blue-600 dark:text-blue-400 truncate">
                         SKF-6205-2RS
-                    </button>
-                    <button type="button" onclick="simulateScanSuccess('SMC-SY5120-5LZD')" class="h-10 px-2.5 rounded-xl surface-card font-mono text-xs font-bold text-blue-600 dark:text-blue-400 truncate">
-                        SMC-SY5120-5LZD
                     </button>
                 </div>
             </div>
@@ -461,35 +442,31 @@
     <!-- 6. WITHDRAWAL HISTORY MODAL (RE-PRINT PDF VOUCHERS)                   -->
     <!-- ===================================================================== -->
     <div id="history-modal" onclick="closeHistoryModal()" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex flex-col justify-end sm:items-center sm:justify-center sm:p-4">
-        <div onclick="event.stopPropagation()" class="surface-card rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div onclick="event.stopPropagation()" class="surface-card rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[86dvh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
                 <div>
-                    <h3 class="font-bold text-lg">ประวัติการเบิกอะไหล่</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">แตะรายการเพื่อดูหรือพิมพ์ใบเบิก PDF ย้อนหลัง</p>
+                    <h3 class="font-bold text-xl">ประวัติการเบิกอะไหล่</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">แตะปุ่ม "เปิดใบเบิก PDF" เพื่อดูหรือพิมพ์ย้อนหลัง</p>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="loadEmployeeHistory(true)" aria-label="รีเฟรชประวัติ" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                        </svg>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="loadEmployeeHistory(true)" aria-label="รีเฟรชประวัติ" class="h-11 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm text-slate-700 dark:text-slate-200">
+                        รีเฟรช
                     </button>
-                    <button type="button" onclick="closeHistoryModal()" aria-label="ปิดหน้าต่างประวัติ" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
+                    <button type="button" onclick="closeHistoryModal()" class="h-11 px-3.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold text-sm">
+                        ปิด
                     </button>
                 </div>
             </div>
 
-            <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-2.5 overscroll-contain">
-                <div id="history-loading" class="hidden py-10 text-center text-sm text-slate-500">
+            <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 overscroll-contain">
+                <div id="history-loading" class="hidden py-10 text-center text-base font-medium text-slate-600 dark:text-slate-300">
                     กำลังโหลดประวัติการเบิก...
                 </div>
-                <div id="history-empty" class="hidden py-10 text-center space-y-1.5">
-                    <p class="font-bold text-base text-slate-700 dark:text-slate-200">ยังไม่มีประวัติการเบิกอะไหล่</p>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">รายการที่คุณเบิกจะแสดงที่นี่เพื่อพิมพ์ย้อนหลังได้</p>
+                <div id="history-empty" class="hidden py-10 text-center space-y-2">
+                    <p class="font-bold text-lg text-slate-800 dark:text-slate-100">ยังไม่มีประวัติการเบิกอะไหล่</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">รายการที่คุณเบิกจะแสดงที่นี่เพื่อพิมพ์ย้อนหลังได้</p>
                 </div>
-                <div id="history-list" class="space-y-2.5"></div>
+                <div id="history-list" class="space-y-3"></div>
             </div>
         </div>
     </div>
@@ -497,14 +474,14 @@
     <!-- ===================================================================== -->
     <!-- 7. TOAST NOTIFICATION BANNER                                          -->
     <!-- ===================================================================== -->
-    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200 max-w-md w-[92%]">
-        <div class="rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3.5 shadow-xl flex items-center gap-2.5 text-sm font-bold">
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200 max-w-md w-[92%]">
+        <div class="rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-4 shadow-2xl flex items-center gap-3 text-base font-bold">
             <span id="toast-icon" class="shrink-0 text-emerald-400 dark:text-emerald-600">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
             </span>
-            <span id="toast-message" class="truncate"></span>
+            <span id="toast-message" class="leading-snug"></span>
         </div>
     </div>
 
@@ -516,19 +493,17 @@
         <div class="no-print px-4 py-3 bg-slate-900 text-white border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
                 <span class="px-2.5 py-1 rounded-lg bg-blue-600 font-mono text-xs font-bold shrink-0">PDF</span>
-                <span class="font-bold text-sm sm:text-base truncate">ใบเบิกอะไหล่ (Requisition Voucher)</span>
+                <span class="font-bold text-base truncate">ใบเบิกอะไหล่</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="printRequisitionPdf()" class="h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-2 active:scale-95 transition shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button type="button" onclick="printRequisitionPdf()" class="h-12 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base flex items-center gap-2 active:scale-95 transition shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                     </svg>
-                    <span>บันทึกเป็น PDF / พิมพ์</span>
+                    <span>บันทึก PDF / พิมพ์</span>
                 </button>
-                <button type="button" onclick="closePdfVoucherModal()" aria-label="ปิดหน้าต่างเอกสาร" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center active:scale-95 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
+                <button type="button" onclick="closePdfVoucherModal()" class="h-12 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-base active:scale-95 transition">
+                    ปิด
                 </button>
             </div>
         </div>
