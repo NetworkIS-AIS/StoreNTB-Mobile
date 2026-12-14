@@ -284,7 +284,7 @@ function renderPartMedia(item, extraClasses = "") {
                 alt="${safeSku}"
                 loading="lazy"
                 data-fallback-key="${fallbackKey}"
-                class="w-full h-full object-cover ${safeClasses}"
+                class="w-full h-full object-contain ${safeClasses}"
                 onerror="handlePartImageError(this)"
             />
         `;
@@ -1105,7 +1105,7 @@ function renderPartsList() {
             return `
                 <article data-part-id="${safeId}" onclick="openDetailModal(this.dataset.partId)" class="surface-card rounded-3xl p-4 cursor-pointer shadow-sm hover:border-blue-500 active:scale-[0.99] transition space-y-3">
                     <div class="flex items-start gap-3.5">
-                        <div class="w-24 h-24 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border-2 border-slate-200 dark:border-slate-700">
+                        <div class="w-24 h-24 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 p-1 shrink-0 border-2 border-slate-200 dark:border-slate-700 flex items-center justify-center">
                             ${renderPartMedia(item)}
                         </div>
 
@@ -1396,7 +1396,7 @@ function renderModalPage() {
             <div class="space-y-4">
                 <div class="flex flex-col items-center text-center">
                     <button type="button" onclick="openImageZoom()" class="group flex flex-col items-center focus:outline-none">
-                        <div class="w-40 h-40 sm:w-44 sm:h-44 rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm group-active:scale-95 transition">
+                        <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 p-1.5 border-2 border-slate-200 dark:border-slate-700 shadow-sm group-active:scale-95 transition flex items-center justify-center">
                             ${renderPartMedia(part)}
                         </div>
                         <span class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-blue-700 dark:text-blue-300">
@@ -1587,7 +1587,7 @@ function openImageZoom() {
     const container = document.getElementById("zoomed-image-container");
     const caption = document.getElementById("zoomed-caption");
 
-    if (container) container.innerHTML = `<div class="aspect-square w-full">${renderPartMedia(part, "rounded-2xl")}</div>`;
+    if (container) container.innerHTML = `<div class="w-full h-[65dvh] max-h-[480px] flex items-center justify-center">${renderPartMedia(part, "rounded-2xl")}</div>`;
     if (caption) caption.textContent = `รหัส ${part.article_id} • ${part.name}`;
     if (modal) modal.classList.remove("hidden");
 }
