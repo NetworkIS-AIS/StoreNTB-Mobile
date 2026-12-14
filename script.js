@@ -626,12 +626,14 @@ function handleEmpIdInput(inputEl) {
 
 function toggleEmpIdVisibility() {
     const inputEl = document.getElementById("emp-id-input");
-    const textEl = document.getElementById("toggle-emp-id-text");
+    const openIcon = document.getElementById("eye-icon-open");
+    const closedIcon = document.getElementById("eye-icon-closed");
     if (!inputEl) return;
 
     const showPlain = inputEl.type === "password";
     inputEl.type = showPlain ? "text" : "password";
-    if (textEl) textEl.textContent = showPlain ? "ซ่อนตัวเลข" : "แสดงตัวเลข";
+    if (openIcon) openIcon.classList.toggle("hidden", showPlain);
+    if (closedIcon) closedIcon.classList.toggle("hidden", !showPlain);
 }
 
 function applyLoggedInEmployee(employee) {
@@ -814,8 +816,10 @@ function goHome() {
         inputEl.value = "";
         inputEl.type = "password";
     }
-    const textEl = document.getElementById("toggle-emp-id-text");
-    if (textEl) textEl.textContent = "แสดงตัวเลข";
+    const openIcon = document.getElementById("eye-icon-open");
+    const closedIcon = document.getElementById("eye-icon-closed");
+    if (openIcon) openIcon.classList.remove("hidden");
+    if (closedIcon) closedIcon.classList.add("hidden");
     clearEmpLoginError();
 }
 
