@@ -1,151 +1,152 @@
 /* =====================================================================
-
-THEME TOKENS & BASE STYLES FOR MOBILE TECHNICIAN SPARE PART HUB
-
-===================================================================== */
+   THEME TOKENS & BASE STYLES FOR MOBILE TECHNICIAN SPARE PART HUB
+   ===================================================================== */
 :root {
---bg-primary: #f4f7fb;
---bg-surface: #ffffff;
---text-primary: #0f172a;
---text-secondary: #475569;
---border-subtle: #e2e8f0;
---app-vh: 100dvh;
+    --bg-primary: #f1f5f9;
+    --bg-surface: #ffffff;
+    --bg-header: rgba(241, 245, 249, 0.88);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border-subtle: #e2e8f0;
+    --app-vh: 100dvh;
 }
 
 html.dark {
---bg-primary: #0b1120;
---bg-surface: #131c31;
---text-primary: #f8fafc;
---text-secondary: #94a3b8;
---border-subtle: #1e293b;
+    --bg-primary: #0b1120;
+    --bg-surface: #131c31;
+    --bg-header: rgba(11, 17, 32, 0.88);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --border-subtle: #1e293b;
 }
 
 body {
-font-family: 'Prompt', sans-serif;
-background-color: var(--bg-primary);
-color: var(--text-primary);
-transition: background-color 0.2s ease, color 0.2s ease;
--webkit-tap-highlight-color: transparent;
+    font-family: 'Prompt', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .font-mono {
-font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono', monospace;
 }
 
 /* Exact mobile viewport sizing without browser chrome clipping */
 .viewport-screen {
-height: var(--app-vh);
-max-height: var(--app-vh);
+    height: var(--app-vh);
+    max-height: var(--app-vh);
+}
+
+/* Sticky glassmorphism header */
+.glass-header {
+    background-color: var(--bg-header);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 /* Hide scrollbars on horizontal filter pill rows while keeping scroll usability */
 .no-scrollbar::-webkit-scrollbar {
-display: none;
+    display: none;
 }
 .no-scrollbar {
--ms-overflow-style: none;
-scrollbar-width: none;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 
 /* Surface card helper */
 .surface-card {
-background-color: var(--bg-surface);
-border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
 }
 
 /* Bottom sheet transition */
 .modal-backdrop {
-transition: opacity 0.22s ease;
+    transition: opacity 0.22s ease;
 }
 
 .bottom-sheet {
-transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    height: calc(var(--app-vh) * 0.86);
+    max-height: calc(var(--app-vh) * 0.9);
 }
 
 .bottom-sheet.closed {
-transform: translateY(100%);
+    transform: translateY(100%);
 }
 
 .bottom-sheet.open {
-transform: translateY(0);
-}
-
-.max-h-sheet {
-max-height: calc(var(--app-vh) * 0.9);
+    transform: translateY(0);
 }
 
 /* Safe area padding for notched phones & gesture bars */
 .safe-area-inset {
-padding-top: max(1rem, env(safe-area-inset-top));
-padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 .safe-bottom-bar {
-padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-/* Barcode scanner laser animation */
-@keyframes scanline {
-0%, 100% {
-top: 12%;
-}
-50% {
-top: 84%;
-}
+/* Clean QR reader video styling inside scanner modal */
+#qr-reader video {
+    width: 100% !important;
+    border-radius: 0.75rem;
+    object-fit: cover;
 }
 
-.scanner-laser {
-animation: scanline 2.2s ease-in-out infinite;
-}
-
-/* ===================================================================== /
-/ A4 PDF PRINT STYLESHEET (CLEAN VECTOR OUTPUT WHEN SAVING AS PDF)       /
-/ ===================================================================== */
+/* =====================================================================
+   A4 PDF PRINT STYLESHEET (CLEAN VECTOR OUTPUT WHEN SAVING AS PDF)
+   ===================================================================== */
 @media print {
-@page {
-size: A4 portrait;
-margin: 12mm;
-}
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
 
-body {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-}
+    body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
 
-/* Hide main app screens, modals & controls during PDF print */
-#landing-screen,
-#inventory-screen,
-#detail-modal,
-#image-zoom-modal,
-#scanner-modal,
-#toast,
-.no-print {
-    display: none !important;
-}
+    /* Hide main app screens, modals & controls during PDF print */
+    #landing-screen,
+    #inventory-screen,
+    #detail-modal,
+    #image-zoom-modal,
+    #scanner-modal,
+    #history-modal,
+    #toast,
+    .no-print {
+        display: none !important;
+    }
 
-#pdf-voucher-modal {
-    position: static !important;
-    display: block !important;
-    background: #ffffff !important;
-    inset: auto !important;
-}
+    #pdf-voucher-modal.hidden {
+        display: none !important;
+    }
 
-#pdf-voucher-modal > div {
-    overflow: visible !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-}
+    #pdf-voucher-modal:not(.hidden) {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        inset: auto !important;
+    }
 
-#pdf-a4-sheet {
-    max-width: 100% !important;
-    min-height: auto !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-}
+    #pdf-voucher-modal:not(.hidden) > div {
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
 
-
+    #pdf-a4-sheet {
+        max-width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
 }
