@@ -1,23 +1,32 @@
 /* =====================================================================
-   THEME TOKENS & BASE STYLES FOR MOBILE TECHNICIAN SPARE PART HUB
+   THEME TOKENS & ACCESSIBLE BASE STYLES (SENIOR-FRIENDLY MOBILE HUB)
    ===================================================================== */
 :root {
-    --bg-primary: #f1f5f9;
+    --bg-primary: #eef2f7;
     --bg-surface: #ffffff;
-    --bg-header: rgba(241, 245, 249, 0.88);
+    --bg-header: rgba(238, 242, 247, 0.94);
     --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --border-subtle: #e2e8f0;
+    --text-secondary: #334155;
+    --border-subtle: #cbd5e1;
     --app-vh: 100dvh;
+}
+
+html {
+    font-size: 16px;
+}
+
+/* Extra-large text mode for elderly users: scales all rem-based typography & buttons */
+html.large-text {
+    font-size: 18.5px;
 }
 
 html.dark {
     --bg-primary: #0b1120;
     --bg-surface: #131c31;
-    --bg-header: rgba(11, 17, 32, 0.88);
+    --bg-header: rgba(11, 17, 32, 0.94);
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --border-subtle: #1e293b;
+    --text-secondary: #cbd5e1;
+    --border-subtle: #334155;
 }
 
 body {
@@ -54,10 +63,10 @@ body {
     scrollbar-width: none;
 }
 
-/* Surface card helper */
+/* High-contrast surface card helper */
 .surface-card {
     background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    border: 1.5px solid var(--border-subtle);
 }
 
 /* Bottom sheet transition */
@@ -67,8 +76,8 @@ body {
 
 .bottom-sheet {
     transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-    height: calc(var(--app-vh) * 0.86);
-    max-height: calc(var(--app-vh) * 0.9);
+    height: calc(var(--app-vh) * 0.88);
+    max-height: calc(var(--app-vh) * 0.92);
 }
 
 .bottom-sheet.closed {
@@ -103,6 +112,11 @@ body {
     @page {
         size: A4 portrait;
         margin: 12mm;
+    }
+
+    html,
+    html.large-text {
+        font-size: 16px !important;
     }
 
     body {
