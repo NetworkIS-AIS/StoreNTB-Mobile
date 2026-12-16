@@ -316,10 +316,21 @@ body {
 
     #pdf-a4-sheet {
         max-width: 100% !important;
-        min-height: auto !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
         padding: 0 !important;
         margin: 0 !important;
+    }
+
+    #pdf-a4-sheet > .voucher-page {
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 268mm !important;
+        page-break-after: always;
+        break-after: page;
+    }
+
+    #pdf-a4-sheet > .voucher-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
     }
 }

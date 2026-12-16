@@ -633,6 +633,7 @@ const state = {
     lastVoucherPdfUrl: null,
     lastVoucherPdfFilename: "",
     lastVoucherPdfKey: "",
+    qrDataUrlCache: {},
     historyItems: [],
     signaturesLoaded: false,
     storeHeadSignature: {
@@ -2520,12 +2521,30 @@ function triggerPdfBlobDownload(blob, filename, voucherKey = "") {
     }
 }
 
+async function getDocQrDataUrl(docNo) {
+    const cleanDocNo = String(docNo || "").trim();
+    if (!cleanDocNo || cleanDocNo === "-") return "";
+    if (state.qrDataUrlCache[cleanDocNo]) {
+        return state.qrDataUrlCache[cleanDocNo];
+    }
+    const dataUrl = await fetchImageAsDataUrl(`./api/qr?text=${encodeURIComponent(cleanDocNo)}`);
+    if (dataUrl) {
+        state.qrDataUrlCache[cleanDocNo] = dataUrl;
+    }
+    return dataUrl || "";
+}
+
 async function generateVoucherPdfBlob(v) {
     if (!v || typeof window.html2canvas !== "function" || !window.jspdf?.jsPDF) {
         return null;
     }
 
-    await loadDefaultSignaturesFromStorage(false);
+    const headerDocNo = v.primary_doc_no || v.doc_no || "-";
+    const [, qrDataUrl] = await Promise.all([
+        loadDefaultSignaturesFromStorage(false),
+        getDocQrDataUrl(headerDocNo)
+    ]);
+
     await Promise.all([
         state.storeHeadSignature.url && !state.storeHeadSignature.dataUrl
             ? fetchImageAsDataUrl(state.storeHeadSignature.url).then(d => { if (d) state.storeHeadSignature.dataUrl = d; })
@@ -2534,9 +2553,16 @@ async function generateVoucherPdfBlob(v) {
             ? fetchImageAsDataUrl(state.approverSignature.url).then(d => { if (d) state.approverSignature.dataUrl = d; })
             : Promise.resolve()
     ]);
+
     if (document.fonts && document.fonts.ready) {
         await document.fonts.ready.catch(() => {});
     }
+
+    const pageHtmlList = buildVoucherPageHtmlList(v, {
+        forPdfExport: true,
+        qrImgSrc: qrDataUrl
+    });
+    if (pageHtmlList.length === 0) return null;
 
     const host = document.createElement("div");
     host.style.cssText = [
@@ -2547,7 +2573,7 @@ async function generateVoucherPdfBlob(v) {
         "min-height: 1122px",
         "background: #ffffff",
         "color: #111315",
-        "padding: 38px",
+        "padding: 34px 38px",
         "box-sizing: border-box",
         "z-index: -1",
         "pointer-events: none",
@@ -2555,57 +2581,58 @@ async function generateVoucherPdfBlob(v) {
         "flex-direction: column",
         "justify-content: space-between"
     ].join("; ");
-
-    host.innerHTML = buildPdfVoucherHtml(v, { forPdfExport: true });
     document.body.appendChild(host);
 
     try {
-        const imgs = Array.from(host.querySelectorAll("img"));
-        if (imgs.length > 0) {
-            await Promise.all(imgs.map(img => new Promise(resolve => {
-                if (img.complete) return resolve();
-                img.addEventListener("load", resolve, { once: true });
-                img.addEventListener("error", resolve, { once: true });
-                setTimeout(resolve, 2500);
-            })));
-        }
-
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
-        const canvas = await window.html2canvas(host, {
-            scale: 2,
-            useCORS: true,
-            allowTaint: false,
-            backgroundColor: "#ffffff",
-            width: 794,
-            windowWidth: 794,
-            logging: false
-        });
-
-        const imgData = canvas.toDataURL("image/jpeg", 0.94);
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({
             orientation: "portrait",
             unit: "mm",
             format: "a4"
         });
-
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
-        let heightLeft = imgHeight;
-        let positionY = 0;
+        for (let i = 0; i < pageHtmlList.length; i++) {
+            host.innerHTML = pageHtmlList[i];
 
-        pdf.addImage(imgData, "JPEG", 0, positionY, imgWidth, imgHeight, undefined, "FAST");
-        heightLeft -= pageHeight;
+            const imgs = Array.from(host.querySelectorAll("img"));
+            if (imgs.length > 0) {
+                await Promise.all(imgs.map(img => new Promise(resolve => {
+                    if (img.complete) return resolve();
+                    img.addEventListener("load", resolve, { once: true });
+                    img.addEventListener("error", resolve, { once: true });
+                    setTimeout(resolve, 2500);
+                })));
+            }
 
-        while (heightLeft > 2) {
-            positionY = heightLeft - imgHeight;
-            pdf.addPage();
-            pdf.addImage(imgData, "JPEG", 0, positionY, imgWidth, imgHeight, undefined, "FAST");
-            heightLeft -= pageHeight;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+            const canvas = await window.html2canvas(host, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: false,
+                backgroundColor: "#ffffff",
+                width: 794,
+                windowWidth: 794,
+                logging: false
+            });
+
+            if (i > 0) {
+                pdf.addPage();
+            }
+
+            const imgData = canvas.toDataURL("image/jpeg", 0.94);
+            const rawImgHeight = (canvas.height * pageWidth) / canvas.width;
+
+            if (rawImgHeight <= pageHeight + 2) {
+                pdf.addImage(imgData, "JPEG", 0, 0, pageWidth, Math.min(rawImgHeight, pageHeight), undefined, "FAST");
+            } else {
+                const scaleFactor = pageHeight / rawImgHeight;
+                const drawWidth = pageWidth * scaleFactor;
+                const drawX = (pageWidth - drawWidth) / 2;
+                pdf.addImage(imgData, "JPEG", drawX, 0, drawWidth, pageHeight, undefined, "FAST");
+            }
         }
 
         return {
@@ -2698,7 +2725,11 @@ async function openPdfVoucherModal(voucherData) {
     const modal = document.getElementById("pdf-voucher-modal");
     if (modal) modal.classList.remove("hidden");
 
-    await loadDefaultSignaturesFromStorage(false);
+    const docRef = getVoucherDocRef(state.lastVoucherData);
+    await Promise.all([
+        loadDefaultSignaturesFromStorage(false),
+        getDocQrDataUrl(docRef)
+    ]);
     renderPdfVoucher();
 }
 
@@ -2762,12 +2793,14 @@ function buildSignatureSlotHtml(sigObj, fallbackLabel, fallbackLineWidth = "w-44
     `;
 }
 
-function buildPdfVoucherHtml(v, options = {}) {
-    if (!v) return "";
-    const forPdfExport = Boolean(options.forPdfExport);
+const ITEMS_PER_VOUCHER_PAGE = 5;
 
+function buildVoucherPageHtmlList(v, options = {}) {
+    if (!v) return [];
+    const forPdfExport = Boolean(options.forPdfExport);
     const lineItems = Array.isArray(v.items) && v.items.length > 0 ? v.items : [v];
     const headerDocNo = v.primary_doc_no || v.doc_no || "-";
+    const qrImgSrc = options.qrImgSrc || state.qrDataUrlCache[headerDocNo] || `./api/qr?text=${encodeURIComponent(headerDocNo)}`;
     const formattedDate = formatThaiDateTime(v.created_at);
     const shortDate = new Date(v.created_at || Date.now()).toLocaleDateString("th-TH");
     const jobText = v.is_spare_part
@@ -2775,39 +2808,8 @@ function buildPdfVoucherHtml(v, options = {}) {
         : `<span class="font-mono font-bold text-[#111315]">${escapeHtml(v.job_id || "-")}</span>`;
 
     const uniqueShelves = Array.from(new Set(lineItems.map(item => item.shelf).filter(Boolean))).join(", ");
+    const totalItemsCount = lineItems.length;
     const totalUnits = lineItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
-
-    const rowsHtml = lineItems.map((item, idx) => {
-        const rowNum = String(idx + 1).padStart(2, "0");
-        return `
-            <tr class="bg-white">
-                <td class="py-3 px-3 font-mono text-xs font-semibold text-[#525866] align-top text-center border-r border-[#d4d6da]">
-                    ${rowNum}
-                </td>
-                <td class="py-3 px-3 align-top border-r border-[#d4d6da]">
-                    <div class="font-mono text-[11px] font-semibold text-[#d92b2b]">
-                        ${escapeHtml(item.doc_no)} · ID ${escapeHtml(item.article_id)} · SKU ${escapeHtml(item.article_no)}
-                    </div>
-                    <div class="font-bold text-sm text-[#111315] mt-0.5">${escapeHtml(item.short_name)}</div>
-                    <div class="text-xs text-[#525866] mt-0.5 leading-relaxed">${escapeHtml(item.article_desc)}</div>
-                    <div class="text-[11px] text-[#525866] mt-1">
-                        ชั้นวาง: <strong class="text-[#111315]">${escapeHtml(item.shelf || "-")}</strong>
-                        · ยอดก่อนเบิก: <span class="font-mono">${escapeHtml(item.balance_before)}</span>
-                        · คงเหลือสุทธิ: <span class="font-mono font-bold text-[#111315]">${escapeHtml(item.balance_after)}</span>
-                    </div>
-                </td>
-                <td class="py-3 px-3 font-mono text-xs font-semibold text-[#525866] align-top ${forPdfExport ? "table-cell" : "hidden sm:table-cell print:table-cell"} border-r border-[#d4d6da]">
-                    ${escapeHtml(item.brand || "-")} / ${escapeHtml(item.model || "-")}
-                </td>
-                <td class="py-3 px-3 text-right font-mono text-lg font-bold tabular-nums text-[#111315] align-top border-r border-[#d4d6da]">
-                    ${escapeHtml(item.qty)}
-                </td>
-                <td class="py-3 px-3 text-center font-semibold text-xs text-[#111315] align-top">
-                    ${escapeHtml(item.unit)}
-                </td>
-            </tr>
-        `;
-    }).join("");
 
     const storeHeadSignatureBlock = buildSignatureSlotHtml(
         state.storeHeadSignature,
@@ -2824,127 +2826,198 @@ function buildPdfVoucherHtml(v, options = {}) {
     );
 
     const sparePartRemarkHtml = v.is_spare_part ? `
-        <div class="p-3 border border-[#d4d6da] bg-[#f5f5f3] text-xs sm:text-sm text-[#111315] flex items-start gap-2">
+        <div class="p-3 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs sm:text-sm text-[#111315] flex items-start gap-2">
             <span class="font-bold shrink-0">หมายเหตุ:</span>
             <span>เบิกเป็น Spare part (เตรียมความพร้อมหน้างาน ไม่มีเลขที่ Job ID)</span>
         </div>
     ` : "";
 
-    return `
-        <div class="space-y-6">
-            <!-- Swiss Typographic Header -->
-            <div class="flex ${forPdfExport ? "flex-row items-end" : "flex-col sm:flex-row sm:items-end"} justify-between gap-4 pb-5 border-b-2 border-[#111315]">
-                <div>
-                    <div class="text-xs font-semibold text-[#d92b2b] tracking-wide mb-1">
-                        ใบขอเบิกวัสดุและอะไหล่ · คลังอะไหล่ช่าง
-                    </div>
-                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#111315] tracking-tight">
-                        ใบเบิกอะไหล่ / อุปกรณ์ช่าง
-                    </h1>
-                </div>
+    const chunks = [];
+    for (let i = 0; i < lineItems.length; i += ITEMS_PER_VOUCHER_PAGE) {
+        chunks.push({
+            items: lineItems.slice(i, i + ITEMS_PER_VOUCHER_PAGE),
+            startIndex: i
+        });
+    }
 
-                <div class="${forPdfExport ? "text-right" : "sm:text-right"} border border-[#d4d6da] bg-[#f5f5f3] px-4 py-2.5 shrink-0">
-                    <div class="text-[11px] font-semibold text-[#525866]">เลขที่เอกสาร</div>
-                    <div class="font-mono text-xl sm:text-2xl font-bold text-[#111315] mt-0.5 tabular-nums">${escapeHtml(headerDocNo)}</div>
-                    <div class="text-xs text-[#525866] mt-0.5">${escapeHtml(formattedDate)}</div>
-                </div>
-            </div>
+    const totalPages = chunks.length;
 
-            <!-- Metadata Grid -->
-            <div class="grid ${forPdfExport ? "grid-cols-2 divide-y-0 divide-x" : "grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x"} border border-[#d4d6da] divide-[#d4d6da] text-sm">
-                <div class="p-3.5 space-y-1.5">
-                    <div class="flex justify-between gap-2">
-                        <span class="text-[#525866] font-medium">ผู้ขอเบิก:</span>
-                        <span class="font-bold text-[#111315]">${escapeHtml(v.emp_name)}</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-[#525866] font-medium">รหัสพนักงาน:</span>
-                        <span class="font-mono font-bold text-[#111315]">${escapeHtml(v.emp_id)}</span>
-                    </div>
-                </div>
+    return chunks.map((chunk, pageIndex) => {
+        const pageNumber = pageIndex + 1;
+        const pageUnits = chunk.items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
 
-                <div class="p-3.5 space-y-1.5">
-                    <div class="flex justify-between items-center gap-2">
-                        <span class="text-[#525866] font-medium">อ้างอิงงาน (Job ID):</span>
-                        <span>${jobText}</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-[#525866] font-medium">จุดจัดเก็บ:</span>
-                        <span class="font-semibold text-[#111315] text-right">${escapeHtml(uniqueShelves || "-")}</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Multi-Item Swiss Table -->
-            <div class="border border-[#111315] overflow-hidden">
-                <table class="w-full text-left border-collapse text-sm">
-                    <thead>
-                        <tr class="bg-[#111315] text-white text-xs">
-                            <th class="py-2.5 px-3 font-semibold text-center w-12 border-r border-[#2b303a]">ลำดับ</th>
-                            <th class="py-2.5 px-3 font-semibold border-r border-[#2b303a]">รหัส / รายการอะไหล่</th>
-                            <th class="py-2.5 px-3 font-semibold ${forPdfExport ? "table-cell" : "hidden sm:table-cell print:table-cell"} border-r border-[#2b303a]">ยี่ห้อ / รุ่น</th>
-                            <th class="py-2.5 px-3 font-semibold text-right w-24 border-r border-[#2b303a]">จำนวน</th>
-                            <th class="py-2.5 px-3 font-semibold text-center w-20">หน่วย</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#d4d6da]">
-                        ${rowsHtml}
-                    </tbody>
-                </table>
-                <div class="bg-[#f5f5f3] border-t border-[#111315] py-2.5 px-4 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-[#111315]">
-                    <span>รวมรายการทั้งหมด: <strong class="font-mono">${lineItems.length}</strong> รายการ</span>
-                    <span>รวมจำนวนที่เบิก: <strong class="font-mono">${totalUnits}</strong> หน่วย</span>
-                </div>
-            </div>
-
-            ${sparePartRemarkHtml}
-        </div>
-
-        <!-- 3-Column Approval Signatures -->
-        <div class="pt-8 mt-8 border-t border-[#d4d6da]">
-            <div class="grid ${forPdfExport ? "grid-cols-3 divide-y-0 divide-x" : "grid-cols-1 sm:grid-cols-3 print:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x"} border border-[#d4d6da] divide-[#d4d6da] text-center">
-                <div class="p-4 flex flex-col justify-between">
-                    <div class="text-xs font-bold text-[#525866]">ผู้ขอเบิก</div>
-                    <div>
-                        <div class="h-20 flex items-end justify-center pb-2">
-                            <div class="w-44 border-b border-dashed border-slate-400"></div>
+        const rowsHtml = chunk.items.map((item, idx) => {
+            const rowNum = String(chunk.startIndex + idx + 1).padStart(2, "0");
+            return `
+                <tr class="bg-white">
+                    <td class="py-2.5 px-2.5 font-mono text-xs font-semibold text-[#525866] align-top text-center border-r border-[#cbd5e1]">
+                        ${rowNum}
+                    </td>
+                    <td class="py-2.5 px-3 align-top border-r border-[#cbd5e1]">
+                        <div class="font-mono text-[11px] font-semibold text-[#d92b2b]">
+                            ID ${escapeHtml(item.article_id)}
                         </div>
-                        <div class="font-bold text-xs text-[#111315]">(${escapeHtml(v.emp_name)})</div>
+                        <div class="font-bold text-sm text-[#111315] mt-0.5 leading-snug">${escapeHtml(item.short_name)}</div>
+                        <div class="text-xs text-[#525866] mt-0.5 leading-relaxed">${escapeHtml(item.article_desc)}</div>
+                    </td>
+                    <td class="py-2.5 px-3 font-mono text-xs font-semibold text-[#525866] align-top ${forPdfExport ? "table-cell" : "hidden sm:table-cell print:table-cell"} border-r border-[#cbd5e1]">
+                        ${escapeHtml(item.brand || "-")} / ${escapeHtml(item.model || "-")}
+                    </td>
+                    <td class="py-2.5 px-2 text-right font-mono text-base font-bold tabular-nums text-[#111315] align-top border-r border-[#cbd5e1]">
+                        ${escapeHtml(item.qty)}
+                    </td>
+                    <td class="py-2.5 px-2 text-center font-semibold text-xs text-[#111315] align-top">
+                        ${escapeHtml(item.unit)}
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        const qrBlockHtml = qrImgSrc ? `
+            <div class="w-[74px] h-[74px] rounded-xl border border-[#cbd5e1] bg-white p-1.5 flex items-center justify-center shrink-0">
+                <img
+                    src="${escapeHtml(qrImgSrc)}"
+                    alt="QR ${escapeHtml(headerDocNo)}"
+                    class="w-full h-full object-contain"
+                    onerror="this.parentElement.style.display='none'"
+                />
+            </div>
+        ` : "";
+
+        const summaryText = totalPages > 1
+            ? `<span>รายการหน้านี้: <strong class="font-mono">${chunk.items.length}</strong> / ทั้งหมด <strong class="font-mono">${totalItemsCount}</strong> รายการ</span>
+               <span>จำนวนหน้านี้: <strong class="font-mono">${pageUnits}</strong> / รวม <strong class="font-mono">${totalUnits}</strong> หน่วย</span>`
+            : `<span>รวมรายการทั้งหมด: <strong class="font-mono">${totalItemsCount}</strong> รายการ</span>
+               <span>รวมจำนวนที่เบิก: <strong class="font-mono">${totalUnits}</strong> หน่วย</span>`;
+
+        return `
+            <div class="space-y-4">
+                <!-- Header -->
+                <div class="flex ${forPdfExport ? "flex-row items-center" : "flex-col sm:flex-row sm:items-center"} justify-between gap-4 pb-4 border-b-2 border-[#1e293b]">
+                    <div class="min-w-0">
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#111315] tracking-tight leading-tight">
+                            ใบเบิกอะไหล่ / อุปกรณ์ช่าง
+                        </h1>
+                        <div class="text-xs sm:text-sm font-bold tracking-[0.14em] text-[#334155] uppercase mt-1">
+                            EQUIPMENT REQUISITION FORM
+                        </div>
                     </div>
-                    <div>
-                        <div class="text-xs text-[#525866]">รหัสพนักงาน: <span class="font-mono font-bold text-[#111315]">${escapeHtml(v.emp_id)}</span></div>
-                        <div class="text-[11px] text-[#525866] mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        ${qrBlockHtml}
+                        <div class="text-right rounded-xl border border-[#cbd5e1] bg-[#f8fafc] px-4 py-2.5 shrink-0">
+                            <div class="text-[11px] font-semibold text-[#525866]">เลขที่เอกสาร</div>
+                            <div class="font-mono text-lg sm:text-xl font-bold text-[#111315] mt-0.5 tabular-nums">${escapeHtml(headerDocNo)}</div>
+                            <div class="text-[11px] text-[#525866] mt-0.5">${escapeHtml(formattedDate)}</div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="p-4 flex flex-col justify-between">
-                    <div class="text-xs font-bold text-[#525866]">หัวหน้าสโตร์ / ผู้จ่ายอะไหล่</div>
-                    <div>
-                        ${storeHeadSignatureBlock}
+                <!-- Rounded Metadata Grid -->
+                <div class="grid ${forPdfExport ? "grid-cols-2 divide-y-0 divide-x" : "grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x"} rounded-xl overflow-hidden border border-[#cbd5e1] divide-[#cbd5e1] bg-white text-sm">
+                    <div class="p-3 space-y-1.5">
+                        <div class="flex justify-between gap-2">
+                            <span class="text-[#525866] font-medium">ผู้ขอเบิก:</span>
+                            <span class="font-bold text-[#111315]">${escapeHtml(v.emp_name)}</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-[#525866] font-medium">รหัสพนักงาน:</span>
+                            <span class="font-mono font-bold text-[#111315]">${escapeHtml(v.emp_id)}</span>
+                        </div>
                     </div>
-                    <div>
-                        <div class="text-xs text-[#525866]">รหัสพนักงาน: <span class="font-mono font-bold text-[#111315]">${escapeHtml(state.storeHeadSignature.empId)}</span></div>
-                        <div class="text-[11px] text-[#525866] mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
+
+                    <div class="p-3 space-y-1.5">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-[#525866] font-medium">อ้างอิงงาน (Job ID):</span>
+                            <span>${jobText}</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-[#525866] font-medium">จุดจัดเก็บ:</span>
+                            <span class="font-semibold text-[#111315] text-right">${escapeHtml(uniqueShelves || "-")}</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="p-4 flex flex-col justify-between bg-[#f5f5f3]/60">
-                    <div class="text-xs font-bold text-[#d92b2b]">ผู้อนุมัติ</div>
-                    <div>
-                        ${approverSignatureBlock}
-                    </div>
-                    <div>
-                        <div class="text-xs text-[#525866]">รหัสพนักงาน: <span class="font-mono font-bold text-[#111315]">${escapeHtml(state.approverSignature.empId)}</span></div>
-                        <div class="text-[11px] text-[#525866] mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
+                <!-- Rounded Multi-Item Table (Max 5 Items Per Page) -->
+                <div class="rounded-xl overflow-hidden border border-[#1e293b] bg-white">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-[#111315] text-white text-xs">
+                                <th class="py-2.5 px-2.5 font-semibold text-center w-12 border-r border-[#2b303a]">ลำดับ</th>
+                                <th class="py-2.5 px-3 font-semibold border-r border-[#2b303a]">รหัส / รายการอะไหล่</th>
+                                <th class="py-2.5 px-3 font-semibold w-40 ${forPdfExport ? "table-cell" : "hidden sm:table-cell print:table-cell"} border-r border-[#2b303a]">ยี่ห้อ / รุ่น</th>
+                                <th class="py-2.5 px-2 font-semibold text-right w-16 border-r border-[#2b303a]">จำนวน</th>
+                                <th class="py-2.5 px-2 font-semibold text-center w-14">หน่วย</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#cbd5e1]">
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+                    <div class="bg-[#f8fafc] border-t border-[#1e293b] py-2 px-4 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-[#111315]">
+                        ${summaryText}
                     </div>
                 </div>
+
+                ${sparePartRemarkHtml}
             </div>
 
-            <div class="mt-3 text-center text-[11px] text-[#525866] font-mono">
-                คลังอะไหล่ช่าง · เอกสารอ้างอิง ${escapeHtml(v.doc_no)}
+            <!-- 3-Column Approval Signatures & Page Footer (On Every Page) -->
+            <div class="pt-5 mt-5 border-t border-[#cbd5e1]">
+                <div class="grid ${forPdfExport ? "grid-cols-3 divide-y-0 divide-x" : "grid-cols-1 sm:grid-cols-3 print:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x"} rounded-xl overflow-hidden border border-[#cbd5e1] divide-[#cbd5e1] text-center bg-white">
+                    <div class="p-3.5 flex flex-col justify-between">
+                        <div class="text-xs font-bold text-[#525866]">ผู้ขอเบิก</div>
+                        <div>
+                            <div class="h-20 flex items-end justify-center pb-2">
+                                <div class="w-44 border-b border-dashed border-slate-400"></div>
+                            </div>
+                            <div class="font-bold text-xs text-[#111315]">(${escapeHtml(v.emp_name)})</div>
+                        </div>
+                        <div class="mt-1.5">
+                            <div class="text-xs text-[#525866]">รหัสพนักงาน: <span class="font-mono font-bold text-[#111315]">${escapeHtml(v.emp_id)}</span></div>
+                            <div class="text-[11px] text-[#525866] mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 flex flex-col justify-between">
+                        <div class="text-xs font-bold text-[#525866]">หัวหน้าสโตร์ / ผู้จ่ายอะไหล่</div>
+                        <div>
+                            ${storeHeadSignatureBlock}
+                        </div>
+                        <div class="mt-1.5">
+                            <div class="text-xs text-[#525866]">รหัสพนักงาน: <span class="font-mono font-bold text-[#111315]">${escapeHtml(state.storeHeadSignature.empId)}</span></div>
+                            <div class="text-[11px] text-[#525866] mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 flex flex-col justify-between bg-[#f8fafc]/70">
+                        <div class="text-xs font-bold text-[#d92b2b]">ผู้อนุมัติ</div>
+                        <div>
+                            ${approverSignatureBlock}
+                        </div>
+                        <div class="mt-1.5">
+                            <div class="text-xs text-[#525866]">รหัสพนักงาน: <span class="font-mono font-bold text-[#111315]">${escapeHtml(state.approverSignature.empId)}</span></div>
+                            <div class="text-[11px] text-[#525866] mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 flex items-center justify-between text-[11px] text-[#525866] font-mono px-1">
+                    <span>คลังอะไหล่ช่าง · เอกสารอ้างอิง ${escapeHtml(headerDocNo)}</span>
+                    <span class="font-semibold text-[#111315]">หน้า ${pageNumber} / ${totalPages}</span>
+                </div>
             </div>
+        `;
+    });
+}
+
+function buildPdfVoucherHtml(v, options = {}) {
+    const pages = buildVoucherPageHtmlList(v, options);
+    return pages.map(pageHtml => `
+        <div class="voucher-page bg-white text-[#111315] shadow-xl rounded-2xl p-6 sm:p-10 min-h-[270mm] flex flex-col justify-between">
+            ${pageHtml}
         </div>
-    `;
+    `).join("");
 }
 
 function renderPdfVoucher() {

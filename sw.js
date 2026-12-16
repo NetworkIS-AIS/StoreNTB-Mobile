@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sparepart-hub-v11';
+const CACHE_VERSION = 'sparepart-hub-v12';
 const STATIC_ASSETS = [
   './',
   './index.html',

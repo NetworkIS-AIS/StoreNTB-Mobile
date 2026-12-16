@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const QRCode = require('qrcode');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -35,6 +36,31 @@ app.use((req, res, next) => {
     res.setHeader('Expires', '0');
   }
   next();
+});
+
+app.get('/api/qr', async (req, res) => {
+  const text = String(req.query.text || '').trim().slice(0, 120);
+  if (!text) {
+    return res.status(400).send('Missing text');
+  }
+  try {
+    const pngBuffer = await QRCode.toBuffer(text, {
+      type: 'png',
+      width: 200,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: {
+        dark: '#111315',
+        light: '#ffffff'
+      }
+    });
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(pngBuffer);
+  } catch (err) {
+    console.error('QR generation failed:', err);
+    res.status(500).send('QR generation failed');
+  }
 });
 
 app.get('/vendor/html2canvas.min.js', (req, res) => {
