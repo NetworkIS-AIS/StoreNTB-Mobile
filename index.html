@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>คลังอะไหล่ช่าง (SparePart Hub)</title>
+    <meta name="description" content="ระบบค้นหาและเบิกอะไหล่อัตโนมัติสำหรับช่างเทคนิค">
+    <meta property="og:title" content="คลังอะไหล่ช่าง (SparePart Hub)">
+    <meta property="og:description" content="ระบบค้นหาและเบิกอะไหล่อัตโนมัติสำหรับช่างเทคนิค">
 
     <!-- Favicon, Home Screen Shortcut & PWA Manifest -->
     <meta name="theme-color" content="#2563eb">
@@ -16,10 +19,10 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
     <link rel="manifest" href="./manifest.webmanifest">
 
-    <!-- Google Fonts: Prompt & JetBrains Mono -->
+    <!-- Google Fonts: Anuphan, IBM Plex Sans Thai & IBM Plex Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS (v3 Play CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -29,426 +32,549 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Prompt"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
+                        sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+                        display: ['"Anuphan"', '"IBM Plex Sans Thai"', 'sans-serif'],
+                        mono: ['"IBM Plex Mono"', 'monospace'],
                     }
                 }
             }
         }
     </script>
 
-    <!-- Custom Stylesheet -->
+    <!-- Custom Neumorphism Stylesheet -->
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="antialiased selection:bg-blue-600 selection:text-white min-h-dvh flex flex-col">
+<body class="antialiased selection:bg-[#2563eb] selection:text-white min-h-dvh flex flex-col">
 
     <!-- ===================================================================== -->
-    <!-- 1. LANDING / SENIOR-FRIENDLY EMAIL + EMP_ID LOGIN SCREEN              -->
+    <!-- 1. LANDING / NEUMORPHIC EMPLOYEE LOGIN SCREEN                         -->
     <!-- ===================================================================== -->
-    <section id="landing-screen" class="flex-1 flex flex-col justify-between max-w-lg w-full mx-auto px-4 sm:px-6 py-5 safe-area-inset">
-        <!-- Top Accessibility Bar: Text Size + Theme Toggle -->
-        <div class="flex items-center justify-between gap-2">
-            <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle h-12 px-4 rounded-2xl surface-card flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition shadow-sm">
-                <span class="font-mono text-base font-bold text-blue-600 dark:text-blue-400">ก+</span>
-                <span class="large-text-label">ขยายตัวอักษร</span>
-            </button>
+    <section id="landing-screen" class="flex-1 flex flex-col min-h-dvh">
+        <!-- Top Bar -->
+        <header class="neu-header sticky top-0 z-20">
+            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+                <span class="font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap shrink-0">
+                    คลังอะไหล่ช่าง
+                </span>
 
-            <button type="button" onclick="toggleTheme()" aria-label="สลับโหมดมืด/สว่าง" class="h-12 px-4 rounded-2xl surface-card flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition shadow-sm">
-                <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                </svg>
-                <svg class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                </svg>
-                <span class="dark:hidden">โหมดมืด</span>
-                <span class="hidden dark:inline">โหมดสว่าง</span>
-            </button>
-        </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle min-h-[42px] px-3.5 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
+                        <i data-lucide="type" class="w-4 h-4 text-[#2563eb] dark:text-[#60a5fa]"></i>
+                        <span class="large-text-label">ตัวใหญ่</span>
+                    </button>
 
-        <!-- Center Brand Identity & Clear 2-Step Login Form -->
-        <div class="my-auto py-4">
-            <div class="text-center mb-6">
-                <div class="w-20 h-20 mx-auto mb-3.5 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl shadow-blue-600/25 flex items-center justify-center">
-                    <svg class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    </svg>
+                    <button type="button" onclick="toggleTheme()" aria-label="สลับโหมดมืดและสว่าง" class="min-h-[42px] px-3.5 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+                        <span class="dark:hidden">โหมดมืด</span>
+                        <span class="hidden dark:inline">โหมดสว่าง</span>
+                    </button>
                 </div>
+            </div>
+        </header>
 
-                <h1 class="text-3xl font-bold tracking-tight">คลังอะไหล่ช่าง</h1>
-                <p class="text-base text-slate-600 dark:text-slate-300 mt-1.5 font-medium">
-                    ระบบค้นหาและเบิกอะไหล่อัตโนมัติ
-                </p>
+        <!-- Main Login Workspace -->
+        <main class="flex-1 max-w-[1160px] w-full mx-auto px-4 sm:px-6 py-6 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <!-- Login Card First on Mobile -->
+            <div class="lg:col-span-6 lg:order-2">
+                <form onsubmit="event.preventDefault(); verifyEmployeeAndEnter();" class="neu-surface rounded-3xl p-6 sm:p-8 space-y-6">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
+                            <i data-lucide="wrench" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-display text-xl sm:text-2xl font-bold leading-tight">เข้าสู่ระบบเบิกอะไหล่</h1>
+                            <p class="text-xs sm:text-sm text-[var(--neu-text-secondary)] mt-0.5">กรอกอีเมลและรหัสพนักงานเพื่อใช้งาน</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="emp-email-input" class="block text-sm font-semibold mb-2">
+                                อีเมลพนักงาน
+                            </label>
+                            <div class="relative">
+                                <i data-lucide="mail" class="w-5 h-5 text-[var(--neu-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input
+                                    id="emp-email-input"
+                                    type="email"
+                                    inputmode="email"
+                                    autocomplete="email"
+                                    placeholder="name@company.com"
+                                    oninput="handleLoginFieldInput()"
+                                    class="w-full h-12 pl-11 pr-4 rounded-xl neu-inset text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 transition"
+                                >
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="emp-id-input" class="block text-sm font-semibold mb-2">
+                                รหัสพนักงาน (ตัวเลข)
+                            </label>
+                            <div class="relative">
+                                <i data-lucide="key-round" class="w-5 h-5 text-[var(--neu-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input
+                                    id="emp-id-input"
+                                    type="password"
+                                    inputmode="numeric"
+                                    autocomplete="current-password"
+                                    placeholder="กรอกรหัสพนักงาน"
+                                    oninput="handleEmpIdInput(this)"
+                                    class="w-full h-12 pl-11 pr-12 rounded-xl neu-inset font-mono text-lg font-semibold tracking-wider focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 transition"
+                                >
+                                <button
+                                    id="toggle-emp-id-btn"
+                                    type="button"
+                                    onclick="toggleEmpIdVisibility()"
+                                    aria-label="แสดงหรือซ่อนรหัสพนักงาน"
+                                    class="min-w-[44px] min-h-[44px] rounded-xl text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2"
+                                >
+                                    <span id="eye-icon-open" class="inline-flex"><i data-lucide="eye" class="w-5 h-5"></i></span>
+                                    <span id="eye-icon-closed" class="hidden"><i data-lucide="eye-off" class="w-5 h-5"></i></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inline Validation Banner -->
+                    <div id="emp-login-error" class="hidden p-3.5 rounded-xl neu-inset text-rose-700 dark:text-rose-300 text-sm font-semibold flex items-start gap-2.5">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"></i>
+                        <span id="emp-login-error-text">กรุณากรอกข้อมูลให้ถูกต้อง</span>
+                    </div>
+
+                    <button id="emp-login-btn" type="submit" class="w-full min-h-[50px] px-6 rounded-2xl neu-btn-primary font-semibold text-base flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none">
+                        <span id="emp-login-btn-text">เข้าสู่คลังอะไหล่</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
             </div>
 
-            <!-- Login Form Card -->
-            <form onsubmit="event.preventDefault(); verifyEmployeeAndEnter();" class="surface-card rounded-3xl p-5 sm:p-6 shadow-md space-y-5">
-                <div>
-                    <label for="emp-email-input" class="block text-base font-bold text-slate-800 dark:text-slate-100 mb-2">
-                        1. อีเมลพนักงาน (Email)
-                    </label>
-                    <input
-                        id="emp-email-input"
-                        type="email"
-                        inputmode="email"
-                        autocomplete="email"
-                        placeholder="ตัวอย่าง: name@company.com"
-                        oninput="handleLoginFieldInput()"
-                        class="w-full h-14 px-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 text-lg font-medium focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30 transition"
-                    >
+            <!-- Left Editorial Overview -->
+            <div class="lg:col-span-6 lg:order-1 space-y-6">
+                <div class="space-y-2.5">
+                    <p class="text-xs sm:text-sm font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                        ระบบเบิกจ่ายอะไหล่สำหรับช่างเทคนิค
+                    </p>
+                    <h2 class="font-display text-2xl sm:text-4xl font-bold leading-[1.2] tracking-tight">
+                        ค้นหาไว ดูรูปชัด หยิบหลายชิ้นและออกใบเบิกทันที
+                    </h2>
                 </div>
 
-                <div>
-                    <label for="emp-id-input" class="block text-base font-bold text-slate-800 dark:text-slate-100 mb-2">
-                        2. รหัสพนักงาน (รหัสผ่าน)
-                    </label>
-                    <div class="relative">
-                        <input
-                            id="emp-id-input"
-                            type="password"
-                            inputmode="numeric"
-                            autocomplete="current-password"
-                            placeholder="กรอกรหัสพนักงาน (ตัวเลข)"
-                            oninput="handleEmpIdInput(this)"
-                            class="w-full h-14 pl-4 pr-14 rounded-2xl bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 font-mono text-xl font-bold tracking-wider focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30 transition"
-                        >
-                        <button
-                            id="toggle-emp-id-btn"
-                            type="button"
-                            onclick="toggleEmpIdVisibility()"
-                            aria-label="แสดงหรือซ่อนรหัสพนักงาน"
-                            class="w-11 h-11 rounded-xl text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2 active:scale-95 transition"
-                        >
-                            <svg id="eye-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                            </svg>
-                            <svg id="eye-icon-closed" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
-                            </svg>
-                        </button>
+                <div class="space-y-3.5">
+                    <div class="neu-surface-sm rounded-2xl p-4 flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
+                            <i data-lucide="list" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-sm sm:text-base">รายการเรียงเดี่ยว อ่านง่าย</div>
+                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">ภาพด้านซ้าย ข้อมูลสำคัญด้านขวา แสดงหน้าละ 10 รายการ</div>
+                        </div>
+                    </div>
+
+                    <div class="neu-surface-sm rounded-2xl p-4 flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
+                            <i data-lucide="maximize-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-sm sm:text-base">แตะดูภาพใหญ่ พร้อมสเปกครบ</div>
+                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">สลับดูข้อมูลสั้นๆ และสเปกทั้งหมดก่อนกดหยิบใส่ตะกร้า</div>
+                        </div>
+                    </div>
+
+                    <div class="neu-surface-sm rounded-2xl p-4 flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
+                            <i data-lucide="printer" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-sm sm:text-base">เบิกรวมหลายรายการในใบเดียว</div>
+                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">ระบุเลข Job ID หรือเบิกเป็น Spare part และพิมพ์ PDF ได้ทันที</div>
+                        </div>
                     </div>
                 </div>
-
-                <!-- Inline Validation / Error Banner -->
-                <div id="emp-login-error" class="hidden p-4 rounded-2xl bg-rose-500/15 border-2 border-rose-500/40 text-rose-800 dark:text-rose-200 text-base font-bold flex items-start gap-3">
-                    <svg class="w-6 h-6 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
-                    </svg>
-                    <span id="emp-login-error-text">กรุณากรอกข้อมูลให้ถูกต้อง</span>
-                </div>
-
-                <button id="emp-login-btn" type="submit" class="w-full h-16 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-3 active:scale-[0.98] transition disabled:opacity-60 disabled:pointer-events-none">
-                    <span id="emp-login-btn-text">เข้าสู่ระบบค้นหาอะไหล่</span>
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                    </svg>
-                </button>
-            </form>
-        </div>
-
-        <p class="text-center text-sm text-slate-500 dark:text-slate-400 pt-2">
-            ระบบจะจำชื่อผู้เบิกอัตโนมัติในใบเบิก PDF
-        </p>
+            </div>
+        </main>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 2. INVENTORY SEARCH & ACCESSIBLE PARTS LIST SCREEN                    -->
+    <!-- 2. MAIN NEUMORPHIC INVENTORY LIST & CART WORKSPACE                    -->
     <!-- ===================================================================== -->
-    <section id="inventory-screen" class="hidden flex-col viewport-screen max-w-2xl w-full mx-auto overflow-hidden">
-        <!-- Clear High-Contrast Header (Icons + Thai Labels) -->
-        <header id="inventory-header" class="px-4 pt-3 pb-3 space-y-3 shrink-0 glass-header border-b border-slate-200 dark:border-slate-800">
-            <!-- Row 1: Technician Identity + Logout -->
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
-                        </svg>
+    <section id="inventory-screen" class="hidden flex-col min-h-dvh">
+        <!-- Sticky 1-Row 3-Zone Top App Bar (56px height) -->
+        <header id="inventory-header" class="sticky top-0 z-30 h-14 neu-header">
+            <div class="max-w-[1360px] mx-auto h-full px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3 lg:gap-8">
+                <!-- Zone 1: Brand Wordmark -->
+                <span class="font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap shrink-0">
+                    คลังอะไหล่ช่าง
+                </span>
+
+                <!-- Zone 2: Concise Single-Line Text Links (Desktop) -->
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--neu-text-secondary)]">
+                    <button type="button" onclick="openHistoryModal()" class="hover:text-[var(--neu-text-primary)] hover:underline underline-offset-4 whitespace-nowrap shrink-0 min-h-[44px] flex items-center gap-1.5">
+                        <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+                        <span>ประวัติเบิก</span>
+                    </button>
+                    <button type="button" onclick="refreshInventory()" class="hover:text-[var(--neu-text-primary)] hover:underline underline-offset-4 whitespace-nowrap shrink-0 min-h-[44px] flex items-center gap-1.5">
+                        <i id="refresh-icon-desktop" data-lucide="refresh-cw" class="w-4 h-4 shrink-0"></i>
+                        <span>อัปเดตสต็อก</span>
+                    </button>
+                    <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle hover:text-[var(--neu-text-primary)] hover:underline underline-offset-4 whitespace-nowrap shrink-0 min-h-[44px] flex items-center gap-1.5">
+                        <i data-lucide="type" class="w-4 h-4 shrink-0"></i>
+                        <span class="large-text-label">ตัวใหญ่</span>
+                    </button>
+                    <button type="button" onclick="toggleTheme()" class="hover:text-[var(--neu-text-primary)] hover:underline underline-offset-4 whitespace-nowrap shrink-0 min-h-[44px] flex items-center gap-1.5">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+                        <span class="dark:hidden">โหมดมืด</span>
+                        <span class="hidden dark:inline">โหมดสว่าง</span>
+                    </button>
+                </nav>
+
+                <!-- Zone 3: Technician + Cart (Mobile) + Exit -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <div id="logged-in-employee-badge" class="hidden sm:flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--neu-text-secondary)] whitespace-nowrap">
+                        <span id="logged-in-employee-name" class="text-[var(--neu-text-primary)] font-semibold max-w-[150px] truncate">-</span>
+                        <span aria-hidden="true">·</span>
+                        <span id="logged-in-employee-id" class="font-mono tabular-nums">-</span>
                     </div>
-                    <div class="min-w-0">
-                        <div class="text-base sm:text-lg font-bold truncate leading-tight">คลังอะไหล่ช่าง</div>
-                        <div id="logged-in-employee-badge" class="hidden text-sm font-bold text-blue-700 dark:text-blue-300 truncate">
-                            <span id="logged-in-employee-name">-</span>
-                            <span class="text-slate-400 dark:text-slate-500">•</span>
-                            <span id="logged-in-employee-id" class="font-mono">-</span>
+
+                    <button type="button" onclick="openCartModal()" class="lg:hidden min-h-[40px] px-3 rounded-xl neu-btn text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                        <i data-lucide="shopping-cart" class="w-4 h-4 text-[#2563eb] dark:text-[#60a5fa] shrink-0"></i>
+                        <span>ตะกร้า</span>
+                        <span id="header-cart-count" class="font-mono font-bold text-[#2563eb] dark:text-[#60a5fa] tabular-nums">0</span>
+                    </button>
+
+                    <button type="button" onclick="goHome()" class="min-h-[40px] px-3.5 rounded-xl neu-btn text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                        <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+                        <span>ออก</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="flex-1 max-w-[1360px] w-full mx-auto px-3.5 sm:px-5 lg:px-6 py-4 lg:py-6 pb-24 lg:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT / 1-COLUMN CATALOG COLUMN (8 cols on lg+) -->
+            <div class="lg:col-span-8 space-y-4 min-w-0">
+
+                <!-- Mobile Quick Utility Row (In-flow) -->
+                <div class="grid grid-cols-4 gap-2 md:hidden">
+                    <button type="button" onclick="openHistoryModal()" class="min-h-[44px] px-2 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap truncate">
+                        <i data-lucide="history" class="w-3.5 h-3.5 shrink-0 text-[#2563eb] dark:text-[#60a5fa]"></i>
+                        <span>ประวัติ</span>
+                    </button>
+                    <button id="refresh-inventory-btn" type="button" onclick="refreshInventory()" class="min-h-[44px] px-2 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap truncate">
+                        <i id="refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>รีเฟรช</span>
+                    </button>
+                    <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle min-h-[44px] px-2 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap truncate">
+                        <i data-lucide="type" class="w-3.5 h-3.5 shrink-0 text-[#2563eb] dark:text-[#60a5fa]"></i>
+                        <span class="large-text-label">ตัวใหญ่</span>
+                    </button>
+                    <button type="button" onclick="toggleTheme()" class="min-h-[44px] px-2 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap truncate">
+                        <i data-lucide="moon" class="w-3.5 h-3.5 shrink-0 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-3.5 h-3.5 shrink-0 hidden dark:inline text-amber-400"></i>
+                        <span class="dark:hidden">มืด</span>
+                        <span class="hidden dark:inline">สว่าง</span>
+                    </button>
+                </div>
+
+                <!-- Mobile Technician Line -->
+                <div id="mobile-employee-line" class="sm:hidden flex items-center justify-between text-xs text-[var(--neu-text-secondary)] px-1">
+                    <span>ผู้เบิก: <strong id="mobile-employee-name" class="text-[var(--neu-text-primary)]">-</strong></span>
+                    <span id="mobile-employee-id" class="font-mono tabular-nums">-</span>
+                </div>
+
+                <!-- Offline Warning Banner -->
+                <div id="fallback-warning-banner" class="hidden p-3.5 rounded-2xl neu-inset text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-2.5">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="wifi-off" class="w-4 h-4 shrink-0"></i>
+                        <span>กำลังแสดงข้อมูลออฟไลน์ (งดตัดเบิกจริงชั่วคราว)</span>
+                    </span>
+                    <button type="button" onclick="refreshInventory()" class="min-h-[40px] px-3.5 rounded-xl neu-btn text-xs font-semibold whitespace-nowrap shrink-0">
+                        ลองเชื่อมต่อใหม่
+                    </button>
+                </div>
+
+                <!-- Search + Barcode Scanner Bar -->
+                <div class="flex items-stretch gap-2.5">
+                    <div class="relative flex-1 min-w-0">
+                        <i data-lucide="search" class="w-5 h-5 text-[var(--neu-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input
+                            id="search-input"
+                            type="text"
+                            oninput="handleSearch()"
+                            placeholder="ค้นหาชื่ออะไหล่ รหัส หรือชั้นวาง..."
+                            class="w-full h-12 pl-11 pr-12 rounded-2xl neu-inset text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]/35 transition"
+                        >
+                        <button id="clear-search-btn" type="button" onclick="clearSearch()" aria-label="ล้างคำค้นหา" class="hidden min-w-[44px] min-h-[44px] text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="openScannerModal()" class="min-h-[48px] px-4 sm:px-5 rounded-2xl neu-btn-primary flex items-center gap-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
+                        <i data-lucide="scan-barcode" class="w-5 h-5 shrink-0"></i>
+                        <span>สแกน</span>
+                    </button>
+                </div>
+
+                <!-- Segmented Status Filter Bar -->
+                <div class="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl neu-inset">
+                    <button type="button" onclick="setStatusFilter('all')" data-status="all" class="status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]">
+                        <span class="whitespace-nowrap">ทั้งหมด</span>
+                        <span id="stat-total" class="font-mono text-xs tabular-nums">-</span>
+                    </button>
+                    <button type="button" onclick="setStatusFilter('in_stock')" data-status="in_stock" class="status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)]">
+                        <span class="whitespace-nowrap">พร้อมเบิก</span>
+                        <span id="stat-instock" class="font-mono text-xs tabular-nums">-</span>
+                    </button>
+                    <button type="button" onclick="setStatusFilter('low_stock')" data-status="low_stock" class="status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)]">
+                        <span class="whitespace-nowrap">ใกล้หมด</span>
+                        <span id="stat-low" class="font-mono text-xs tabular-nums">-</span>
+                    </button>
+                    <button type="button" onclick="setStatusFilter('out_of_stock')" data-status="out_of_stock" class="status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)]">
+                        <span class="whitespace-nowrap">หมดสต็อก</span>
+                        <span id="stat-out" class="font-mono text-xs tabular-nums">-</span>
+                    </button>
+                </div>
+
+                <!-- Category Filter Tabs -->
+                <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
+                    <button type="button" onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 neu-btn-primary">
+                        ทุกหมวดหมู่
+                    </button>
+                </div>
+
+                <!-- Loading Skeleton (1-Column Horizontal Row Skeletons) -->
+                <div id="loading-state" class="hidden flex-col gap-3.5">
+                    <div class="neu-surface rounded-2xl p-3.5 flex items-center gap-3.5 animate-pulse">
+                        <div class="w-20 h-20 rounded-xl neu-inset shrink-0"></div>
+                        <div class="flex-1 space-y-2.5">
+                            <div class="h-3 w-1/3 rounded neu-inset"></div>
+                            <div class="h-4 w-4/5 rounded neu-inset"></div>
+                            <div class="h-3 w-1/2 rounded neu-inset"></div>
+                        </div>
+                    </div>
+                    <div class="neu-surface rounded-2xl p-3.5 flex items-center gap-3.5 animate-pulse">
+                        <div class="w-20 h-20 rounded-xl neu-inset shrink-0"></div>
+                        <div class="flex-1 space-y-2.5">
+                            <div class="h-3 w-1/3 rounded neu-inset"></div>
+                            <div class="h-4 w-4/5 rounded neu-inset"></div>
+                            <div class="h-3 w-1/2 rounded neu-inset"></div>
                         </div>
                     </div>
                 </div>
 
-                <button type="button" onclick="goHome()" class="h-11 px-3.5 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1.5 text-sm font-bold active:scale-95 transition shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                    </svg>
-                    <span>ออก</span>
-                </button>
-            </div>
+                <!-- 1-COLUMN PARTS LIST (10 items/page, left thumbnail + right details, NO add-to-cart button) -->
+                <div id="parts-list" class="flex flex-col gap-3.5">
+                    <!-- Populated dynamically by renderPartsList() -->
+                </div>
 
-            <!-- Row 2: Clear Labeled Utility Buttons (No mystery icons) -->
-            <div class="grid grid-cols-4 gap-2">
-                <button type="button" onclick="openHistoryModal()" class="h-11 px-2 rounded-xl surface-card flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
-                    <svg class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    <span class="truncate">ประวัติเบิก</span>
-                </button>
-
-                <button id="refresh-inventory-btn" type="button" onclick="refreshInventory()" class="h-11 px-2 rounded-xl surface-card flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
-                    <svg id="refresh-icon" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                    <span class="truncate">รีเฟรช</span>
-                </button>
-
-                <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle h-11 px-2 rounded-xl surface-card flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
-                    <span class="font-mono font-bold text-blue-600 dark:text-blue-400">ก+</span>
-                    <span class="large-text-label truncate">ตัวใหญ่</span>
-                </button>
-
-                <button type="button" onclick="toggleTheme()" class="h-11 px-2 rounded-xl surface-card flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition">
-                    <svg class="w-4 h-4 hidden dark:block text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                    </svg>
-                    <svg class="w-4 h-4 block dark:hidden text-slate-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                    </svg>
-                    <span class="dark:hidden truncate">จอสว่าง</span>
-                    <span class="hidden dark:inline truncate">จอมืด</span>
-                </button>
-            </div>
-
-            <!-- Offline / Fallback Data Warning Banner -->
-            <div id="fallback-warning-banner" class="hidden px-3.5 py-2.5 rounded-2xl bg-amber-500/15 border-2 border-amber-500/40 text-amber-900 dark:text-amber-200 text-sm font-bold flex items-center justify-between gap-2">
-                <span>เชื่อมต่อฐานข้อมูลไม่ได้ (งดเบิกชั่วคราว)</span>
-                <button type="button" onclick="refreshInventory()" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-sm font-bold shrink-0">ลองใหม่</button>
-            </div>
-
-            <!-- Row 3: Large Search Input + Big Barcode Scanner Button -->
-            <div class="flex items-center gap-2">
-                <div class="relative flex-1">
-                    <svg class="w-6 h-6 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                    <input id="search-input" type="text" oninput="handleSearch()" placeholder="พิมพ์ชื่ออะไหล่ รหัส หรือชั้นวาง..." class="w-full h-14 pl-11 pr-12 rounded-2xl surface-card border-2 text-base sm:text-lg font-medium focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30">
-                    <button id="clear-search-btn" type="button" onclick="clearSearch()" aria-label="ล้างคำค้นหา" class="hidden w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden neu-surface rounded-3xl p-10 flex-col items-center justify-center text-center">
+                    <div class="w-14 h-14 rounded-2xl neu-inset flex items-center justify-center text-[var(--neu-text-secondary)] mb-3">
+                        <i data-lucide="package-search" class="w-7 h-7"></i>
+                    </div>
+                    <p class="font-display font-bold text-lg">ไม่พบอะไหล่ที่ตรงกับคำค้นหา</p>
+                    <p class="text-sm text-[var(--neu-text-secondary)] mt-1">ลองเปลี่ยนคำค้นหา ล้างตัวกรอง หรือสแกนบาร์โค้ดใหม่</p>
+                    <button type="button" onclick="resetAllFilters()" class="mt-5 min-h-[44px] px-5 rounded-xl neu-btn-primary text-sm font-semibold">
+                        แสดงอะไหล่ทั้งหมด
                     </button>
                 </div>
 
-                <button type="button" onclick="openScannerModal()" class="h-14 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 text-base font-bold shrink-0 active:scale-95 transition shadow-sm">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
-                    </svg>
-                    <span>สแกน</span>
-                </button>
-            </div>
+                <!-- Pagination Bar -->
+                <div id="pagination-bar" class="flex items-center justify-between gap-3 pt-2">
+                    <button id="prev-page-btn" type="button" onclick="changePage(-1)" class="min-h-[44px] px-4 rounded-xl neu-btn font-semibold text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        <span>ก่อนหน้า</span>
+                    </button>
 
-            <!-- Row 4: Large Status Filter Buttons with Counts -->
-            <div class="grid grid-cols-4 gap-1.5">
-                <button type="button" onclick="setStatusFilter('all')" data-status="all" class="status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center bg-blue-600 text-white shadow-sm">
-                    <span>ทั้งหมด</span>
-                    <span id="stat-total" class="font-mono text-xs opacity-90">-</span>
-                </button>
-                <button type="button" onclick="setStatusFilter('in_stock')" data-status="in_stock" class="status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center surface-card text-emerald-700 dark:text-emerald-300">
-                    <span>พร้อมเบิก</span>
-                    <span id="stat-instock" class="font-mono text-xs">-</span>
-                </button>
-                <button type="button" onclick="setStatusFilter('low_stock')" data-status="low_stock" class="status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center surface-card text-amber-700 dark:text-amber-300">
-                    <span>ใกล้หมด</span>
-                    <span id="stat-low" class="font-mono text-xs">-</span>
-                </button>
-                <button type="button" onclick="setStatusFilter('out_of_stock')" data-status="out_of_stock" class="status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center surface-card text-rose-700 dark:text-rose-300">
-                    <span>หมดสต็อก</span>
-                    <span id="stat-out" class="font-mono text-xs">-</span>
-                </button>
-            </div>
-
-            <!-- Row 5: Category Filter Pills -->
-            <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                <button type="button" onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900">
-                    ทุกหมวดหมู่
-                </button>
-            </div>
-        </header>
-
-        <!-- Scrollable Parts List Container -->
-        <main class="flex-1 min-h-0 px-4 py-3 overflow-y-auto overscroll-contain">
-            <!-- Loading Skeleton -->
-            <div id="loading-state" class="hidden space-y-3">
-                <div class="surface-card rounded-3xl p-4 animate-pulse flex items-center gap-4">
-                    <div class="w-24 h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0"></div>
-                    <div class="flex-1 space-y-2.5">
-                        <div class="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                        <div class="h-5 w-3/4 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                        <div class="h-4 w-1/2 bg-slate-200 dark:bg-slate-800 rounded"></div>
+                    <div class="flex flex-col items-center justify-center gap-1.5">
+                        <span id="page-indicator" class="font-mono text-sm font-semibold tabular-nums">หน้า 1 / 1</span>
+                        <div id="page-dots" class="flex items-center gap-1.5"></div>
                     </div>
+
+                    <button id="next-page-btn" type="button" onclick="changePage(1)" class="min-h-[44px] px-4 rounded-xl neu-btn font-semibold text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                        <span>ถัดไป</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
                 </div>
-                <div class="surface-card rounded-3xl p-4 animate-pulse flex items-center gap-4">
-                    <div class="w-24 h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0"></div>
-                    <div class="flex-1 space-y-2.5">
-                        <div class="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                        <div class="h-5 w-2/3 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                        <div class="h-4 w-1/3 bg-slate-200 dark:bg-slate-800 rounded"></div>
+            </div>
+
+            <!-- RIGHT / DESKTOP CART PANEL (4 cols on lg+) -->
+            <aside id="desktop-cart-panel" class="hidden lg:flex lg:col-span-4 lg:sticky lg:top-20 neu-surface rounded-3xl flex-col max-h-[calc(100dvh-6.5rem)] overflow-hidden">
+                <div class="px-5 py-4 border-b neu-divider flex items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-[#2563eb] dark:text-[#60a5fa] shrink-0">
+                            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-base font-bold">ตะกร้าเบิกอะไหล่</h2>
+                            <p id="desktop-cart-summary" class="text-xs text-[var(--neu-text-secondary)] tabular-nums">ยังไม่มีอะไหล่ในตะกร้า</p>
+                        </div>
                     </div>
+                    <button id="desktop-cart-clear-btn" type="button" onclick="clearCart()" class="hidden min-h-[38px] px-3 rounded-xl neu-btn text-xs font-semibold text-rose-600 dark:text-rose-400">
+                        ล้าง
+                    </button>
                 </div>
-            </div>
 
-            <div id="parts-list" class="space-y-3 pb-2">
-                <!-- Cards rendered dynamically -->
-            </div>
-
-            <!-- Empty State when no items match -->
-            <div id="empty-state" class="hidden flex-col items-center justify-center text-center my-auto py-10 px-4">
-                <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-3">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
+                <!-- Picked Parts List -->
+                <div id="desktop-cart-items" class="flex-1 min-h-[180px] overflow-y-auto divide-y neu-divider">
+                    <!-- Populated dynamically -->
                 </div>
-                <p class="font-bold text-xl">ไม่พบอะไหล่ที่ค้นหา</p>
-                <p class="text-base text-slate-600 dark:text-slate-300 mt-1">ลองเปลี่ยนคำค้นหา หรือกดปุ่มด้านล่าง</p>
-                <button type="button" onclick="resetAllFilters()" class="mt-5 h-14 px-6 rounded-2xl bg-blue-600 text-white text-base font-bold active:scale-95 transition">
-                    แสดงอะไหล่ทั้งหมด
-                </button>
-            </div>
+
+                <!-- Checkout Controls -->
+                <div id="desktop-cart-footer" class="p-5 border-t neu-divider space-y-4 shrink-0">
+                    <!-- Populated dynamically -->
+                </div>
+            </aside>
         </main>
 
-        <!-- Bottom Large Pagination Bar -->
-        <footer id="pagination-bar" class="px-4 py-2.5 safe-bottom-bar border-t border-slate-200 dark:border-slate-800 bg-[var(--bg-surface)] shrink-0">
-            <div class="flex items-center justify-between gap-3">
-                <button id="prev-page-btn" type="button" onclick="changePage(-1)" class="h-14 px-5 rounded-2xl surface-card font-bold text-base flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-                    </svg>
-                    <span>ก่อนหน้า</span>
-                </button>
-
-                <div class="flex flex-col items-center justify-center gap-1 min-w-0">
-                    <span id="page-indicator" class="text-base font-bold text-slate-900 dark:text-white">หน้า 1 จาก 1</span>
-                    <div id="page-dots" class="flex items-center gap-1"></div>
+        <!-- MOBILE STICKY CART BAR (Shown < lg when cart has items; <= 60px) -->
+        <div id="mobile-cart-bar" class="hidden lg:hidden fixed bottom-0 left-0 right-0 z-30 neu-header border-t neu-divider safe-bottom-bar">
+            <div class="px-4 min-h-[60px] py-2 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-[#2563eb] dark:text-[#60a5fa] shrink-0">
+                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] text-[var(--neu-text-secondary)]">ตะกร้าเบิกอะไหล่</div>
+                        <div id="mobile-cart-bar-summary" class="font-mono text-sm font-semibold tabular-nums truncate">
+                            0 รายการ · 0 ชิ้น
+                        </div>
+                    </div>
                 </div>
-
-                <button id="next-page-btn" type="button" onclick="changePage(1)" class="h-14 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base flex items-center gap-1.5 disabled:opacity-35 disabled:pointer-events-none active:scale-95 transition shadow-sm">
-                    <span>ถัดไป</span>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
-                    </svg>
+                <button type="button" onclick="openCartModal()" class="min-h-[44px] px-4 rounded-xl neu-btn-primary font-semibold text-sm flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <span>ดูตะกร้า</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
             </div>
-        </footer>
+        </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 3. 2-PAGE SPARE PART DETAIL & GUIDED WITHDRAWAL SHEET                 -->
+    <!-- 3. MOBILE CART BOTTOM SHEET                                           -->
     <!-- ===================================================================== -->
-    <div id="detail-modal" class="hidden fixed inset-0 z-40 flex flex-col justify-end">
-        <div id="modal-backdrop" onclick="closeDetailModal()" class="modal-backdrop opacity-0 fixed inset-0 bg-slate-950/65 backdrop-blur-sm"></div>
+    <div id="cart-modal" class="hidden fixed inset-0 z-40 flex flex-col justify-end lg:hidden">
+        <div id="cart-backdrop" onclick="closeCartModal()" class="modal-backdrop opacity-0 fixed inset-0 bg-slate-900/55 backdrop-blur-[2px]"></div>
 
-        <div id="bottom-sheet" class="bottom-sheet closed relative z-10 max-w-2xl w-full mx-auto rounded-t-3xl surface-card border-b-0 flex flex-col overflow-hidden shadow-2xl">
-            <!-- Handle & Top Header -->
-            <div class="px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
-                <div class="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-2.5"></div>
-
-                <div class="flex items-center justify-between gap-2 mb-3">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span id="modal-step-badge" class="font-mono text-sm font-bold px-3 py-1 rounded-xl bg-blue-600 text-white shrink-0">
-                            1 / 2
-                        </span>
-                        <span id="modal-step-title" class="text-base sm:text-lg font-bold truncate">
-                            ภาพรวมและเบิกอะไหล่
-                        </span>
+        <div id="cart-sheet" class="bottom-sheet closed relative z-10 w-full neu-surface rounded-t-3xl flex flex-col overflow-hidden">
+            <div class="px-5 pt-3 pb-3.5 border-b neu-divider shrink-0">
+                <div class="w-10 h-1.5 rounded-full neu-inset mx-auto mb-3"></div>
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display text-lg font-bold">ตะกร้าเบิกอะไหล่</h3>
+                        <p id="mobile-cart-sheet-summary" class="text-xs text-[var(--neu-text-secondary)] tabular-nums">0 รายการ</p>
                     </div>
-
-                    <button type="button" onclick="closeDetailModal()" aria-label="ปิดหน้าต่าง" class="h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                        <span>ปิด</span>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="mobile-cart-clear-btn" type="button" onclick="clearCart()" class="min-h-[42px] px-3 rounded-xl neu-btn text-xs font-semibold text-rose-600 dark:text-rose-400">
+                            ล้างตะกร้า
+                        </button>
+                        <button type="button" onclick="closeCartModal()" aria-label="ปิดหน้าต่าง" class="min-w-[42px] min-h-[42px] rounded-xl neu-btn flex items-center justify-center">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
                 </div>
+            </div>
 
-                <!-- 2-Page Switcher Tabs -->
-                <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
-                    <button id="modal-tab-1" type="button" onclick="setModalPage(1)" class="h-11 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-300 shadow-sm">
-                        ข้อมูล / เบิกของ
-                    </button>
-                    <button id="modal-tab-2" type="button" onclick="setModalPage(2)" class="h-11 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center text-slate-600 dark:text-slate-300">
-                        สเปกอะไหล่
+            <div id="mobile-cart-items" class="flex-1 min-h-0 overflow-y-auto divide-y neu-divider overscroll-contain">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div id="mobile-cart-footer" class="p-4 safe-bottom-bar border-t neu-divider space-y-3 shrink-0">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. PART DETAIL MODAL (TOP BIG PHOTO -> INFO/SPEC BAR -> ADD TO CART)  -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-40 flex flex-col justify-end sm:items-center sm:justify-center sm:p-4">
+        <div id="modal-backdrop" onclick="closeDetailModal()" class="modal-backdrop opacity-0 fixed inset-0 bg-slate-900/55 backdrop-blur-[2px]"></div>
+
+        <div id="bottom-sheet" class="bottom-sheet closed relative z-10 max-w-xl w-full mx-auto neu-surface rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sm:h-auto sm:max-h-[90dvh]">
+            <!-- Minimal Sheet Header -->
+            <div class="px-5 pt-3 pb-3 border-b neu-divider shrink-0">
+                <div class="w-10 h-1.5 rounded-full neu-inset mx-auto mb-3 sm:hidden"></div>
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div id="modal-part-kicker" class="font-mono text-xs text-[var(--neu-text-secondary)] truncate">-</div>
+                        <h3 id="modal-part-title" class="font-display text-base sm:text-lg font-bold truncate">รายละเอียดอะไหล่</h3>
+                    </div>
+                    <button type="button" onclick="closeDetailModal()" aria-label="ปิดรายละเอียด" class="min-w-[44px] min-h-[44px] rounded-xl neu-btn flex items-center justify-center shrink-0">
+                        <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Page Body Content -->
-            <div id="modal-content" class="flex-1 min-h-0 px-4 py-3.5 overflow-y-auto overscroll-contain">
+            <!-- Scrollable Body: Big Photo on Top + Tab Bar (ข้อมูลสั้นๆ | สเปก) + Active Tab Content -->
+            <div id="modal-content" class="flex-1 min-h-0 px-5 py-4 overflow-y-auto overscroll-contain space-y-4">
                 <!-- Populated dynamically by renderModalPage() -->
             </div>
 
-            <!-- Modal Action Footer -->
-            <div id="modal-actions" class="px-4 py-3 safe-bottom-bar border-t border-slate-200 dark:border-slate-800 bg-[var(--bg-surface)] flex items-center gap-2.5 shrink-0">
+            <!-- Fixed Bottom Bar: Qty Stepper + หยิบใส่ตะกร้า -->
+            <div id="modal-actions" class="px-5 py-3.5 safe-bottom-bar border-t neu-divider flex items-center gap-3 shrink-0">
                 <!-- Populated dynamically by renderModalPage() -->
             </div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 4. IMAGE ZOOM MODAL                                                   -->
+    <!-- 5. FULLSCREEN PRODUCT IMAGE ZOOM MODAL                                -->
     <!-- ===================================================================== -->
-    <div id="image-zoom-modal" onclick="closeImageZoom()" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
-        <button type="button" onclick="closeImageZoom()" class="mb-3 self-end h-12 px-4 rounded-2xl bg-white/15 text-white font-bold text-base flex items-center gap-2 active:scale-95 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
+    <div id="image-zoom-modal" onclick="closeImageZoom()" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex flex-col items-center justify-center p-4">
+        <button type="button" onclick="closeImageZoom()" class="mb-3 self-end min-h-[44px] px-4 rounded-xl neu-surface text-sm font-semibold flex items-center gap-1.5">
+            <i data-lucide="x" class="w-4 h-4"></i>
             <span>ปิดรูปขยาย</span>
         </button>
 
-        <div id="zoomed-image-container" onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl overflow-hidden bg-white dark:bg-slate-900 p-4 shadow-2xl">
+        <div id="zoomed-image-container" onclick="event.stopPropagation()" class="w-full max-w-lg rounded-3xl neu-surface p-3">
             <!-- Populated dynamically -->
         </div>
-        <p id="zoomed-caption" class="text-white font-bold text-lg text-center mt-3 max-w-md leading-snug"></p>
+        <p id="zoomed-caption" class="text-white font-semibold text-base text-center mt-3 max-w-md leading-snug"></p>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. BARCODE / QR CAMERA SCANNER MODAL                                  -->
+    <!-- 6. BARCODE / QR CAMERA SCANNER MODAL                                  -->
     <!-- ===================================================================== -->
-    <div id="scanner-modal" onclick="closeScannerModal()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div onclick="event.stopPropagation()" class="surface-card rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <h3 class="font-bold text-xl">สแกนบาร์โค้ด / QR Code</h3>
-                    <p id="scanner-status-text" class="text-sm text-slate-600 dark:text-slate-300">กำลังเตรียมกล้อง...</p>
+    <div id="scanner-modal" onclick="closeScannerModal()" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="neu-surface rounded-3xl max-w-md w-full p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b neu-divider">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-[#2563eb] dark:text-[#60a5fa] shrink-0">
+                        <i data-lucide="scan-barcode" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base sm:text-lg">สแกนบาร์โค้ด / QR</h3>
+                        <p id="scanner-status-text" class="text-xs text-[var(--neu-text-secondary)]">กำลังเตรียมกล้อง...</p>
+                    </div>
                 </div>
-                <button type="button" onclick="closeScannerModal()" class="h-11 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm flex items-center gap-1 shrink-0">
-                    <span>ปิด</span>
+                <button type="button" onclick="closeScannerModal()" aria-label="ปิดกล้องสแกน" class="min-w-[44px] min-h-[44px] rounded-xl neu-btn flex items-center justify-center shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <!-- Live Camera Region -->
-            <div class="relative rounded-2xl bg-slate-950 overflow-hidden border border-slate-700 min-h-[220px] flex items-center justify-center">
+            <div class="relative rounded-2xl neu-inset overflow-hidden min-h-[220px] flex items-center justify-center p-2">
                 <div id="qr-reader" class="w-full"></div>
                 <div id="scanner-fallback-view" class="hidden p-5 text-center space-y-3">
-                    <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-800 text-slate-300 flex items-center justify-center">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                    </div>
-                    <p id="scanner-error-detail" class="text-sm text-slate-200 leading-relaxed">
+                    <p id="scanner-error-detail" class="text-sm text-[var(--neu-text-primary)] leading-relaxed">
                         ไม่สามารถเปิดกล้องได้ (กรุณาอนุญาตสิทธิ์กล้อง หรือใช้งานผ่าน HTTPS)
                     </p>
-                    <button type="button" onclick="startLiveScanner()" class="h-11 px-4 rounded-xl bg-blue-600 text-white text-sm font-bold">
+                    <button type="button" onclick="startLiveScanner()" class="min-h-[44px] px-4 rounded-xl neu-btn-primary text-sm font-semibold">
                         ลองเปิดกล้องอีกครั้ง
                     </button>
                 </div>
             </div>
 
             <!-- Quick Sample Codes -->
-            <div class="space-y-2 pt-1 border-t border-slate-200 dark:border-slate-800">
-                <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">
-                    แตะเลือกรหัสด่วน:
+            <div class="space-y-2 pt-1">
+                <div class="text-xs font-semibold text-[var(--neu-text-secondary)]">
+                    หรือแตะเลือกรหัสตัวอย่าง:
                 </div>
-                <div id="scanner-quick-codes" class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="simulateScanSuccess('SKF-6205-2RS')" class="h-12 px-3 rounded-xl surface-card font-mono text-sm font-bold text-blue-600 dark:text-blue-400 truncate">
+                <div id="scanner-quick-codes" class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="simulateScanSuccess('SKF-6205-2RS')" class="min-h-[44px] px-3 rounded-xl neu-btn font-mono text-xs font-semibold truncate">
                         SKF-6205-2RS
                     </button>
                 </div>
@@ -457,32 +583,37 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 6. WITHDRAWAL HISTORY MODAL (RE-PRINT PDF VOUCHERS)                   -->
+    <!-- 7. WITHDRAWAL HISTORY MODAL (RE-PRINT PDF VOUCHERS)                   -->
     <!-- ===================================================================== -->
-    <div id="history-modal" onclick="closeHistoryModal()" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex flex-col justify-end sm:items-center sm:justify-center sm:p-4">
-        <div onclick="event.stopPropagation()" class="surface-card rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[86dvh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
-                <div>
-                    <h3 class="font-bold text-xl">ประวัติการเบิกอะไหล่</h3>
-                    <p class="text-sm text-slate-600 dark:text-slate-300">แตะปุ่ม "เปิดใบเบิก PDF" เพื่อดูหรือพิมพ์ย้อนหลัง</p>
+    <div id="history-modal" onclick="closeHistoryModal()" class="hidden fixed inset-0 z-40 bg-slate-900/55 backdrop-blur-[2px] flex flex-col justify-end sm:items-center sm:justify-center sm:p-4">
+        <div onclick="event.stopPropagation()" class="neu-surface rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[86dvh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b neu-divider flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-[#2563eb] dark:text-[#60a5fa] shrink-0">
+                        <i data-lucide="history" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">ประวัติการเบิกอะไหล่</h3>
+                        <p class="text-xs text-[var(--neu-text-secondary)]">แตะเปิดใบเบิกเพื่อดูหรือบันทึกเป็น PDF</p>
+                    </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="loadEmployeeHistory(true)" aria-label="รีเฟรชประวัติ" class="h-11 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm text-slate-700 dark:text-slate-200">
-                        รีเฟรช
+                    <button type="button" onclick="loadEmployeeHistory(true)" aria-label="รีเฟรชประวัติ" class="min-w-[44px] min-h-[44px] rounded-xl neu-btn flex items-center justify-center">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                     </button>
-                    <button type="button" onclick="closeHistoryModal()" class="h-11 px-3.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold text-sm">
-                        ปิด
+                    <button type="button" onclick="closeHistoryModal()" aria-label="ปิดประวัติ" class="min-w-[44px] min-h-[44px] rounded-xl neu-btn flex items-center justify-center">
+                        <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
             </div>
 
             <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 overscroll-contain">
-                <div id="history-loading" class="hidden py-10 text-center text-base font-medium text-slate-600 dark:text-slate-300">
+                <div id="history-loading" class="hidden py-10 text-center text-sm font-medium text-[var(--neu-text-secondary)]">
                     กำลังโหลดประวัติการเบิก...
                 </div>
-                <div id="history-empty" class="hidden py-10 text-center space-y-2">
-                    <p class="font-bold text-lg text-slate-800 dark:text-slate-100">ยังไม่มีประวัติการเบิกอะไหล่</p>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">รายการที่คุณเบิกจะแสดงที่นี่เพื่อพิมพ์ย้อนหลังได้</p>
+                <div id="history-empty" class="hidden py-10 text-center space-y-1.5">
+                    <p class="font-display font-bold text-base">ยังไม่มีประวัติการเบิกอะไหล่</p>
+                    <p class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">รายการที่เบิกแล้วจะแสดงที่นี่เพื่อพิมพ์ย้อนหลังได้</p>
                 </div>
                 <div id="history-list" class="space-y-3"></div>
             </div>
@@ -490,53 +621,51 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 7. TOAST NOTIFICATION BANNER                                          -->
+    <!-- 8. TOAST NOTIFICATION BANNER                                          -->
     <!-- ===================================================================== -->
-    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200 max-w-md w-[92%]">
-        <div class="rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-4 shadow-2xl flex items-center gap-3 text-base font-bold">
-            <span id="toast-icon" class="shrink-0 text-emerald-400 dark:text-emerald-600">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-                </svg>
+    <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-150 max-w-md w-[92%]">
+        <div class="rounded-2xl neu-surface px-4 py-3.5 flex items-center gap-3 text-sm font-semibold">
+            <span id="toast-icon" class="shrink-0 text-emerald-600 dark:text-emerald-400">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
             </span>
             <span id="toast-message" class="leading-snug"></span>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 8. MODERN PDF REQUISITION VOUCHER PREVIEW & PRINT MODAL               -->
+    <!-- 9. A4 PDF REQUISITION VOUCHER PREVIEW & PRINT MODAL                   -->
     <!-- ===================================================================== -->
-    <div id="pdf-voucher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex flex-col">
+    <div id="pdf-voucher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex flex-col">
         <!-- Top Action Bar (Hidden when printing to PDF) -->
-        <div class="no-print px-4 py-3 bg-slate-900 text-white border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2 min-w-0">
-                <span class="px-2.5 py-1 rounded-lg bg-blue-600 font-mono text-xs font-bold shrink-0">PDF</span>
-                <span class="font-bold text-base truncate">ใบเบิกอะไหล่</span>
+        <div class="no-print px-4 py-3 bg-[#1e293b] text-white flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="file-text" class="w-5 h-5 text-[#60a5fa] shrink-0"></i>
+                <span class="font-display font-bold text-base truncate">ใบเบิกอะไหล่ / อุปกรณ์ช่าง</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="printRequisitionPdf()" class="h-12 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base flex items-center gap-2 active:scale-95 transition shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                    </svg>
+                <button type="button" onclick="printRequisitionPdf()" class="min-h-[44px] px-4 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold text-sm flex items-center gap-2 active:scale-[0.98] transition-transform">
+                    <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
                     <span>บันทึก PDF / พิมพ์</span>
                 </button>
-                <button type="button" onclick="closePdfVoucherModal()" class="h-12 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-base active:scale-95 transition">
-                    ปิด
+                <button type="button" onclick="closePdfVoucherModal()" class="min-h-[44px] px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm flex items-center gap-1.5">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                    <span>ปิด</span>
                 </button>
             </div>
         </div>
 
         <!-- Scrollable A4 Paper Preview Area -->
-        <div class="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-200/80 dark:bg-slate-950">
-            <div id="pdf-a4-sheet" class="pdf-paper max-w-[210mm] min-h-[270mm] mx-auto bg-white text-slate-900 rounded-2xl sm:rounded-none shadow-2xl p-6 sm:p-10 flex flex-col justify-between">
+        <div class="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-300 dark:bg-slate-900">
+            <div id="pdf-a4-sheet" class="pdf-paper max-w-[210mm] min-h-[270mm] mx-auto bg-white text-[#111315] shadow-xl rounded-sm p-6 sm:p-10 flex flex-col justify-between">
                 <!-- Populated dynamically by renderPdfVoucher() -->
             </div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- SCRIPTS: SUPABASE SDK, QR/BARCODE SCANNER & APPLICATION LOGIC         -->
+    <!-- SCRIPTS: LUCIDE ICONS, SUPABASE SDK, QR SCANNER & APPLICATION LOGIC   -->
     <!-- ===================================================================== -->
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="script.js"></script>

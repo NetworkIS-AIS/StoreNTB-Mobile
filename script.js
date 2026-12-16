@@ -41,13 +41,19 @@ function isRpcMissingError(err) {
     return err.code === "PGRST202" || err.code === "42883" || msg.includes("Could not find the function");
 }
 
+function refreshLucideIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+    }
+}
+
 // =====================================================================
 // TECHNICAL SVG ILLUSTRATIONS (FALLBACK WHEN NO IMAGE URL IS PROVIDED)
 // =====================================================================
 const PART_ILLUSTRATIONS = {
     bearing: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
             <circle cx="60" cy="60" r="42" stroke="#64748b" stroke-width="8" class="fill-slate-200 dark:fill-slate-700"/>
             <circle cx="60" cy="60" r="24" stroke="#475569" stroke-width="7" class="fill-slate-100 dark:fill-slate-800"/>
             <circle cx="60" cy="30" r="5.5" fill="#94a3b8"/>
@@ -58,41 +64,41 @@ const PART_ILLUSTRATIONS = {
             <circle cx="81" cy="81" r="5.5" fill="#94a3b8"/>
             <circle cx="81" cy="39" r="5.5" fill="#94a3b8"/>
             <circle cx="39" cy="81" r="5.5" fill="#94a3b8"/>
-            <circle cx="60" cy="60" r="33" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="60" cy="60" r="33" stroke="#d92b2b" stroke-width="2" stroke-dasharray="4 4"/>
         </svg>`,
     valve: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
-            <rect x="24" y="54" width="72" height="28" rx="6" fill="#3b82f6"/>
-            <rect x="36" y="34" width="32" height="20" rx="4" fill="#1e293b"/>
-            <rect x="74" y="40" width="16" height="14" rx="2" fill="#f59e0b"/>
-            <circle cx="38" cy="68" r="5" fill="#dbeafe"/>
-            <circle cx="60" cy="68" r="5" fill="#dbeafe"/>
-            <circle cx="82" cy="68" r="5" fill="#dbeafe"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect x="24" y="54" width="72" height="28" rx="4" fill="#334155"/>
+            <rect x="36" y="34" width="32" height="20" rx="2" fill="#111315"/>
+            <rect x="74" y="40" width="16" height="14" rx="2" fill="#d92b2b"/>
+            <circle cx="38" cy="68" r="5" fill="#e2e8f0"/>
+            <circle cx="60" cy="68" r="5" fill="#e2e8f0"/>
+            <circle cx="82" cy="68" r="5" fill="#e2e8f0"/>
             <path d="M16 68H24M96 68H104" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
         </svg>`,
     belt: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
             <ellipse cx="60" cy="62" rx="40" ry="26" stroke="#1e293b" stroke-width="12"/>
             <ellipse cx="60" cy="62" rx="40" ry="26" stroke="#475569" stroke-width="4" stroke-dasharray="6 4"/>
-            <path d="M32 52L46 46M74 78L88 72" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+            <path d="M32 52L46 46M74 78L88 72" stroke="#d92b2b" stroke-width="3" stroke-linecap="round"/>
         </svg>`,
     sensor: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
-            <rect x="48" y="24" width="24" height="54" rx="4" fill="#94a3b8"/>
-            <rect x="48" y="20" width="24" height="10" rx="3" fill="#2563eb"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect x="48" y="24" width="24" height="54" rx="3" fill="#94a3b8"/>
+            <rect x="48" y="20" width="24" height="10" rx="2" fill="#d92b2b"/>
             <path d="M46 38H74M46 46H74M46 54H74M46 62H74" stroke="#475569" stroke-width="2.5"/>
             <circle cx="60" cy="70" r="3" fill="#f59e0b"/>
             <path d="M60 78V94C60 98 66 100 72 98" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
         </svg>`,
     contactor: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
-            <rect x="30" y="22" width="60" height="76" rx="8" fill="#334155"/>
-            <rect x="38" y="42" width="44" height="36" rx="4" fill="#e2e8f0"/>
-            <rect x="48" y="52" width="24" height="16" rx="2" fill="#2563eb"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect x="30" y="22" width="60" height="76" rx="4" fill="#334155"/>
+            <rect x="38" y="42" width="44" height="36" rx="2" fill="#e2e8f0"/>
+            <rect x="48" y="52" width="24" height="16" rx="2" fill="#d92b2b"/>
             <circle cx="42" cy="31" r="4" fill="#94a3b8"/>
             <circle cx="60" cy="31" r="4" fill="#94a3b8"/>
             <circle cx="78" cy="31" r="4" fill="#94a3b8"/>
@@ -102,54 +108,53 @@ const PART_ILLUSTRATIONS = {
         </svg>`,
     seal: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
             <circle cx="60" cy="60" r="36" stroke="#1e293b" stroke-width="14"/>
-            <circle cx="60" cy="60" r="29" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>
+            <circle cx="60" cy="60" r="29" stroke="#d92b2b" stroke-width="2" stroke-dasharray="5 3"/>
             <circle cx="60" cy="60" r="36" stroke="#475569" stroke-width="2"/>
         </svg>`,
     wrench: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
             <path d="M34 86L76 44" stroke="#64748b" stroke-width="10" stroke-linecap="round"/>
-            <path d="M26 94L46 74" stroke="#2563eb" stroke-width="14" stroke-linecap="round"/>
+            <path d="M26 94L46 74" stroke="#d92b2b" stroke-width="14" stroke-linecap="round"/>
             <circle cx="84" cy="36" r="14" stroke="#64748b" stroke-width="7"/>
             <path d="M88 24L96 32" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
-            <rect x="48" y="60" width="18" height="10" rx="2" transform="rotate(-45 48 60)" fill="#0f172a"/>
         </svg>`,
     multimeter: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
-            <rect x="34" y="18" width="52" height="84" rx="10" fill="#f59e0b"/>
-            <rect x="42" y="26" width="36" height="22" rx="4" fill="#cbd5e1"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect x="34" y="18" width="52" height="84" rx="4" fill="#d97706"/>
+            <rect x="42" y="26" width="36" height="22" rx="2" fill="#cbd5e1"/>
             <circle cx="60" cy="66" r="13" fill="#334155"/>
             <path d="M60 56V76" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
             <circle cx="46" cy="90" r="3.5" fill="#1e293b"/>
-            <circle cx="60" cy="90" r="3.5" fill="#ef4444"/>
-            <circle cx="74" cy="90" r="3.5" fill="#ef4444"/>
+            <circle cx="60" cy="90" r="3.5" fill="#d92b2b"/>
+            <circle cx="74" cy="90" r="3.5" fill="#d92b2b"/>
         </svg>`,
     motor: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
-            <rect x="28" y="38" width="56" height="44" rx="8" fill="#2563eb"/>
-            <path d="M36 46H76M36 54H76M36 62H76M36 70H76" stroke="#1d4ed8" stroke-width="3"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect x="28" y="38" width="56" height="44" rx="4" fill="#334155"/>
+            <path d="M36 46H76M36 54H76M36 62H76M36 70H76" stroke="#1e293b" stroke-width="3"/>
             <rect x="84" y="54" width="18" height="12" rx="2" fill="#94a3b8"/>
-            <rect x="42" y="26" width="24" height="12" rx="3" fill="#1e293b"/>
+            <rect x="42" y="26" width="24" height="12" rx="2" fill="#d92b2b"/>
             <path d="M32 82L26 92H86L80 82" fill="#475569"/>
         </svg>`,
     fitting: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
             <path d="M26 60H94M60 60V30" stroke="#94a3b8" stroke-width="16" stroke-linecap="round"/>
-            <rect x="20" y="48" width="12" height="24" rx="3" fill="#2563eb"/>
-            <rect x="88" y="48" width="12" height="24" rx="3" fill="#2563eb"/>
-            <rect x="48" y="22" width="24" height="12" rx="3" fill="#2563eb"/>
+            <rect x="20" y="48" width="12" height="24" rx="2" fill="#111315"/>
+            <rect x="88" y="48" width="12" height="24" rx="2" fill="#111315"/>
+            <rect x="48" y="22" width="24" height="12" rx="2" fill="#d92b2b"/>
         </svg>`,
     breaker: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
-            <rect x="34" y="20" width="52" height="80" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
-            <rect x="44" y="48" width="32" height="22" rx="3" fill="#1e293b"/>
-            <rect x="48" y="54" width="24" height="8" rx="2" fill="#2563eb"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect x="34" y="20" width="52" height="80" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+            <rect x="44" y="48" width="32" height="22" rx="2" fill="#1e293b"/>
+            <rect x="48" y="54" width="24" height="8" rx="1" fill="#d92b2b"/>
             <circle cx="46" cy="30" r="3.5" fill="#475569"/>
             <circle cx="60" cy="30" r="3.5" fill="#475569"/>
             <circle cx="74" cy="30" r="3.5" fill="#475569"/>
@@ -159,29 +164,29 @@ const PART_ILLUSTRATIONS = {
         </svg>`,
     cylinder: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
-            <rect x="20" y="44" width="54" height="32" rx="4" fill="#94a3b8"/>
-            <rect x="16" y="40" width="10" height="40" rx="2" fill="#334155"/>
-            <rect x="68" y="40" width="10" height="40" rx="2" fill="#334155"/>
-            <rect x="78" y="55" width="26" height="10" rx="2" fill="#cbd5e1"/>
-            <rect x="98" y="51" width="8" height="18" rx="2" fill="#2563eb"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect x="20" y="44" width="54" height="32" rx="2" fill="#94a3b8"/>
+            <rect x="16" y="40" width="10" height="40" rx="1" fill="#334155"/>
+            <rect x="68" y="40" width="10" height="40" rx="1" fill="#334155"/>
+            <rect x="78" y="55" width="26" height="10" rx="1" fill="#cbd5e1"/>
+            <rect x="98" y="51" width="8" height="18" rx="1" fill="#d92b2b"/>
         </svg>`,
     gauge: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
             <circle cx="60" cy="54" r="32" fill="#ffffff" stroke="#475569" stroke-width="6"/>
             <path d="M40 64A22 22 0 1 1 80 64" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
-            <path d="M60 54L74 40" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M60 54L74 40" stroke="#d92b2b" stroke-width="3.5" stroke-linecap="round"/>
             <circle cx="60" cy="54" r="4" fill="#1e293b"/>
-            <rect x="54" y="86" width="12" height="14" rx="2" fill="#f59e0b"/>
+            <rect x="54" y="86" width="12" height="14" rx="2" fill="#d97706"/>
         </svg>`,
     relay: `
         <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="120" height="120" rx="16" class="fill-slate-100 dark:fill-slate-800"/>
-            <rect x="38" y="24" width="44" height="54" rx="6" fill="#3b82f6" fill-opacity="0.2" stroke="#2563eb" stroke-width="3"/>
-            <rect x="46" y="34" width="28" height="24" rx="3" fill="#f59e0b"/>
-            <rect x="34" y="78" width="52" height="18" rx="4" fill="#1e293b"/>
-            <circle cx="60" cy="66" r="3" fill="#10b981"/>
+            <rect width="120" height="120" class="fill-slate-100 dark:fill-slate-800"/>
+            <rect x="38" y="24" width="44" height="54" rx="3" fill="#334155" fill-opacity="0.15" stroke="#334155" stroke-width="3"/>
+            <rect x="46" y="34" width="28" height="24" rx="2" fill="#d97706"/>
+            <rect x="34" y="78" width="52" height="18" rx="2" fill="#111315"/>
+            <circle cx="60" cy="66" r="3" fill="#d92b2b"/>
         </svg>`
 };
 
@@ -195,7 +200,7 @@ function resolvePartImageUrl(rawImageValue, articleId = "", sku = "") {
     const raw = String(rawImageValue || "").trim();
 
     if (raw) {
-        if (/^https?:\/\//i.test(raw) || /^data:image\//i.test(raw)) {
+        if (/^https?:\/\//i.test(raw) || /^data:image\//i.test(raw) || raw.startsWith("/src/") || raw.startsWith("./")) {
             return raw;
         }
         if (raw.startsWith("/storage/v1/object/")) {
@@ -205,7 +210,6 @@ function resolvePartImageUrl(rawImageValue, articleId = "", sku = "") {
             return `${SUPABASE_URL}/${raw}`;
         }
 
-        // Treat as relative path inside Supabase Storage bucket
         if (supabaseClient) {
             const clean = raw.replace(/^\/+/, "");
             const bucketPrefix = `${PART_IMAGE_BUCKET}/`;
@@ -215,7 +219,6 @@ function resolvePartImageUrl(rawImageValue, articleId = "", sku = "") {
         }
     }
 
-    // Optional fallback: match file in PART_IMAGE_BUCKET by article_id or sku
     const idKey = String(articleId || "").trim().toLowerCase();
     const skuKey = String(sku || "").trim().toLowerCase();
     if (idKey && partBucketImageMap.has(idKey)) return partBucketImageMap.get(idKey);
@@ -275,7 +278,7 @@ function renderPartMedia(item, extraClasses = "") {
     const fallbackSvg = PART_ILLUSTRATIONS[fallbackKey];
     const resolvedUrl = item.imageUrl || "";
 
-    if (resolvedUrl && (/^https?:\/\//i.test(resolvedUrl) || /^data:image\//i.test(resolvedUrl))) {
+    if (resolvedUrl && (/^https?:\/\//i.test(resolvedUrl) || /^data:image\//i.test(resolvedUrl) || resolvedUrl.startsWith("/src/") || resolvedUrl.startsWith("./"))) {
         const safeUrl = escapeHtml(resolvedUrl);
         const safeClasses = escapeHtml(extraClasses);
         return `
@@ -283,6 +286,7 @@ function renderPartMedia(item, extraClasses = "") {
                 src="${safeUrl}"
                 alt="${safeSku}"
                 loading="lazy"
+                referrerPolicy="no-referrer"
                 data-fallback-key="${fallbackKey}"
                 class="w-full h-full object-contain ${safeClasses}"
                 onerror="handlePartImageError(this)"
@@ -446,10 +450,10 @@ const FALLBACK_INVENTORY_DATA = [
         brand: "SKF",
         model: "6205-2RS1/C3",
         type: "Deep Groove Ball Bearing",
-        imageUrl: "",
+        imageUrl: "/src/assets/images/part_ball_bearing_1797394490583.jpg",
         zone: "Zone A",
         shelf_id: "Zone A",
-        shelf_row: "ชั้น 1 / ช่อง 2",
+        shelf_row: "1 / ช่อง 2",
         shelf: "Zone A / ชั้น 1 / ช่อง 2",
         stock: 14,
         minStock: 4,
@@ -460,7 +464,142 @@ const FALLBACK_INVENTORY_DATA = [
             "รายละเอียดอะไหล่": "ลูกปืนเม็ดกลมตลับ 25x52x15 mm ฝายางกันฝุ่น 2 ข้าง",
             "ยี่ห้อ (Brand)": "SKF",
             "รุ่น (Model)": "6205-2RS1/C3",
-            "ตำแหน่งจัดเก็บ": "Zone A • ชั้น 1 / ช่อง 2"
+            "ตำแหน่งจัดเก็บ": "Zone A / ชั้น 1 / ช่อง 2"
+        }
+    },
+    {
+        id: 2,
+        article_id: 2,
+        sku: "SMC-SY5120-5DZ",
+        name: "โซลินอยด์วาล์ว 5/2 ทาง 24VDC",
+        description: "โซลินอยด์วาล์วนิวเมติก 5 พอร์ต คอยล์ 24VDC พร้อมไฟแสดงสถานะ",
+        category: "นิวเมติก/วาล์ว",
+        brand: "SMC",
+        model: "SY5120-5DZ-01",
+        type: "Solenoid Valve",
+        imageUrl: "/src/assets/images/part_solenoid_valve_1797394491337.jpg",
+        zone: "Zone B",
+        shelf_id: "Zone B",
+        shelf_row: "2 / ช่อง 4",
+        shelf: "Zone B / ชั้น 2 / ช่อง 4",
+        stock: 6,
+        minStock: 2,
+        unit: "ตัว",
+        illustration: "valve",
+        searchIndex: "2 smc-sy5120-5dz โซลินอยด์วาล์ว 5/2 ทาง 24vdc smc นิวเมติก/วาล์ว zone b / ชั้น 2 / ช่อง 4",
+        specs: {
+            "รายละเอียดอะไหล่": "โซลินอยด์วาล์วนิวเมติก 5 พอร์ต คอยล์ 24VDC",
+            "ยี่ห้อ (Brand)": "SMC",
+            "รุ่น (Model)": "SY5120-5DZ-01",
+            "ตำแหน่งจัดเก็บ": "Zone B / ชั้น 2 / ช่อง 4"
+        }
+    },
+    {
+        id: 3,
+        article_id: 3,
+        sku: "OMR-E2E-X5ME1",
+        name: "พร็อกซิมิตี้เซนเซอร์ M12 NPN NO",
+        description: "เซนเซอร์ตรวจจับโลหะ ระยะตรวจจับ 5 มม. สายยาว 2 เมตร",
+        category: "ไฟฟ้า/เซนเซอร์",
+        brand: "OMRON",
+        model: "E2E-X5ME1 2M",
+        type: "Proximity Sensor",
+        imageUrl: "/src/assets/images/part_proximity_sensor_1797394491248.jpg",
+        zone: "Zone C",
+        shelf_id: "Zone C",
+        shelf_row: "1 / ช่อง 1",
+        shelf: "Zone C / ชั้น 1 / ช่อง 1",
+        stock: 3,
+        minStock: 4,
+        unit: "ตัว",
+        illustration: "sensor",
+        searchIndex: "3 omr-e2e-x5me1 พร็อกซิมิตี้เซนเซอร์ m12 npn no omron ไฟฟ้า/เซนเซอร์ zone c / ชั้น 1 / ช่อง 1",
+        specs: {
+            "รายละเอียดอะไหล่": "เซนเซอร์ตรวจจับโลหะ M12 ระยะ 5 มม. 12-24VDC",
+            "ยี่ห้อ (Brand)": "OMRON",
+            "รุ่น (Model)": "E2E-X5ME1 2M",
+            "ตำแหน่งจัดเก็บ": "Zone C / ชั้น 1 / ช่อง 1"
+        }
+    },
+    {
+        id: 4,
+        article_id: 4,
+        sku: "SCH-LC1D18M7",
+        name: "แมกเนติกคอนแทคเตอร์ 18A 220VAC",
+        description: "คอนแทคเตอร์ควบคุมมอเตอร์ 3 โพล คอยล์ 220VAC 1NO+1NC",
+        category: "ไฟฟ้า/คอนโทรล",
+        brand: "Schneider",
+        model: "LC1D18M7",
+        type: "Magnetic Contactor",
+        imageUrl: "/src/assets/images/part_magnetic_contactor_1797394491716.jpg",
+        zone: "Zone C",
+        shelf_id: "Zone C",
+        shelf_row: "3 / ช่อง 2",
+        shelf: "Zone C / ชั้น 3 / ช่อง 2",
+        stock: 8,
+        minStock: 2,
+        unit: "ตัว",
+        illustration: "contactor",
+        searchIndex: "4 sch-lc1d18m7 แมกเนติกคอนแทคเตอร์ 18a 220vac schneider ไฟฟ้า/คอนโทรล zone c / ชั้น 3 / ช่อง 2",
+        specs: {
+            "รายละเอียดอะไหล่": "คอนแทคเตอร์ 3 โพล 18A คอยล์ 220VAC",
+            "ยี่ห้อ (Brand)": "Schneider",
+            "รุ่น (Model)": "LC1D18M7",
+            "ตำแหน่งจัดเก็บ": "Zone C / ชั้น 3 / ช่อง 2"
+        }
+    },
+    {
+        id: 5,
+        article_id: 5,
+        sku: "BANDO-B48",
+        name: "สายพานร่องวี Bando ร่อง B48",
+        description: "สายพานส่งกำลังอุตสาหกรรม ทนความร้อนและน้ำมัน",
+        category: "เครื่องกล/สายพาน",
+        brand: "BANDO",
+        model: "B-48",
+        type: "V-Belt",
+        imageUrl: "/src/assets/images/part_v_belt_1797394491544.jpg",
+        zone: "Zone A",
+        shelf_id: "Zone A",
+        shelf_row: "4 / ช่อง 5",
+        shelf: "Zone A / ชั้น 4 / ช่อง 5",
+        stock: 0,
+        minStock: 3,
+        unit: "เส้น",
+        illustration: "belt",
+        searchIndex: "5 bando-b48 สายพานร่องวี bando ร่อง b48 เครื่องกล/สายพาน zone a / ชั้น 4 / ช่อง 5",
+        specs: {
+            "รายละเอียดอะไหล่": "สายพานร่องวี เบอร์ B48",
+            "ยี่ห้อ (Brand)": "BANDO",
+            "รุ่น (Model)": "B-48",
+            "ตำแหน่งจัดเก็บ": "Zone A / ชั้น 4 / ช่อง 5"
+        }
+    },
+    {
+        id: 6,
+        article_id: 6,
+        sku: "NOK-TC-30-50-8",
+        name: "ซีลกันน้ำมัน NOK TC 30x50x8",
+        description: "ออยล์ซีลยาง NBR ป้องกันการรั่วซึมของน้ำมันและฝุ่น",
+        category: "เครื่องกล/ซีล",
+        brand: "NOK",
+        model: "TC 30-50-8",
+        type: "Oil Seal",
+        imageUrl: "/src/assets/images/part_oil_seal_1797394492349.jpg",
+        zone: "Zone A",
+        shelf_id: "Zone A",
+        shelf_row: "2 / ช่อง 3",
+        shelf: "Zone A / ชั้น 2 / ช่อง 3",
+        stock: 19,
+        minStock: 5,
+        unit: "ชิ้น",
+        illustration: "seal",
+        searchIndex: "6 nok-tc-30-50-8 ซีลกันน้ำมัน nok tc 30x50x8 เครื่องกล/ซีล zone a / ชั้น 2 / ช่อง 3",
+        specs: {
+            "รายละเอียดอะไหล่": "ซีลกันน้ำมัน 30x50x8 mm NBR",
+            "ยี่ห้อ (Brand)": "NOK",
+            "รุ่น (Model)": "TC 30-50-8",
+            "ตำแหน่งจัดเก็บ": "Zone A / ชั้น 2 / ช่อง 3"
         }
     }
 ];
@@ -473,11 +612,11 @@ const state = {
     statusFilter: "all",
     categoryFilter: "all",
     currentPage: 1,
-    itemsPerPage: 4,
+    itemsPerPage: 10,
     selectedPartId: null,
     modalPage: 1,
-    withdrawQty: 1,
-    showJobConfirm: false,
+    detailQty: 1,
+    cart: [], // Array of { article_id, qty }
     jobIdInput: "",
     isSparePart: false,
     isSubmittingWithdraw: false,
@@ -512,10 +651,11 @@ function setInventoryLoadingUI(isLoading) {
     const loadingEl = document.getElementById("loading-state");
     const listEl = document.getElementById("parts-list");
     const refreshIcon = document.getElementById("refresh-icon");
+    const refreshIconDesktop = document.getElementById("refresh-icon-desktop");
 
-    if (refreshIcon) {
-        refreshIcon.classList.toggle("animate-spin", isLoading);
-    }
+    if (refreshIcon) refreshIcon.classList.toggle("animate-spin", isLoading);
+    if (refreshIconDesktop) refreshIconDesktop.classList.toggle("animate-spin", isLoading);
+
     if (loadingEl && listEl) {
         const showSkeleton = isLoading && state.dataSource !== "supabase";
         loadingEl.classList.toggle("hidden", !showSkeleton);
@@ -523,12 +663,30 @@ function setInventoryLoadingUI(isLoading) {
     }
 }
 
+function reconcileCartWithInventory() {
+    if (!Array.isArray(state.cart)) {
+        state.cart = [];
+        return;
+    }
+    const nextCart = [];
+    for (const entry of state.cart) {
+        const part = findSelectedPart(entry.article_id);
+        if (!part || part.stock <= 0) continue;
+        nextCart.push({
+            article_id: String(part.article_id),
+            qty: Math.min(part.stock, Math.max(1, Number(entry.qty) || 1))
+        });
+    }
+    state.cart = nextCart;
+}
+
 async function fetchInventoryFromSupabase(showFeedback = false) {
     if (state.isLoading) return;
     if (!supabaseClient) {
         state.dataSource = "fallback";
         updateFallbackBanner();
-        if (showFeedback) showToast("ไม่พบไลบรารี Supabase ใช้ข้อมูลสำรองชั่วคราว", "warning");
+        renderCartUI();
+        if (showFeedback) showToast("ไม่พบไลบรารีฐานข้อมูล กำลังแสดงข้อมูลออฟไลน์", "warning");
         return;
     }
 
@@ -546,9 +704,11 @@ async function fetchInventoryFromSupabase(showFeedback = false) {
         if (Array.isArray(data) && data.length > 0) {
             INVENTORY_DATA = data.map((row, idx) => normalizeInventoryRow(row, idx));
             state.dataSource = "supabase";
+            reconcileCartWithInventory();
             renderCategoryFilters();
             updateWelcomeStats();
             renderPartsList();
+            renderCartUI();
             indexPartImagesBucketOnce();
             if (showFeedback) {
                 showToast(`อัปเดตสต็อกล่าสุดแล้ว (${INVENTORY_DATA.length} รายการ)`);
@@ -556,9 +716,11 @@ async function fetchInventoryFromSupabase(showFeedback = false) {
         } else {
             INVENTORY_DATA = [...FALLBACK_INVENTORY_DATA];
             state.dataSource = "fallback";
+            reconcileCartWithInventory();
             renderCategoryFilters();
             updateWelcomeStats();
             renderPartsList();
+            renderCartUI();
             if (showFeedback) {
                 showToast("ไม่พบข้อมูลในตาราง inventory_items", "warning");
             }
@@ -566,8 +728,9 @@ async function fetchInventoryFromSupabase(showFeedback = false) {
     } catch (err) {
         console.error("Failed to fetch from Supabase:", err);
         state.dataSource = "fallback";
+        renderCartUI();
         if (showFeedback) {
-            showToast(`เชื่อมต่อ Supabase ไม่สำเร็จ: ${err.message || "ตรวจสอบสิทธิ์ RLS"}`, "error");
+            showToast(`เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ${err.message || "ตรวจสอบสิทธิ์การเข้าถึง"}`, "error");
         }
     } finally {
         state.isLoading = false;
@@ -592,7 +755,7 @@ function showEmpLoginError(message) {
     if (errorText) errorText.textContent = message;
     if (errorBox) errorBox.classList.remove("hidden");
     [emailEl, idEl].forEach(el => {
-        if (el) el.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
+        if (el) el.classList.add("ring-2", "ring-rose-500/60");
     });
 }
 
@@ -603,7 +766,7 @@ function clearEmpLoginError() {
 
     if (errorBox) errorBox.classList.add("hidden");
     [emailEl, idEl].forEach(el => {
-        if (el) el.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
+        if (el) el.classList.remove("ring-2", "ring-rose-500/60");
     });
 }
 
@@ -618,7 +781,7 @@ function handleEmpIdInput(inputEl) {
         return;
     }
     if (!/^\d+$/.test(rawVal)) {
-        showEmpLoginError("รหัสผ่าน (รหัสพนักงาน) ต้องเป็นตัวเลขเท่านั้น");
+        showEmpLoginError("รหัสพนักงานต้องเป็นตัวเลขเท่านั้น");
     } else {
         clearEmpLoginError();
     }
@@ -646,10 +809,17 @@ function applyLoggedInEmployee(employee) {
     const empBadge = document.getElementById("logged-in-employee-badge");
     const empNameEl = document.getElementById("logged-in-employee-name");
     const empIdEl = document.getElementById("logged-in-employee-id");
+    const mobNameEl = document.getElementById("mobile-employee-name");
+    const mobIdEl = document.getElementById("mobile-employee-id");
 
     if (empNameEl) empNameEl.textContent = state.currentEmployee.fullname_th;
     if (empIdEl) empIdEl.textContent = `รหัส ${state.currentEmployee.emp_id}`;
-    if (empBadge) empBadge.classList.remove("hidden");
+    if (empBadge) {
+        empBadge.classList.remove("hidden");
+        empBadge.classList.add("sm:flex");
+    }
+    if (mobNameEl) mobNameEl.textContent = state.currentEmployee.fullname_th;
+    if (mobIdEl) mobIdEl.textContent = `รหัส ${state.currentEmployee.emp_id}`;
 }
 
 function saveEmployeeSession(employee) {
@@ -709,7 +879,7 @@ async function verifyEmployeeAndEnter() {
     }
 
     if (!rawEmpId) {
-        showEmpLoginError("กรุณากรอกรหัสผ่าน (รหัสพนักงาน)");
+        showEmpLoginError("กรุณากรอกรหัสพนักงาน");
         inputEl.focus();
         return;
     }
@@ -721,7 +891,7 @@ async function verifyEmployeeAndEnter() {
     }
 
     if (!supabaseClient) {
-        showEmpLoginError("ไม่สามารถเชื่อมต่อฐานข้อมูล Supabase ได้");
+        showEmpLoginError("ไม่สามารถเชื่อมต่อฐานข้อมูลได้");
         return;
     }
 
@@ -754,13 +924,13 @@ async function verifyEmployeeAndEnter() {
     } catch (err) {
         console.error("Employee verification error:", err);
         if (isRpcMissingError(err)) {
-            showEmpLoginError("ยังไม่ได้ติดตั้งฟังก์ชัน login_employee_by_email ใน Supabase (กรุณารันไฟล์ supabase_setup.sql)");
+            showEmpLoginError("ยังไม่ได้ติดตั้งฟังก์ชัน login_employee_by_email ในฐานข้อมูล");
         } else {
             showEmpLoginError(`เข้าสู่ระบบไม่สำเร็จ: ${err.message || "เกิดข้อผิดพลาด"}`);
         }
     } finally {
         if (loginBtn) loginBtn.disabled = false;
-        if (loginBtnText) loginBtnText.textContent = "เข้าสู่ระบบค้นหาอะไหล่";
+        if (loginBtnText) loginBtnText.textContent = "เข้าสู่คลังอะไหล่";
     }
 }
 
@@ -775,11 +945,13 @@ function enterApp() {
 
     requestAnimationFrame(() => {
         renderPartsList();
+        renderCartUI();
     });
 }
 
 function goHome() {
     closeDetailModal();
+    closeCartModal();
     closeImageZoom();
     closeScannerModal();
     closeHistoryModal();
@@ -793,6 +965,9 @@ function goHome() {
     state.selectedPartId = null;
     state.lastVoucherData = null;
     state.historyItems = [];
+    state.cart = [];
+    state.jobIdInput = "";
+    state.isSparePart = false;
     state.searchQuery = "";
     state.statusFilter = "all";
     state.categoryFilter = "all";
@@ -821,6 +996,7 @@ function goHome() {
     if (openIcon) openIcon.classList.remove("hidden");
     if (closedIcon) closedIcon.classList.add("hidden");
     clearEmpLoginError();
+    renderCartUI();
 }
 
 function updateWelcomeStats() {
@@ -845,9 +1021,9 @@ function updateWelcomeStats() {
 // =====================================================================
 function syncLargeTextToggleUI(isLarge) {
     document.querySelectorAll(".large-text-toggle").forEach(btn => {
-        btn.classList.toggle("bg-blue-600", isLarge);
-        btn.classList.toggle("text-white", isLarge);
-        btn.classList.toggle("border-blue-600", isLarge);
+        btn.classList.toggle("text-[#2563eb]", isLarge);
+        btn.classList.toggle("dark:text-[#60a5fa]", isLarge);
+        btn.classList.toggle("font-bold", isLarge);
     });
     document.querySelectorAll(".large-text-label").forEach(el => {
         el.textContent = isLarge ? "ขนาดปกติ" : "ตัวใหญ่";
@@ -856,8 +1032,7 @@ function syncLargeTextToggleUI(isLarge) {
 
 function initLargeTextMode() {
     const saved = localStorage.getItem(LARGE_TEXT_KEY);
-    // Default to large-text ON for senior friendliness unless explicitly turned off
-    const isLarge = saved === null ? true : saved === "true";
+    const isLarge = saved === null ? false : saved === "true";
     document.documentElement.classList.toggle("large-text", isLarge);
     syncLargeTextToggleUI(isLarge);
 }
@@ -891,10 +1066,495 @@ function syncViewportMetrics() {
 }
 
 // =====================================================================
-// FILTERING, PAGINATION & SENIOR-FRIENDLY PARTS LIST RENDERING
+// MULTI-PART REQUISITION BASKET (CART) MANAGEMENT
 // =====================================================================
-const CAT_PILL_ACTIVE = "cat-pill h-10 px-4 rounded-xl text-sm font-bold whitespace-nowrap transition bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm";
-const CAT_PILL_INACTIVE = "cat-pill h-10 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition surface-card text-slate-800 dark:text-slate-100";
+function getCartQuantity(partId) {
+    const idStr = String(partId);
+    const found = state.cart.find(item => String(item.article_id) === idStr);
+    return found ? found.qty : 0;
+}
+
+function getCartDetails() {
+    return state.cart
+        .map(entry => {
+            const part = findSelectedPart(entry.article_id);
+            if (!part) return null;
+            return { part, qty: Math.min(part.stock, Math.max(1, entry.qty)) };
+        })
+        .filter(Boolean);
+}
+
+function addToCart(partId, qtyToAdd = 1) {
+    const part = findSelectedPart(partId);
+    if (!part || part.stock <= 0) {
+        showToast("อะไหล่รายการนี้หมดสต็อก", "warning");
+        return;
+    }
+
+    const idStr = String(part.article_id);
+    const existing = state.cart.find(item => String(item.article_id) === idStr);
+    const addAmount = Math.max(1, Number(qtyToAdd) || 1);
+
+    if (existing) {
+        const nextQty = Math.min(part.stock, existing.qty + addAmount);
+        if (nextQty === existing.qty) {
+            showToast(`เลือกครบจำนวนคงเหลือแล้ว (${part.stock} ${part.unit})`, "warning");
+            return;
+        }
+        existing.qty = nextQty;
+    } else {
+        state.cart.push({
+            article_id: idStr,
+            qty: Math.min(part.stock, addAmount)
+        });
+    }
+
+    renderPartsList();
+    renderCartUI();
+    showToast(`เพิ่ม "${part.name}" ใส่ตะกร้าแล้ว`);
+}
+
+function setCartItemQty(partId, exactQty) {
+    const part = findSelectedPart(partId);
+    const idStr = String(partId);
+    const idx = state.cart.findIndex(item => String(item.article_id) === idStr);
+
+    if (!part || part.stock <= 0 || exactQty <= 0) {
+        if (idx !== -1) state.cart.splice(idx, 1);
+    } else {
+        const clamped = Math.min(part.stock, Math.max(1, Number(exactQty) || 1));
+        if (idx !== -1) {
+            state.cart[idx].qty = clamped;
+        } else {
+            state.cart.push({ article_id: idStr, qty: clamped });
+        }
+    }
+
+    renderPartsList();
+    renderCartUI();
+}
+
+function updateCartQty(partId, delta) {
+    const part = findSelectedPart(partId);
+    if (!part) return;
+
+    const current = getCartQuantity(partId);
+    const next = current + delta;
+
+    if (next <= 0) {
+        removeFromCart(partId);
+        return;
+    }
+    if (next > part.stock) {
+        showToast(`คงเหลือสูงสุด ${part.stock} ${part.unit}`, "warning");
+        return;
+    }
+    setCartItemQty(partId, next);
+}
+
+function removeFromCart(partId) {
+    const idStr = String(partId);
+    state.cart = state.cart.filter(item => String(item.article_id) !== idStr);
+    renderPartsList();
+    renderCartUI();
+}
+
+function clearCart() {
+    if (state.isSubmittingWithdraw) return;
+    state.cart = [];
+    renderPartsList();
+    renderCartUI();
+    closeCartModal();
+    showToast("ล้างรายการขอเบิกแล้ว");
+}
+
+function setWithdrawMode(isSpare) {
+    state.isSparePart = Boolean(isSpare);
+    if (state.isSparePart) {
+        state.jobIdInput = "";
+    }
+    renderCartFooterInto("desktop-cart-footer", "desktop");
+    renderCartFooterInto("mobile-cart-footer", "mobile");
+
+    if (!state.isSparePart) {
+        requestAnimationFrame(() => {
+            const input = document.getElementById("cart-job-id-input-desktop") || document.getElementById("cart-job-id-input-mobile");
+            if (input && window.innerWidth >= 1024) {
+                const desk = document.getElementById("cart-job-id-input-desktop");
+                if (desk) desk.focus();
+            } else {
+                const mob = document.getElementById("cart-job-id-input-mobile");
+                if (mob) mob.focus();
+            }
+        });
+    }
+}
+
+function handleJobIdChange(val, sourcePrefix) {
+    state.jobIdInput = val;
+    const otherPrefix = sourcePrefix === "desktop" ? "mobile" : "desktop";
+    const otherInput = document.getElementById(`cart-job-id-input-${otherPrefix}`);
+    if (otherInput && otherInput.value !== val) {
+        otherInput.value = val;
+    }
+    ["desktop", "mobile"].forEach(prefix => {
+        const errEl = document.getElementById(`cart-job-error-${prefix}`);
+        if (errEl) errEl.classList.add("hidden");
+    });
+}
+
+function buildCartItemsHtml(details) {
+    if (details.length === 0) {
+        return `
+            <div class="p-8 text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl neu-inset mx-auto flex items-center justify-center text-[var(--neu-text-secondary)]">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                </div>
+                <p class="font-display font-bold text-sm pt-1">ตะกร้าเบิกยังว่างอยู่</p>
+                <p class="text-xs text-[var(--neu-text-secondary)] leading-relaxed">
+                    แตะที่รายการอะไหล่ด้านซ้ายเพื่อดูรายละเอียดและหยิบใส่ตะกร้า
+                </p>
+            </div>
+        `;
+    }
+
+    return details.map(({ part, qty }) => {
+        const safeId = escapeHtml(part.article_id);
+        const safeUnit = escapeHtml(part.unit);
+
+        return `
+            <div class="p-3.5 flex items-start gap-3">
+                <div data-part-id="${safeId}" onclick="openDetailModal(this.dataset.partId)" class="w-16 h-16 rounded-2xl neu-inset p-1.5 shrink-0 cursor-pointer flex items-center justify-center overflow-hidden">
+                    ${renderPartMedia(part)}
+                </div>
+
+                <div class="min-w-0 flex-1 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-mono text-[11px] text-[var(--neu-text-secondary)] truncate">
+                                รหัส ${safeId} · ${escapeHtml(part.shelf)}
+                            </div>
+                            <div class="font-semibold text-sm leading-snug line-clamp-2">
+                                ${escapeHtml(part.name)}
+                            </div>
+                        </div>
+
+                        <button type="button" data-part-id="${safeId}" onclick="removeFromCart(this.dataset.partId)" aria-label="ลบรายการนี้" class="min-w-[38px] min-h-[38px] rounded-xl neu-btn text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-[var(--neu-text-secondary)] tabular-nums">
+                            คงเหลือ <strong class="font-mono text-[var(--neu-text-primary)]">${part.stock}</strong> ${safeUnit}
+                        </span>
+
+                        <div class="inline-flex items-center gap-1 p-1 rounded-xl neu-inset">
+                            <button type="button" data-part-id="${safeId}" onclick="updateCartQty(this.dataset.partId, -1)" ${state.isSubmittingWithdraw ? "disabled" : ""} aria-label="ลดจำนวน" class="min-w-[36px] min-h-[36px] rounded-lg neu-btn flex items-center justify-center disabled:opacity-40">
+                                <i data-lucide="minus" class="w-4 h-4"></i>
+                            </button>
+                            <span class="font-mono text-sm font-semibold tabular-nums min-w-[44px] text-center px-1 select-none">
+                                ${qty} <span class="font-sans text-[11px] font-normal">${safeUnit}</span>
+                            </span>
+                            <button type="button" data-part-id="${safeId}" onclick="updateCartQty(this.dataset.partId, 1)" ${qty >= part.stock || state.isSubmittingWithdraw ? "disabled" : ""} aria-label="เพิ่มจำนวน" class="min-w-[36px] min-h-[36px] rounded-lg neu-btn flex items-center justify-center disabled:opacity-35">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function renderCartFooterInto(containerId, prefix) {
+    const footerEl = document.getElementById(containerId);
+    if (!footerEl) return;
+
+    const details = getCartDetails();
+    const totalItems = details.length;
+    const totalUnits = details.reduce((sum, d) => sum + d.qty, 0);
+    const isOffline = state.dataSource !== "supabase";
+
+    if (totalItems === 0) {
+        footerEl.innerHTML = `
+            <button type="button" disabled class="w-full min-h-[48px] px-4 rounded-2xl neu-inset text-[var(--neu-text-secondary)] font-semibold text-sm cursor-not-allowed">
+                เลือกอะไหล่อย่างน้อย 1 รายการเพื่อเบิก
+            </button>
+        `;
+        return;
+    }
+
+    footerEl.innerHTML = `
+        <div class="space-y-3">
+            <!-- Mode Selector: Job ID vs Spare part -->
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl neu-inset">
+                <button type="button" onclick="setWithdrawMode(false)" ${state.isSubmittingWithdraw ? "disabled" : ""} class="min-h-[42px] px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${!state.isSparePart ? "neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]" : "text-[var(--neu-text-secondary)]"}">
+                    ระบุเลข Job ID
+                </button>
+                <button type="button" onclick="setWithdrawMode(true)" ${state.isSubmittingWithdraw ? "disabled" : ""} class="min-h-[42px] px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${state.isSparePart ? "neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]" : "text-[var(--neu-text-secondary)]"}">
+                    Spare part
+                </button>
+            </div>
+
+            ${!state.isSparePart ? `
+                <div>
+                    <label for="cart-job-id-input-${prefix}" class="block text-xs font-semibold text-[var(--neu-text-secondary)] mb-1.5">
+                        เลขที่งาน (Job ID)
+                    </label>
+                    <input
+                        id="cart-job-id-input-${prefix}"
+                        type="text"
+                        value="${escapeHtml(state.jobIdInput)}"
+                        oninput="handleJobIdChange(this.value, '${prefix}')"
+                        onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitCartWithdrawal(); }"
+                        placeholder="เช่น JOB-2026-001"
+                        ${state.isSubmittingWithdraw ? "disabled" : ""}
+                        class="w-full h-11 px-3.5 rounded-xl neu-inset font-mono text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563eb]/35"
+                    >
+                </div>
+            ` : `
+                <div class="p-3 rounded-xl neu-inset text-xs font-medium text-[var(--neu-text-secondary)]">
+                    เบิกเป็น Spare part สำรองหน้างาน (ไม่ต้องระบุเลข Job ID)
+                </div>
+            `}
+
+            <p id="cart-job-error-${prefix}" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400">
+                กรุณากรอกเลข Job ID หรือเลือกเบิกแบบ Spare part
+            </p>
+
+            ${isOffline ? `
+                <div class="p-3 rounded-xl neu-inset text-xs font-semibold text-amber-800 dark:text-amber-300">
+                    เชื่อมต่อฐานข้อมูลไม่ได้ — กรุณากดรีเฟรชก่อนบันทึกเบิก
+                </div>
+            ` : ""}
+
+            <button
+                type="button"
+                onclick="submitCartWithdrawal()"
+                ${state.isSubmittingWithdraw || isOffline ? "disabled" : ""}
+                class="w-full min-h-[48px] px-4 rounded-2xl neu-btn-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-45 disabled:pointer-events-none"
+            >
+                <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0"></i>
+                <span>${state.isSubmittingWithdraw ? "กำลังบันทึกการเบิก..." : `ยืนยันเบิก (${totalItems} รายการ · ${totalUnits} ชิ้น)`}</span>
+            </button>
+        </div>
+    `;
+}
+
+function renderCartUI() {
+    const details = getCartDetails();
+    const totalItems = details.length;
+    const totalUnits = details.reduce((sum, d) => sum + d.qty, 0);
+
+    const summaryText = totalItems > 0
+        ? `${totalItems} รายการ · รวม ${totalUnits} ชิ้น`
+        : "ยังไม่มีอะไหล่ในตะกร้า";
+
+    const headerCartCount = document.getElementById("header-cart-count");
+    const deskSummary = document.getElementById("desktop-cart-summary");
+    const deskClear = document.getElementById("desktop-cart-clear-btn");
+    const deskItems = document.getElementById("desktop-cart-items");
+
+    const mobBar = document.getElementById("mobile-cart-bar");
+    const mobBarSummary = document.getElementById("mobile-cart-bar-summary");
+    const mobSheetSummary = document.getElementById("mobile-cart-sheet-summary");
+    const mobClear = document.getElementById("mobile-cart-clear-btn");
+    const mobItems = document.getElementById("mobile-cart-items");
+
+    if (headerCartCount) headerCartCount.textContent = String(totalUnits);
+    if (deskSummary) deskSummary.textContent = summaryText;
+    if (deskClear) deskClear.classList.toggle("hidden", totalItems === 0);
+    if (deskItems) deskItems.innerHTML = buildCartItemsHtml(details);
+    renderCartFooterInto("desktop-cart-footer", "desktop");
+
+    if (mobBar) mobBar.classList.toggle("hidden", totalItems === 0);
+    if (mobBarSummary) mobBarSummary.textContent = summaryText;
+    if (mobSheetSummary) mobSheetSummary.textContent = summaryText;
+    if (mobClear) mobClear.classList.toggle("hidden", totalItems === 0);
+    if (mobItems) mobItems.innerHTML = buildCartItemsHtml(details);
+    renderCartFooterInto("mobile-cart-footer", "mobile");
+
+    refreshLucideIcons();
+}
+
+let cartCloseTimer = null;
+
+function openCartModal() {
+    const modal = document.getElementById("cart-modal");
+    const backdrop = document.getElementById("cart-backdrop");
+    const sheet = document.getElementById("cart-sheet");
+    if (!modal || !backdrop || !sheet) return;
+
+    if (cartCloseTimer) {
+        clearTimeout(cartCloseTimer);
+        cartCloseTimer = null;
+    }
+
+    renderCartUI();
+    modal.classList.remove("hidden");
+    requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+        backdrop.classList.add("opacity-100");
+        sheet.classList.remove("closed");
+        sheet.classList.add("open");
+    });
+}
+
+function closeCartModal() {
+    const modal = document.getElementById("cart-modal");
+    const backdrop = document.getElementById("cart-backdrop");
+    const sheet = document.getElementById("cart-sheet");
+    if (!modal || modal.classList.contains("hidden")) return;
+
+    backdrop.classList.remove("opacity-100");
+    backdrop.classList.add("opacity-0");
+    sheet.classList.remove("open");
+    sheet.classList.add("closed");
+
+    if (cartCloseTimer) clearTimeout(cartCloseTimer);
+    cartCloseTimer = setTimeout(() => {
+        modal.classList.add("hidden");
+        cartCloseTimer = null;
+    }, 200);
+}
+
+async function submitCartWithdrawal() {
+    if (state.isSubmittingWithdraw) return;
+
+    const details = getCartDetails();
+    if (details.length === 0) return;
+
+    if (!supabaseClient || state.dataSource !== "supabase") {
+        showToast("ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณากดอัปเดตสต็อกก่อนเบิก", "error");
+        return;
+    }
+
+    const jobTrimmed = state.jobIdInput.trim();
+    if (!state.isSparePart && !jobTrimmed) {
+        ["desktop", "mobile"].forEach(prefix => {
+            const errEl = document.getElementById(`cart-job-error-${prefix}`);
+            if (errEl) errEl.classList.remove("hidden");
+        });
+        const activeInput = window.innerWidth >= 1024
+            ? document.getElementById("cart-job-id-input-desktop")
+            : document.getElementById("cart-job-id-input-mobile");
+        if (activeInput) activeInput.focus();
+        return;
+    }
+
+    state.isSubmittingWithdraw = true;
+    renderCartUI();
+
+    const succeededVouchers = [];
+    const failedItems = [];
+    let rpcMissingHit = false;
+
+    for (const { part, qty } of details) {
+        const withdrawQty = Math.min(part.stock, Math.max(1, qty));
+        try {
+            const { data, error } = await supabaseClient.rpc("withdraw_inventory_item", {
+                p_article_id: String(part.article_id),
+                p_qty: withdrawQty,
+                p_job_id: state.isSparePart ? null : jobTrimmed,
+                p_is_spare_part: Boolean(state.isSparePart),
+                p_emp_id: state.currentEmployee ? String(state.currentEmployee.emp_id) : "",
+                p_emp_name: state.currentEmployee ? state.currentEmployee.fullname_th : null
+            });
+
+            if (error) throw error;
+
+            if (!data || !data.success) {
+                if (data && data.code === "INSUFFICIENT_STOCK" && typeof data.available === "number") {
+                    part.stock = Math.max(0, data.available);
+                    if (part.rawRow && typeof part.rawRow === "object") {
+                        part.rawRow.onhand = part.stock;
+                        part._specs = null;
+                    }
+                }
+                failedItems.push({
+                    article_id: String(part.article_id),
+                    qty: part.stock > 0 ? Math.min(withdrawQty, part.stock) : 0,
+                    message: data?.message || `${part.name}: ตัดเบิกไม่สำเร็จ`
+                });
+                continue;
+            }
+
+            const newStock = Number(data.balance_after ?? Math.max(0, part.stock - withdrawQty));
+            part.stock = Math.max(0, newStock);
+            if (part.rawRow && typeof part.rawRow === "object") {
+                part.rawRow.onhand = part.stock;
+                part._specs = null;
+            }
+
+            succeededVouchers.push(data);
+        } catch (err) {
+            console.error("Batch withdrawal item error:", err);
+            if (isRpcMissingError(err)) {
+                rpcMissingHit = true;
+            }
+            failedItems.push({
+                article_id: String(part.article_id),
+                qty: withdrawQty,
+                message: err.message || `${part.name}: เกิดข้อผิดพลาด`
+            });
+            if (rpcMissingHit) break;
+        }
+    }
+
+    state.isSubmittingWithdraw = false;
+
+    // Keep only items that failed and still have stock > 0
+    state.cart = failedItems
+        .filter(item => item.qty > 0)
+        .map(item => ({ article_id: item.article_id, qty: item.qty }));
+
+    if (succeededVouchers.length > 0 && failedItems.length === 0) {
+        state.jobIdInput = "";
+        state.isSparePart = false;
+    }
+
+    updateWelcomeStats();
+    renderPartsList();
+    renderCartUI();
+
+    if (succeededVouchers.length > 0) {
+        const first = succeededVouchers[0];
+        const batchVoucher = succeededVouchers.length === 1
+            ? first
+            : {
+                isBatch: true,
+                doc_no: succeededVouchers.map(v => v.doc_no).join(", "),
+                primary_doc_no: first.doc_no,
+                created_at: first.created_at,
+                emp_id: first.emp_id,
+                emp_name: first.emp_name,
+                job_id: first.job_id,
+                is_spare_part: first.is_spare_part,
+                items: succeededVouchers
+            };
+
+        state.lastVoucherData = batchVoucher;
+        closeCartModal();
+        openPdfVoucherModal(batchVoucher);
+
+        if (failedItems.length > 0) {
+            showToast(`เบิกสำเร็จ ${succeededVouchers.length} รายการ (ไม่สำเร็จ ${failedItems.length} รายการ)`, "warning");
+        } else {
+            showToast(`บันทึกการเบิกสำเร็จ ${succeededVouchers.length} รายการ`);
+        }
+    } else if (rpcMissingHit) {
+        showToast("ยังไม่ได้ติดตั้งฟังก์ชัน withdraw_inventory_item ในฐานข้อมูล", "error");
+    } else if (failedItems.length > 0) {
+        showToast(failedItems[0].message, "error");
+    }
+}
+
+// =====================================================================
+// FILTERING, PAGINATION & NEUMORPHIC 1-COLUMN CATALOG RENDERING
+// =====================================================================
+const CAT_PILL_ACTIVE = "cat-pill min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 neu-btn-primary";
+const CAT_PILL_INACTIVE = "cat-pill min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 neu-btn text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)]";
 
 function renderCategoryFilters() {
     const bar = document.getElementById("category-filter-bar");
@@ -976,19 +1636,12 @@ function setStatusFilter(status) {
     state.statusFilter = status;
     state.currentPage = 1;
 
-    const statusColors = {
-        all: "text-slate-800 dark:text-slate-100",
-        in_stock: "text-emerald-700 dark:text-emerald-300",
-        low_stock: "text-amber-700 dark:text-amber-300",
-        out_of_stock: "text-rose-700 dark:text-rose-300"
-    };
-
     document.querySelectorAll(".status-pill").forEach(btn => {
         const key = btn.getAttribute("data-status");
         const isSelected = key === status;
         btn.className = isSelected
-            ? "status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center bg-blue-600 text-white shadow-sm"
-            : `status-pill h-12 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center justify-center surface-card ${statusColors[key] || ""}`;
+            ? "status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]"
+            : "status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)]";
     });
 
     renderPartsList();
@@ -1025,10 +1678,7 @@ function changePage(delta) {
     if (nextPage !== state.currentPage) {
         state.currentPage = nextPage;
         renderPartsList();
-        const listEl = document.getElementById("parts-list");
-        if (listEl && listEl.parentElement) {
-            listEl.parentElement.scrollTop = 0;
-        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 }
 
@@ -1051,7 +1701,7 @@ function renderPaginationDots(pageDotsEl, currentPage, totalPages) {
     let dotsHtml = "";
     for (let i = start; i <= end; i++) {
         const active = i === currentPage;
-        dotsHtml += `<span class="h-2 rounded-full transition-all ${active ? "w-6 bg-blue-600" : "w-2 bg-slate-300 dark:bg-slate-700"}"></span>`;
+        dotsHtml += `<span class="h-1.5 rounded-full transition-all ${active ? "w-5 bg-[#2563eb] dark:bg-[#60a5fa]" : "w-1.5 bg-slate-400/50 dark:bg-slate-600/60"}"></span>`;
     }
     pageDotsEl.innerHTML = dotsHtml;
 }
@@ -1076,11 +1726,13 @@ function renderPartsList() {
 
     if (totalItems === 0) {
         listContainer.innerHTML = "";
+        listContainer.classList.add("hidden");
         if (emptyState && !state.isLoading) {
             emptyState.classList.remove("hidden");
             emptyState.classList.add("flex");
         }
     } else {
+        listContainer.classList.remove("hidden");
         if (emptyState) {
             emptyState.classList.add("hidden");
             emptyState.classList.remove("flex");
@@ -1091,68 +1743,71 @@ function renderPartsList() {
 
         listContainer.innerHTML = pageItems.map(item => {
             const safeId = escapeHtml(item.article_id ?? item.id);
-            const brandModel = escapeHtml([item.brand, item.model].filter(Boolean).join(" / ") || item.sku);
+            const qtyInCart = getCartQuantity(item.article_id ?? item.id);
 
             let stockColor = "text-emerald-700 dark:text-emerald-400";
+            let statusIcon = "check-circle-2";
             let statusText = "พร้อมเบิก";
-            let statusPillClass = "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/30";
             if (item.stock === 0) {
-                stockColor = "text-rose-700 dark:text-rose-400";
+                stockColor = "text-rose-600 dark:text-rose-400";
+                statusIcon = "x-circle";
                 statusText = "หมดสต็อก";
-                statusPillClass = "bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-500/30";
             } else if (item.stock <= item.minStock) {
-                stockColor = "text-amber-700 dark:text-amber-300";
+                stockColor = "text-amber-700 dark:text-amber-400";
+                statusIcon = "alert-triangle";
                 statusText = "ใกล้หมด";
-                statusPillClass = "bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30";
             }
 
             return `
-                <article data-part-id="${safeId}" onclick="openDetailModal(this.dataset.partId)" class="surface-card rounded-3xl p-4 cursor-pointer shadow-sm hover:border-blue-500 active:scale-[0.99] transition space-y-3">
-                    <div class="flex items-start gap-3.5">
-                        <div class="w-24 h-24 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 p-1 shrink-0 border-2 border-slate-200 dark:border-slate-700 flex items-center justify-center">
-                            ${renderPartMedia(item)}
+                <article
+                    role="button"
+                    tabindex="0"
+                    data-part-id="${safeId}"
+                    onclick="openDetailModal(this.dataset.partId)"
+                    onkeydown="if(event.key==='Enter' || event.key===' '){ event.preventDefault(); openDetailModal(this.dataset.partId); }"
+                    class="neu-card-interactive rounded-2xl p-3 sm:p-3.5 flex items-center gap-3.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+                >
+                    <!-- Left: Compact Recessed Thumbnail -->
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl neu-inset p-1.5 shrink-0 flex items-center justify-center overflow-hidden">
+                        ${renderPartMedia(item)}
+                    </div>
+
+                    <!-- Right: Concise Part Information (No Add-to-Cart Button on List) -->
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-x-2 text-xs text-[var(--neu-text-secondary)]">
+                            <span class="font-mono font-semibold text-[var(--neu-text-primary)]">รหัส ${safeId}</span>
+                            <span aria-hidden="true">·</span>
+                            <span class="truncate">${escapeHtml(item.category)}</span>
+                            ${qtyInCart > 0 ? `
+                                <span aria-hidden="true">·</span>
+                                <span class="font-semibold text-[#2563eb] dark:text-[#60a5fa] tabular-nums">ในตะกร้า ${qtyInCart}</span>
+                            ` : ""}
                         </div>
 
-                        <div class="min-w-0 flex-1 space-y-1">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800">
-                                    รหัส ${safeId}
-                                </span>
-                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg ${statusPillClass}">
-                                    ${statusText}
-                                </span>
-                            </div>
+                        <h3 class="font-display font-bold text-base sm:text-lg leading-snug line-clamp-2">
+                            ${escapeHtml(item.name)}
+                        </h3>
 
-                            <h3 class="font-bold text-base sm:text-lg leading-snug text-slate-900 dark:text-white line-clamp-2">
-                                ${escapeHtml(item.name)}
-                            </h3>
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs pt-0.5">
+                            <span class="inline-flex items-center gap-1 text-[var(--neu-text-secondary)] truncate max-w-[200px] sm:max-w-none">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(item.shelf)}</span>
+                            </span>
 
-                            <p class="font-mono text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 truncate">
-                                ${brandModel}
-                            </p>
+                            <span class="inline-flex items-center gap-1 font-semibold ${stockColor} tabular-nums shrink-0">
+                                <i data-lucide="${statusIcon}" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>คงเหลือ</span>
+                                <span class="font-mono text-sm font-bold">${item.stock}</span>
+                                <span>${escapeHtml(item.unit)}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>${statusText}</span>
+                            </span>
                         </div>
                     </div>
 
-                    <div class="pt-2.5 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">ตำแหน่งชั้นวาง</div>
-                            <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
-                                ${escapeHtml(item.shelf)}
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-3 shrink-0">
-                            <div class="text-right">
-                                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">คงเหลือ</div>
-                                <div class="font-mono text-2xl font-bold leading-none ${stockColor}">
-                                    ${item.stock} <span class="font-sans text-sm font-bold">${escapeHtml(item.unit)}</span>
-                                </div>
-                            </div>
-
-                            <span class="h-10 px-3 rounded-xl bg-blue-600 text-white text-sm font-bold flex items-center justify-center">
-                                เบิก →
-                            </span>
-                        </div>
+                    <!-- Disclosure Indicator -->
+                    <div class="text-[var(--neu-text-secondary)] shrink-0 pl-0.5">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
                     </div>
                 </article>
             `;
@@ -1160,15 +1815,16 @@ function renderPartsList() {
     }
 
     if (pageIndicator) {
-        pageIndicator.textContent = `หน้า ${state.currentPage} จาก ${totalPages}`;
+        pageIndicator.textContent = `หน้า ${state.currentPage} / ${totalPages}`;
     }
     if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
     if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
     renderPaginationDots(pageDots, state.currentPage, totalPages);
+    refreshLucideIcons();
 }
 
 // =====================================================================
-// 2-PAGE DETAIL BOTTOM SHEET MODAL & GUIDED WITHDRAWAL
+// DETAIL BOTTOM SHEET (TOP HERO IMAGE -> INFO/SPEC BAR -> ADD TO CART)
 // =====================================================================
 let detailCloseTimer = null;
 
@@ -1187,11 +1843,8 @@ function openDetailModal(partId) {
 
     state.selectedPartId = part.article_id ?? part.id;
     state.modalPage = 1;
-    state.withdrawQty = part.stock > 0 ? 1 : 0;
-    state.showJobConfirm = false;
-    state.jobIdInput = "";
-    state.isSparePart = false;
-    state.isSubmittingWithdraw = false;
+    const inCart = getCartQuantity(state.selectedPartId);
+    state.detailQty = part.stock > 0 ? (inCart > 0 ? inCart : 1) : 0;
 
     const modal = document.getElementById("detail-modal");
     const backdrop = document.getElementById("modal-backdrop");
@@ -1214,7 +1867,6 @@ function closeDetailModal() {
     const sheet = document.getElementById("bottom-sheet");
     if (!modal || modal.classList.contains("hidden")) return;
 
-    state.showJobConfirm = false;
     backdrop.classList.remove("opacity-100");
     backdrop.classList.add("opacity-0");
     sheet.classList.remove("open");
@@ -1224,360 +1876,197 @@ function closeDetailModal() {
     detailCloseTimer = setTimeout(() => {
         modal.classList.add("hidden");
         detailCloseTimer = null;
-    }, 240);
+    }, 200);
 }
 
 function setModalPage(pageNum) {
     state.modalPage = pageNum;
-    state.showJobConfirm = false;
     renderModalPage();
 }
 
-function adjustWithdrawQty(delta) {
+function adjustDetailQty(delta) {
     const part = findSelectedPart();
     if (!part || part.stock <= 0) return;
 
-    const nextQty = Math.min(part.stock, Math.max(1, state.withdrawQty + delta));
-    if (nextQty === state.withdrawQty) return;
-    state.withdrawQty = nextQty;
+    const nextQty = Math.min(part.stock, Math.max(1, state.detailQty + delta));
+    if (nextQty === state.detailQty) return;
+    state.detailQty = nextQty;
 
-    // Incremental DOM update so part image never flickers
     const qtyValEl = document.getElementById("modal-qty-value");
     const decBtn = document.getElementById("modal-qty-dec");
     const incBtn = document.getElementById("modal-qty-inc");
     const confirmLabel = document.getElementById("modal-confirm-btn-label");
+    const inCart = getCartQuantity(part.article_id);
 
     if (qtyValEl && decBtn && incBtn && confirmLabel) {
-        qtyValEl.textContent = `${state.withdrawQty}`;
-        decBtn.disabled = state.withdrawQty <= 1;
-        incBtn.disabled = state.withdrawQty >= part.stock;
-        confirmLabel.textContent = `เบิกจำนวน ${state.withdrawQty} ${part.unit}`;
+        qtyValEl.textContent = `${state.detailQty}`;
+        decBtn.disabled = state.detailQty <= 1;
+        incBtn.disabled = state.detailQty >= part.stock;
+        confirmLabel.textContent = inCart > 0
+            ? `อัปเดตตะกร้า (${state.detailQty} ${part.unit})`
+            : `หยิบใส่ตะกร้า (${state.detailQty} ${part.unit})`;
     } else {
         renderModalPage();
     }
 }
 
-function openJobConfirmPrompt() {
+function confirmAddFromDetail() {
     const part = findSelectedPart();
-    if (!part || part.stock <= 0 || state.withdrawQty <= 0) return;
+    if (!part || part.stock <= 0 || state.detailQty <= 0) return;
 
-    if (state.dataSource !== "supabase") {
-        showToast("ไม่สามารถเบิกได้ขณะออฟไลน์ กรุณากดลองเชื่อมต่อฐานข้อมูลใหม่", "error");
-        return;
-    }
-
-    state.showJobConfirm = true;
-    renderModalPage();
-
-    requestAnimationFrame(() => {
-        const jobInput = document.getElementById("withdraw-job-id-input");
-        if (jobInput && !state.isSparePart) {
-            jobInput.focus();
-        }
-    });
-}
-
-function closeJobConfirmPrompt() {
-    state.showJobConfirm = false;
-    renderModalPage();
-}
-
-function handleJobIdChange(val) {
-    state.jobIdInput = val;
-    const errEl = document.getElementById("withdraw-job-error");
-    if (errEl) errEl.classList.add("hidden");
-}
-
-function setWithdrawMode(isSpare) {
-    state.isSparePart = Boolean(isSpare);
-    if (state.isSparePart) {
-        state.jobIdInput = "";
-    }
-    renderModalPage();
-    if (!state.isSparePart) {
-        requestAnimationFrame(() => {
-            const jobInput = document.getElementById("withdraw-job-id-input");
-            if (jobInput) jobInput.focus();
-        });
-    }
+    const inCart = getCartQuantity(part.article_id);
+    setCartItemQty(part.article_id, state.detailQty);
+    closeDetailModal();
+    showToast(inCart > 0
+        ? `อัปเดต "${part.name}" เป็น ${state.detailQty} ${part.unit}`
+        : `หยิบ "${part.name}" (${state.detailQty} ${part.unit}) ใส่ตะกร้าแล้ว`);
 }
 
 function renderModalPage() {
     const part = findSelectedPart();
     if (!part) return;
 
-    if (part.stock > 0 && (state.withdrawQty < 1 || state.withdrawQty > part.stock)) {
-        state.withdrawQty = Math.min(part.stock, Math.max(1, state.withdrawQty || 1));
+    if (part.stock > 0 && (state.detailQty < 1 || state.detailQty > part.stock)) {
+        state.detailQty = Math.min(part.stock, Math.max(1, state.detailQty || 1));
     } else if (part.stock <= 0) {
-        state.withdrawQty = 0;
+        state.detailQty = 0;
     }
 
-    const stepBadge = document.getElementById("modal-step-badge");
-    const stepTitle = document.getElementById("modal-step-title");
-    const tab1 = document.getElementById("modal-tab-1");
-    const tab2 = document.getElementById("modal-tab-2");
+    const kickerEl = document.getElementById("modal-part-kicker");
+    const titleEl = document.getElementById("modal-part-title");
     const contentEl = document.getElementById("modal-content");
     const actionsEl = document.getElementById("modal-actions");
 
-    if (stepBadge) stepBadge.textContent = `${state.modalPage} / 2`;
-    if (stepTitle) {
-        stepTitle.textContent = state.modalPage === 1 ? "ภาพรวมและเบิกอะไหล่" : "สเปกอะไหล่ทั้งหมด";
-    }
-
-    if (tab1 && tab2) {
-        if (state.modalPage === 1) {
-            tab1.className = "h-11 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-300 shadow-sm";
-            tab2.className = "h-11 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center text-slate-600 dark:text-slate-300";
-        } else {
-            tab1.className = "h-11 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center text-slate-600 dark:text-slate-300";
-            tab2.className = "h-11 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-300 shadow-sm";
-        }
-    }
-
-    let stockBadge = `<span class="px-3 py-1 rounded-full text-sm font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/30">พร้อมเบิกใช้งาน</span>`;
-    let stockNumColor = "text-emerald-700 dark:text-emerald-400";
-    if (part.stock === 0) {
-        stockBadge = `<span class="px-3 py-1 rounded-full text-sm font-bold bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-500/30">หมดสต็อก</span>`;
-        stockNumColor = "text-rose-700 dark:text-rose-400";
-    } else if (part.stock <= part.minStock) {
-        stockBadge = `<span class="px-3 py-1 rounded-full text-sm font-bold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30">ใกล้หมด</span>`;
-        stockNumColor = "text-amber-700 dark:text-amber-300";
-    }
-
     const safeId = escapeHtml(part.article_id ?? part.id);
     const safeUnit = escapeHtml(part.unit);
+    const inCart = getCartQuantity(part.article_id ?? part.id);
 
-    if (state.modalPage === 1) {
-        const jobConfirmHtml = state.showJobConfirm ? `
-            <div class="p-4 rounded-3xl bg-blue-50 dark:bg-slate-800 border-2 border-blue-500 space-y-3.5">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-base font-bold text-blue-900 dark:text-blue-200">
-                        ขั้นตอนสุดท้าย: เบิก ${state.withdrawQty} ${safeUnit}
-                    </span>
-                    <button type="button" onclick="closeJobConfirmPrompt()" class="px-3 py-1 rounded-xl bg-white dark:bg-slate-700 text-sm font-bold text-slate-700 dark:text-slate-100">
-                        แก้ไขจำนวน
-                    </button>
-                </div>
+    if (kickerEl) kickerEl.textContent = `รหัส ${safeId} · ${part.sku}`;
+    if (titleEl) titleEl.textContent = part.name;
 
-                <!-- Two Clear Tactile Mode Buttons -->
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="setWithdrawMode(false)" class="h-12 px-3 rounded-2xl text-sm font-bold border-2 transition ${!state.isSparePart ? "bg-blue-600 text-white border-blue-600 shadow-sm" : "surface-card text-slate-700 dark:text-slate-200"}">
-                        ระบุเลข Job ID
-                    </button>
-                    <button type="button" onclick="setWithdrawMode(true)" class="h-12 px-3 rounded-2xl text-sm font-bold border-2 transition ${state.isSparePart ? "bg-amber-600 text-white border-amber-600 shadow-sm" : "surface-card text-slate-700 dark:text-slate-200"}">
-                        Spare part (ไม่มีเลข)
-                    </button>
-                </div>
+    let statusText = "พร้อมเบิก";
+    let statusIcon = "check-circle-2";
+    let stockNumColor = "text-emerald-700 dark:text-emerald-400";
+    if (part.stock === 0) {
+        statusText = "หมดสต็อก";
+        statusIcon = "x-circle";
+        stockNumColor = "text-rose-600 dark:text-rose-400";
+    } else if (part.stock <= part.minStock) {
+        statusText = "ใกล้หมด";
+        statusIcon = "alert-triangle";
+        stockNumColor = "text-amber-700 dark:text-amber-400";
+    }
 
-                ${!state.isSparePart ? `
-                    <div>
-                        <label for="withdraw-job-id-input" class="block text-sm font-bold text-slate-800 dark:text-slate-100 mb-1.5">
-                            กรอกเลขที่งาน (Job ID)
-                        </label>
-                        <input
-                            id="withdraw-job-id-input"
-                            type="text"
-                            value="${escapeHtml(state.jobIdInput)}"
-                            oninput="handleJobIdChange(this.value)"
-                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmWithdrawWithJob('${safeId}'); }"
-                            placeholder="เช่น JOB-2026-001"
-                            class="w-full h-14 px-4 rounded-2xl surface-card border-2 font-mono text-lg font-bold focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30"
-                        >
-                    </div>
-                ` : `
-                    <div class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-sm font-bold text-amber-900 dark:text-amber-200">
-                        เลือกเบิกแบบ Spare part แล้ว — กดปุ่มสีเขียวด้านล่างเพื่อยืนยันได้ทันที
-                    </div>
-                `}
-
-                <p id="withdraw-job-error" class="hidden text-sm font-bold text-rose-700 dark:text-rose-300">
-                    กรุณากรอกเลข Job ID หรือเลือกปุ่ม Spare part
-                </p>
+    // Top Large Hero Image + Segmented Bar (ข้อมูลสั้นๆ | สเปก)
+    const topHeroAndTabsHtml = `
+        <!-- 1. TOP: Large Hero Image -->
+        <button type="button" onclick="openImageZoom()" class="group w-full flex flex-col items-center focus:outline-none">
+            <div class="w-full max-w-[300px] aspect-square rounded-3xl neu-inset p-3 flex items-center justify-center overflow-hidden">
+                ${renderPartMedia(part)}
             </div>
-        ` : "";
+            <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--neu-text-secondary)] group-hover:text-[var(--neu-text-primary)]">
+                <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                <span>แตะที่รูปเพื่อขยายเต็มหน้าจอ</span>
+            </span>
+        </button>
 
-        contentEl.innerHTML = `
-            <div class="space-y-4">
-                <div class="flex flex-col items-center text-center">
-                    <button type="button" onclick="openImageZoom()" class="group flex flex-col items-center focus:outline-none">
-                        <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 p-1.5 border-2 border-slate-200 dark:border-slate-700 shadow-sm group-active:scale-95 transition flex items-center justify-center">
-                            ${renderPartMedia(part)}
-                        </div>
-                        <span class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-blue-700 dark:text-blue-300">
-                            แตะที่รูปเพื่อขยายดูภาพใหญ่
-                        </span>
-                    </button>
+        <!-- 2. MIDDLE BAR: ข้อมูลสั้นๆ | สเปก -->
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl neu-inset">
+            <button type="button" onclick="setModalPage(1)" class="min-h-[44px] px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${state.modalPage === 1 ? "neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]" : "text-[var(--neu-text-secondary)]"}">
+                <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                <span>ข้อมูลสั้นๆ</span>
+            </button>
+            <button type="button" onclick="setModalPage(2)" class="min-h-[44px] px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${state.modalPage === 2 ? "neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]" : "text-[var(--neu-text-secondary)]"}">
+                <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
+                <span>สเปก</span>
+            </button>
+        </div>
+    `;
 
-                    <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
-                        <span class="font-mono text-sm font-bold px-3 py-1 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800">
-                            รหัส ${safeId}
+    let tabBodyHtml = "";
+    if (state.modalPage === 1) {
+        tabBodyHtml = `
+            <div class="space-y-3.5">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-x-2 text-xs text-[var(--neu-text-secondary)]">
+                        <span>${escapeHtml(part.category)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="inline-flex items-center gap-1 font-semibold ${stockNumColor}">
+                            <i data-lucide="${statusIcon}" class="w-3.5 h-3.5"></i>
+                            <span>${statusText}</span>
                         </span>
-                        ${stockBadge}
                     </div>
-
-                    <h3 class="font-bold text-xl leading-snug mt-2 px-1 text-slate-900 dark:text-white">${escapeHtml(part.name)}</h3>
-                    <p class="font-mono text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1">
-                        SKU: ${escapeHtml(part.sku)}
-                    </p>
+                    <h4 class="font-display font-bold text-lg sm:text-xl leading-snug">${escapeHtml(part.name)}</h4>
                 </div>
-
-                ${jobConfirmHtml}
 
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
-                        <div class="text-sm font-bold text-slate-600 dark:text-slate-300">ยอดคงเหลือ</div>
-                        <div class="font-mono text-3xl font-bold mt-1 ${stockNumColor}">
-                            ${part.stock} <span class="text-base font-sans font-bold">${safeUnit}</span>
+                    <div class="rounded-2xl neu-inset p-3.5">
+                        <div class="text-xs font-medium text-[var(--neu-text-secondary)]">ยอดคงเหลือ</div>
+                        <div class="font-mono text-2xl font-bold tabular-nums mt-1 ${stockNumColor}">
+                            ${part.stock} <span class="text-sm font-sans font-semibold">${safeUnit}</span>
                         </div>
                     </div>
-                    <div class="p-4 rounded-2xl bg-blue-500/10 border-2 border-blue-500/30">
-                        <div class="text-sm font-bold text-blue-800 dark:text-blue-300">ตำแหน่งชั้นวาง</div>
-                        <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-1.5 leading-snug">
+                    <div class="rounded-2xl neu-inset p-3.5">
+                        <div class="text-xs font-medium text-[var(--neu-text-secondary)]">ตำแหน่งชั้นวาง</div>
+                        <div class="text-sm sm:text-base font-bold mt-1.5 leading-snug">
                             ${escapeHtml(part.shelf)}
                         </div>
                     </div>
                 </div>
 
-                <div class="p-4 rounded-2xl surface-card">
-                    <div class="text-sm font-bold text-slate-600 dark:text-slate-300 mb-1">รายละเอียดอะไหล่</div>
-                    <p class="text-base text-slate-900 dark:text-slate-100 leading-relaxed">${escapeHtml(part.description)}</p>
+                <div class="rounded-2xl neu-inset p-4">
+                    <div class="text-xs font-semibold text-[var(--neu-text-secondary)] mb-1">รายละเอียดสั้นๆ</div>
+                    <p class="text-sm sm:text-base leading-relaxed">${escapeHtml(part.description)}</p>
                 </div>
             </div>
         `;
-
-        if (state.showJobConfirm) {
-            actionsEl.innerHTML = `
-                <button type="button" onclick="closeJobConfirmPrompt()" ${state.isSubmittingWithdraw ? "disabled" : ""} class="h-14 px-5 rounded-2xl surface-card font-bold text-base shrink-0 active:scale-95 transition">
-                    ย้อนกลับ
-                </button>
-                <button type="button" data-part-id="${safeId}" onclick="confirmWithdrawWithJob(this.dataset.partId)" ${state.isSubmittingWithdraw ? "disabled" : ""} class="flex-1 h-14 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg flex items-center justify-center gap-2 disabled:opacity-50 active:scale-95 transition shadow-md">
-                    <span>${state.isSubmittingWithdraw ? "กำลังบันทึกการเบิก..." : `ยืนยันเบิก ${state.withdrawQty} ${safeUnit}`}</span>
-                </button>
-            `;
-        } else {
-            actionsEl.innerHTML = `
-                <div class="flex items-center gap-1.5 surface-card rounded-2xl p-1 shrink-0">
-                    <button id="modal-qty-dec" type="button" onclick="adjustWithdrawQty(-1)" ${part.stock <= 0 || state.withdrawQty <= 1 ? "disabled" : ""} aria-label="ลดจำนวน" class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-mono text-2xl font-bold flex items-center justify-center disabled:opacity-35 active:scale-95 transition">
-                        −
-                    </button>
-                    <span id="modal-qty-value" class="font-mono text-2xl font-bold w-11 text-center select-none">
-                        ${part.stock > 0 ? state.withdrawQty : 0}
-                    </span>
-                    <button id="modal-qty-inc" type="button" onclick="adjustWithdrawQty(1)" ${part.stock <= 0 || state.withdrawQty >= part.stock ? "disabled" : ""} aria-label="เพิ่มจำนวน" class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-mono text-2xl font-bold flex items-center justify-center disabled:opacity-35 active:scale-95 transition">
-                        +
-                    </button>
-                </div>
-
-                <button type="button" onclick="openJobConfirmPrompt()" ${part.stock <= 0 || state.dataSource !== "supabase" ? "disabled" : ""} class="flex-1 h-14 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition shadow-md">
-                    <span id="modal-confirm-btn-label">${part.stock > 0 ? `เบิกจำนวน ${state.withdrawQty} ${safeUnit}` : "สินค้าหมดสต็อก"}</span>
-                </button>
-            `;
-        }
     } else {
         const specEntries = Object.entries(getPartSpecs(part));
         const specRows = specEntries.length > 0
             ? specEntries.map(([k, v]) => `
-                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-3 py-3 border-b border-slate-200 dark:border-slate-800 last:border-b-0">
-                    <span class="text-sm font-semibold text-slate-600 dark:text-slate-300 shrink-0">${escapeHtml(k)}</span>
-                    <span class="text-base font-bold sm:text-right text-slate-900 dark:text-white break-words">${escapeHtml(v)}</span>
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-4 py-2.5 border-b neu-divider last:border-b-0">
+                    <span class="text-xs sm:text-sm font-medium text-[var(--neu-text-secondary)] shrink-0">${escapeHtml(k)}</span>
+                    <span class="text-sm font-semibold sm:text-right break-words">${escapeHtml(v)}</span>
                 </div>
             `).join("")
-            : `<p class="text-base text-slate-500 text-center py-6">ไม่มีข้อมูลสเปกเพิ่มเติม</p>`;
+            : `<p class="text-sm text-[var(--neu-text-secondary)] text-center py-6">ไม่มีข้อมูลสเปกเพิ่มเติม</p>`;
 
-        contentEl.innerHTML = `
-            <div class="p-4 rounded-2xl surface-card">
+        tabBodyHtml = `
+            <div class="rounded-2xl neu-inset px-4 py-1.5">
                 ${specRows}
             </div>
         `;
+    }
 
-        actionsEl.innerHTML = `
-            <button type="button" onclick="setModalPage(1)" class="flex-1 h-14 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base active:scale-95 transition">
-                ← กลับไปหน้าเบิกอะไหล่
+    contentEl.innerHTML = `${topHeroAndTabsHtml}${tabBodyHtml}`;
+
+    // 3. BOTTOM: Qty Stepper + หยิบใส่ตะกร้า (Always pinned at bottom)
+    const btnText = part.stock <= 0
+        ? "สินค้าหมดสต็อก"
+        : inCart > 0
+            ? `อัปเดตตะกร้า (${state.detailQty} ${safeUnit})`
+            : `หยิบใส่ตะกร้า (${state.detailQty} ${safeUnit})`;
+
+    actionsEl.innerHTML = `
+        <div class="flex items-center gap-1 p-1 rounded-2xl neu-inset shrink-0">
+            <button id="modal-qty-dec" type="button" onclick="adjustDetailQty(-1)" ${part.stock <= 0 || state.detailQty <= 1 ? "disabled" : ""} aria-label="ลดจำนวน" class="min-w-[42px] min-h-[42px] rounded-xl neu-btn flex items-center justify-center disabled:opacity-35">
+                <i data-lucide="minus" class="w-4 h-4"></i>
             </button>
-        `;
-    }
-}
+            <span id="modal-qty-value" class="font-mono text-lg font-bold tabular-nums w-10 text-center select-none">
+                ${part.stock > 0 ? state.detailQty : 0}
+            </span>
+            <button id="modal-qty-inc" type="button" onclick="adjustDetailQty(1)" ${part.stock <= 0 || state.detailQty >= part.stock ? "disabled" : ""} aria-label="เพิ่มจำนวน" class="min-w-[42px] min-h-[42px] rounded-xl neu-btn flex items-center justify-center disabled:opacity-35">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+        </div>
 
-async function confirmWithdrawWithJob(partId) {
-    const part = findSelectedPart(partId);
-    if (!part || part.stock <= 0 || state.isSubmittingWithdraw) return;
+        <button type="button" onclick="confirmAddFromDetail()" ${part.stock <= 0 ? "disabled" : ""} class="flex-1 min-h-[50px] px-4 rounded-2xl neu-btn-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+            <i data-lucide="shopping-cart" class="w-5 h-5 shrink-0"></i>
+            <span id="modal-confirm-btn-label">${btnText}</span>
+        </button>
+    `;
 
-    if (!supabaseClient || state.dataSource !== "supabase") {
-        showToast("ไม่สามารถเชื่อมต่อ Supabase ได้ กรุณารีเฟรชก่อนเบิก", "error");
-        return;
-    }
-
-    const jobTrimmed = state.jobIdInput.trim();
-    if (!state.isSparePart && !jobTrimmed) {
-        const errEl = document.getElementById("withdraw-job-error");
-        if (errEl) errEl.classList.remove("hidden");
-        const jobInput = document.getElementById("withdraw-job-id-input");
-        if (jobInput) jobInput.focus();
-        return;
-    }
-
-    const qty = Math.min(part.stock, Math.max(1, state.withdrawQty));
-    state.isSubmittingWithdraw = true;
-    renderModalPage();
-
-    try {
-        const { data, error } = await supabaseClient.rpc("withdraw_inventory_item", {
-            p_article_id: String(part.article_id),
-            p_qty: qty,
-            p_job_id: state.isSparePart ? null : jobTrimmed,
-            p_is_spare_part: Boolean(state.isSparePart),
-            p_emp_id: state.currentEmployee ? String(state.currentEmployee.emp_id) : "",
-            p_emp_name: state.currentEmployee ? state.currentEmployee.fullname_th : null
-        });
-
-        if (error) throw error;
-
-        if (!data || !data.success) {
-            if (data && data.code === "INSUFFICIENT_STOCK" && typeof data.available === "number") {
-                part.stock = Math.max(0, data.available);
-                if (part.rawRow && typeof part.rawRow === "object") {
-                    part.rawRow.onhand = part.stock;
-                    part._specs = null;
-                }
-                state.withdrawQty = part.stock > 0 ? Math.min(state.withdrawQty, part.stock) : 0;
-                updateWelcomeStats();
-                renderPartsList();
-            }
-            state.isSubmittingWithdraw = false;
-            renderModalPage();
-            showToast(data?.message || "ตัดเบิกไม่สำเร็จ", "error");
-            return;
-        }
-
-        const newStock = Number(data.balance_after ?? Math.max(0, part.stock - qty));
-        part.stock = Math.max(0, newStock);
-        if (part.rawRow && typeof part.rawRow === "object") {
-            part.rawRow.onhand = part.stock;
-            part._specs = null;
-        }
-
-        state.withdrawQty = part.stock > 0 ? 1 : 0;
-        state.showJobConfirm = false;
-        state.jobIdInput = "";
-        state.isSparePart = false;
-        state.isSubmittingWithdraw = false;
-        state.lastVoucherData = data;
-
-        updateWelcomeStats();
-        renderPartsList();
-        renderModalPage();
-        showToast(`เบิกสำเร็จ เลขเอกสาร ${data.doc_no} (เหลือ ${part.stock} ${part.unit})`);
-        openPdfVoucherModal(data);
-    } catch (err) {
-        console.error("Withdrawal error:", err);
-        state.isSubmittingWithdraw = false;
-        renderModalPage();
-        if (isRpcMissingError(err)) {
-            showToast("ยังไม่ได้ติดตั้งฟังก์ชัน withdraw_inventory_item ใน Supabase (รัน supabase_setup.sql)", "error");
-        } else {
-            showToast(`ตัดเบิกไม่สำเร็จ: ${err.message || "เกิดข้อผิดพลาด"}`, "error");
-        }
-    }
+    refreshLucideIcons();
 }
 
 // =====================================================================
@@ -1591,8 +2080,8 @@ function openImageZoom() {
     const container = document.getElementById("zoomed-image-container");
     const caption = document.getElementById("zoomed-caption");
 
-    if (container) container.innerHTML = `<div class="w-full h-[65dvh] max-h-[480px] flex items-center justify-center">${renderPartMedia(part, "rounded-2xl")}</div>`;
-    if (caption) caption.textContent = `รหัส ${part.article_id} • ${part.name}`;
+    if (container) container.innerHTML = `<div class="w-full h-[65dvh] max-h-[460px] flex items-center justify-center">${renderPartMedia(part)}</div>`;
+    if (caption) caption.textContent = `รหัส ${part.article_id} · ${part.name}`;
     if (modal) modal.classList.remove("hidden");
 }
 
@@ -1614,7 +2103,7 @@ function populateQuickScanCodes() {
     container.innerHTML = candidates.map(item => {
         const code = escapeHtml(item.sku || item.article_id);
         return `
-            <button type="button" data-code="${code}" onclick="simulateScanSuccess(this.dataset.code)" class="h-12 px-3 rounded-xl surface-card font-mono text-sm font-bold text-blue-700 dark:text-blue-300 truncate">
+            <button type="button" data-code="${code}" onclick="simulateScanSuccess(this.dataset.code)" class="min-h-[44px] px-3 rounded-xl neu-btn font-mono text-xs font-semibold truncate">
                 ${code}
             </button>
         `;
@@ -1657,8 +2146,8 @@ async function startLiveScanner() {
     if (typeof window.Html5Qrcode !== "function") {
         if (readerEl) readerEl.classList.add("hidden");
         if (fallbackView) fallbackView.classList.remove("hidden");
-        if (statusEl) statusEl.textContent = "โหมดค้นหารหัสด่วน";
-        if (errorDetail) errorDetail.textContent = "ไม่พบไลบรารีสแกนกล้อง (ออฟไลน์) กรุณาใช้รหัสด่วนหรือพิมพ์ค้นหา";
+        if (statusEl) statusEl.textContent = "โหมดค้นหารหัสตัวอย่าง";
+        if (errorDetail) errorDetail.textContent = "ไม่พบไลบรารีสแกนกล้อง กรุณาเลือกรหัสตัวอย่างด้านล่างหรือพิมพ์ค้นหา";
         return;
     }
 
@@ -1682,7 +2171,7 @@ async function startLiveScanner() {
         if (fallbackView) fallbackView.classList.remove("hidden");
         if (statusEl) statusEl.textContent = "ไม่สามารถใช้กล้องได้";
         if (errorDetail) {
-            errorDetail.textContent = "เบราว์เซอร์ไม่ได้รับสิทธิ์กล้อง หรือไม่ได้เปิดผ่าน HTTPS (เลือกใช้ปุ่มรหัสด่วนด้านล่างได้)";
+            errorDetail.textContent = "เบราว์เซอร์ไม่ได้รับสิทธิ์กล้อง หรือไม่ได้เปิดผ่าน HTTPS (เลือกใช้ปุ่มรหัสตัวอย่างด้านล่างได้)";
         }
     }
 }
@@ -1728,15 +2217,16 @@ function showToast(message, tone = "success") {
 
     if (iconEl) {
         if (tone === "error") {
-            iconEl.className = "shrink-0 text-rose-400 dark:text-rose-600";
-            iconEl.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 3a9 9 0 110 18 9 9 0 010-18z"></path></svg>`;
+            iconEl.className = "shrink-0 text-rose-600 dark:text-rose-400";
+            iconEl.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5"></i>`;
         } else if (tone === "warning") {
-            iconEl.className = "shrink-0 text-amber-400 dark:text-amber-600";
-            iconEl.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+            iconEl.className = "shrink-0 text-amber-600 dark:text-amber-400";
+            iconEl.innerHTML = `<i data-lucide="alert-triangle" class="w-5 h-5"></i>`;
         } else {
-            iconEl.className = "shrink-0 text-emerald-400 dark:text-emerald-600";
-            iconEl.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`;
+            iconEl.className = "shrink-0 text-emerald-600 dark:text-emerald-400";
+            iconEl.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i>`;
         }
+        refreshLucideIcons();
     }
 
     msgEl.textContent = message;
@@ -1747,7 +2237,7 @@ function showToast(message, tone = "success") {
     toastTimer = setTimeout(() => {
         toast.classList.remove("opacity-100", "translate-y-0");
         toast.classList.add("opacity-0", "translate-y-4");
-    }, 3400);
+    }, 3200);
 }
 
 // =====================================================================
@@ -1796,34 +2286,35 @@ async function loadEmployeeHistory(showFeedback = false) {
         } else {
             listEl.innerHTML = state.historyItems.map((row, idx) => {
                 const jobTag = row.is_spare_part
-                    ? `<span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-200 text-xs font-bold">SPARE PART</span>`
-                    : `<span class="font-mono text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(row.job_id || "-")}</span>`;
+                    ? "Spare part"
+                    : escapeHtml(row.job_id || "-");
 
                 return `
-                    <div class="surface-card rounded-2xl p-4 space-y-2.5">
+                    <div class="rounded-2xl neu-surface-sm p-4 space-y-2.5">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <div class="font-mono text-sm font-bold text-blue-700 dark:text-blue-300">${escapeHtml(row.doc_no)}</div>
-                                <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${escapeHtml(formatThaiDateTime(row.created_at))}</div>
+                                <div class="font-mono text-xs font-semibold text-[#2563eb] dark:text-[#60a5fa]">${escapeHtml(row.doc_no)}</div>
+                                <div class="text-xs text-[var(--neu-text-secondary)] mt-0.5">${escapeHtml(formatThaiDateTime(row.created_at))}</div>
                             </div>
-                            <div class="text-right shrink-0">
-                                <span class="font-mono text-xl font-bold text-slate-900 dark:text-white">-${escapeHtml(row.qty)}</span>
-                                <span class="text-sm font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(row.unit)}</span>
+                            <div class="text-right shrink-0 font-mono tabular-nums">
+                                <span class="text-lg font-bold">-${escapeHtml(row.qty)}</span>
+                                <span class="font-sans text-xs font-medium text-[var(--neu-text-secondary)]">${escapeHtml(row.unit)}</span>
                             </div>
                         </div>
-                        <div class="text-base font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(row.short_name)}</div>
-                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                            <div class="flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
-                                <span>งาน:</span>
-                                ${jobTag}
+                        <div class="text-sm sm:text-base font-bold leading-snug">${escapeHtml(row.short_name)}</div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t neu-divider">
+                            <div class="text-xs text-[var(--neu-text-secondary)]">
+                                งาน: <strong class="font-mono text-[var(--neu-text-primary)]">${jobTag}</strong>
                             </div>
-                            <button type="button" data-idx="${idx}" onclick="openVoucherFromHistory(Number(this.dataset.idx))" class="h-11 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold active:scale-95 transition">
-                                เปิดใบเบิก PDF
+                            <button type="button" data-idx="${idx}" onclick="openVoucherFromHistory(Number(this.dataset.idx))" class="min-h-[40px] px-3.5 rounded-xl neu-btn-primary text-xs font-semibold flex items-center gap-1.5">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                <span>เปิดใบเบิก PDF</span>
                             </button>
                         </div>
                     </div>
                 `;
             }).join("");
+            refreshLucideIcons();
         }
 
         if (showFeedback) {
@@ -1833,7 +2324,7 @@ async function loadEmployeeHistory(showFeedback = false) {
         console.error("Failed to fetch history:", err);
         if (emptyEl) emptyEl.classList.remove("hidden");
         if (isRpcMissingError(err)) {
-            showToast("ยังไม่ได้ติดตั้งฟังก์ชัน get_employee_withdrawals (รัน supabase_setup.sql)", "error");
+            showToast("ยังไม่ได้ติดตั้งฟังก์ชัน get_employee_withdrawals ในฐานข้อมูล", "error");
         } else {
             showToast(`โหลดประวัติไม่สำเร็จ: ${err.message || "เกิดข้อผิดพลาด"}`, "error");
         }
@@ -1850,7 +2341,7 @@ function openVoucherFromHistory(index) {
 }
 
 // =====================================================================
-// MODERN PDF REQUISITION VOUCHER & SUPABASE STORAGE SIGNATURES
+// SWISS A4 PDF REQUISITION VOUCHER & SUPABASE STORAGE SIGNATURES
 // =====================================================================
 function formatThaiDateTime(dateInput) {
     const d = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
@@ -1950,10 +2441,11 @@ function closePdfVoucherModal() {
 
 function printRequisitionPdf() {
     const originalTitle = document.title;
-    const docNo = state.lastVoucherData?.doc_no;
+    const v = state.lastVoucherData;
+    const docRef = v?.primary_doc_no || v?.doc_no;
 
-    if (docNo) {
-        document.title = `SpareHub_${docNo}`;
+    if (docRef) {
+        document.title = `SpareHub_${docRef}`;
     }
 
     const restoreTitle = () => {
@@ -1981,12 +2473,13 @@ function buildSignatureSlotHtml(sigObj, fallbackLabel, fallbackLineWidth = "w-44
                 <img
                     src="${escapeHtml(sigObj.url)}"
                     alt="${safeName}"
+                    referrerPolicy="no-referrer"
                     data-line-width="${safeWidth}"
                     class="max-h-[72px] max-w-[180px] object-contain mix-blend-multiply"
                     onerror="handleSignatureImageError(this, this.dataset.lineWidth)"
                 />
             </div>
-            <div class="font-bold text-xs text-slate-900">(${safeName})</div>
+            <div class="font-bold text-xs text-[#111315]">(${safeName})</div>
         `;
     }
 
@@ -1994,7 +2487,7 @@ function buildSignatureSlotHtml(sigObj, fallbackLabel, fallbackLineWidth = "w-44
         <div class="h-20 flex items-end justify-center pb-2">
             <div class="${safeWidth} border-b border-dashed border-slate-400"></div>
         </div>
-        <div class="font-bold text-xs text-slate-900">(${safeName})</div>
+        <div class="font-bold text-xs text-[#111315]">(${safeName})</div>
     `;
 }
 
@@ -2003,11 +2496,49 @@ function renderPdfVoucher() {
     const v = state.lastVoucherData;
     if (!container || !v) return;
 
+    const lineItems = Array.isArray(v.items) && v.items.length > 0 ? v.items : [v];
+    const isMulti = lineItems.length > 1;
+    const headerDocNo = isMulti ? `${v.primary_doc_no} (+${lineItems.length - 1})` : v.doc_no;
     const formattedDate = formatThaiDateTime(v.created_at);
     const shortDate = new Date(v.created_at || Date.now()).toLocaleDateString("th-TH");
-    const jobBadge = v.is_spare_part
-        ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xs">SPARE PART</span>`
-        : `<span class="font-mono font-bold text-slate-900">${escapeHtml(v.job_id || "-")}</span>`;
+    const jobText = v.is_spare_part
+        ? `<span class="font-bold text-[#d92b2b]">Spare part (สำรองงานซ่อม)</span>`
+        : `<span class="font-mono font-bold text-[#111315]">${escapeHtml(v.job_id || "-")}</span>`;
+
+    const uniqueShelves = Array.from(new Set(lineItems.map(item => item.shelf).filter(Boolean))).join(", ");
+    const totalUnits = lineItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+
+    const rowsHtml = lineItems.map((item, idx) => {
+        const rowNum = String(idx + 1).padStart(2, "0");
+        return `
+            <tr class="bg-white">
+                <td class="py-3 px-3 font-mono text-xs font-semibold text-[#525866] align-top text-center border-r border-[#d4d6da]">
+                    ${rowNum}
+                </td>
+                <td class="py-3 px-3 align-top border-r border-[#d4d6da]">
+                    <div class="font-mono text-[11px] font-semibold text-[#d92b2b]">
+                        ${escapeHtml(item.doc_no)} · ID ${escapeHtml(item.article_id)} · SKU ${escapeHtml(item.article_no)}
+                    </div>
+                    <div class="font-bold text-sm text-[#111315] mt-0.5">${escapeHtml(item.short_name)}</div>
+                    <div class="text-xs text-[#525866] mt-0.5 leading-relaxed">${escapeHtml(item.article_desc)}</div>
+                    <div class="text-[11px] text-[#525866] mt-1">
+                        ชั้นวาง: <strong class="text-[#111315]">${escapeHtml(item.shelf || "-")}</strong>
+                        · ยอดก่อนเบิก: <span class="font-mono">${escapeHtml(item.balance_before)}</span>
+                        · คงเหลือสุทธิ: <span class="font-mono font-bold text-[#111315]">${escapeHtml(item.balance_after)}</span>
+                    </div>
+                </td>
+                <td class="py-3 px-3 font-mono text-xs font-semibold text-[#525866] align-top hidden sm:table-cell print:table-cell border-r border-[#d4d6da]">
+                    ${escapeHtml(item.brand || "-")} / ${escapeHtml(item.model || "-")}
+                </td>
+                <td class="py-3 px-3 text-right font-mono text-lg font-bold tabular-nums text-[#111315] align-top border-r border-[#d4d6da]">
+                    ${escapeHtml(item.qty)}
+                </td>
+                <td class="py-3 px-3 text-center font-semibold text-xs text-[#111315] align-top">
+                    ${escapeHtml(item.unit)}
+                </td>
+            </tr>
+        `;
+    }).join("");
 
     const storeHeadSignatureBlock = buildSignatureSlotHtml(
         state.storeHeadSignature,
@@ -2022,139 +2553,124 @@ function renderPdfVoucher() {
     );
 
     const sparePartRemarkHtml = v.is_spare_part ? `
-        <div class="p-3.5 rounded-xl bg-amber-50/90 border border-amber-300/80 text-xs sm:text-sm text-amber-950 flex items-start gap-2">
-            <span class="font-bold shrink-0">หมายเหตุ (Remark):</span>
-            <span>เบิกเป็น Spare Part (เตรียมความพร้อมหน้างาน ไม่มีเลขที่ Job ID)</span>
+        <div class="p-3 border border-[#d4d6da] bg-[#f5f5f3] text-xs sm:text-sm text-[#111315] flex items-start gap-2">
+            <span class="font-bold shrink-0">หมายเหตุ:</span>
+            <span>เบิกเป็น Spare part (เตรียมความพร้อมหน้างาน ไม่มีเลขที่ Job ID)</span>
         </div>
     ` : "";
 
     container.innerHTML = `
         <div class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b-2 border-slate-900">
+            <!-- Swiss Typographic Header -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b-2 border-[#111315]">
                 <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold tracking-wide uppercase mb-2">
-                        MATERIAL REQUISITION FORM
+                    <div class="text-xs font-semibold text-[#d92b2b] tracking-wide mb-1">
+                        ใบขอเบิกวัสดุและอะไหล่ · คลังอะไหล่ช่าง
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#111315] tracking-tight">
                         ใบเบิกอะไหล่ / อุปกรณ์ช่าง
                     </h1>
-                    <p class="text-sm text-slate-500 mt-0.5">
-                        คลังอะไหล่ช่าง (SparePart Hub • Field Operations)
-                    </p>
                 </div>
 
-                <div class="sm:text-right bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 shrink-0">
-                    <div class="text-xs font-semibold text-slate-500">เลขที่เอกสาร (Document No.)</div>
-                    <div class="font-mono text-xl font-bold text-blue-700 mt-0.5">${escapeHtml(v.doc_no)}</div>
-                    <div class="text-xs text-slate-600 mt-1">${escapeHtml(formattedDate)}</div>
+                <div class="sm:text-right border border-[#d4d6da] bg-[#f5f5f3] px-4 py-2.5 shrink-0">
+                    <div class="text-[11px] font-semibold text-[#525866]">เลขที่เอกสาร</div>
+                    <div class="font-mono text-lg font-bold text-[#111315] mt-0.5">${escapeHtml(headerDocNo)}</div>
+                    <div class="text-xs text-[#525866] mt-0.5">${escapeHtml(formattedDate)}</div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <!-- Metadata Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 border border-[#d4d6da] divide-y sm:divide-y-0 sm:divide-x divide-[#d4d6da] text-sm">
+                <div class="p-3.5 space-y-1.5">
                     <div class="flex justify-between gap-2">
-                        <span class="text-slate-500 font-medium">ผู้ขอเบิก:</span>
-                        <span class="font-bold text-slate-900">${escapeHtml(v.emp_name)}</span>
+                        <span class="text-[#525866] font-medium">ผู้ขอเบิก:</span>
+                        <span class="font-bold text-[#111315]">${escapeHtml(v.emp_name)}</span>
                     </div>
                     <div class="flex justify-between gap-2">
-                        <span class="text-slate-500 font-medium">รหัสพนักงาน:</span>
-                        <span class="font-mono font-bold text-slate-800">${escapeHtml(v.emp_id)}</span>
+                        <span class="text-[#525866] font-medium">รหัสพนักงาน:</span>
+                        <span class="font-mono font-bold text-[#111315]">${escapeHtml(v.emp_id)}</span>
                     </div>
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <div class="p-3.5 space-y-1.5">
                     <div class="flex justify-between items-center gap-2">
-                        <span class="text-slate-500 font-medium">อ้างอิงงาน (Job ID):</span>
-                        <span>${jobBadge}</span>
+                        <span class="text-[#525866] font-medium">อ้างอิงงาน (Job ID):</span>
+                        <span>${jobText}</span>
                     </div>
                     <div class="flex justify-between gap-2">
-                        <span class="text-slate-500 font-medium">จุดจัดเก็บ (Location):</span>
-                        <span class="font-bold text-slate-800">${escapeHtml(v.shelf)}</span>
+                        <span class="text-[#525866] font-medium">จุดจัดเก็บ:</span>
+                        <span class="font-semibold text-[#111315] text-right">${escapeHtml(uniqueShelves || "-")}</span>
                     </div>
                 </div>
             </div>
 
-            <div class="overflow-hidden rounded-xl border border-slate-300">
+            <!-- Multi-Item Swiss Table -->
+            <div class="border border-[#111315] overflow-hidden">
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
-                        <tr class="bg-slate-900 text-white">
-                            <th class="py-3 px-4 font-bold">รหัส / รายการอะไหล่</th>
-                            <th class="py-3 px-4 font-bold hidden sm:table-cell print:table-cell">ยี่ห้อ / รุ่น</th>
-                            <th class="py-3 px-4 font-bold text-right w-28">จำนวนเบิก</th>
-                            <th class="py-3 px-4 font-bold text-center w-24">หน่วย</th>
+                        <tr class="bg-[#111315] text-white text-xs">
+                            <th class="py-2.5 px-3 font-semibold text-center w-12 border-r border-[#2b303a]">ลำดับ</th>
+                            <th class="py-2.5 px-3 font-semibold border-r border-[#2b303a]">รหัส / รายการอะไหล่</th>
+                            <th class="py-2.5 px-3 font-semibold hidden sm:table-cell print:table-cell border-r border-[#2b303a]">ยี่ห้อ / รุ่น</th>
+                            <th class="py-2.5 px-3 font-semibold text-right w-24 border-r border-[#2b303a]">จำนวน</th>
+                            <th class="py-2.5 px-3 font-semibold text-center w-20">หน่วย</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-200">
-                        <tr class="bg-white">
-                            <td class="py-4 px-4 align-top">
-                                <div class="font-mono text-xs font-bold text-blue-700">
-                                    ID: ${escapeHtml(v.article_id)} • SKU: ${escapeHtml(v.article_no)}
-                                </div>
-                                <div class="font-bold text-base text-slate-900 mt-0.5">${escapeHtml(v.short_name)}</div>
-                                <div class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(v.article_desc)}</div>
-                            </td>
-                            <td class="py-4 px-4 font-mono text-xs font-semibold text-slate-700 align-top hidden sm:table-cell print:table-cell">
-                                ${escapeHtml(v.brand || "-")} / ${escapeHtml(v.model || "-")}
-                            </td>
-                            <td class="py-4 px-4 text-right font-mono text-xl font-bold text-slate-900 align-top">
-                                ${escapeHtml(v.qty)}
-                            </td>
-                            <td class="py-4 px-4 text-center font-bold text-slate-700 align-top">
-                                ${escapeHtml(v.unit)}
-                            </td>
-                        </tr>
+                    <tbody class="divide-y divide-[#d4d6da]">
+                        ${rowsHtml}
                     </tbody>
                 </table>
-                <div class="bg-slate-50 border-t border-slate-300 py-2.5 px-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
-                    <span>ยอดคงเหลือก่อนเบิก: <strong class="font-mono text-slate-900">${escapeHtml(v.balance_before)}</strong> ${escapeHtml(v.unit)}</span>
-                    <span>ยอดคงเหลือสุทธิหลังเบิก: <strong class="font-mono text-emerald-700">${escapeHtml(v.balance_after)}</strong> ${escapeHtml(v.unit)}</span>
+                <div class="bg-[#f5f5f3] border-t border-[#111315] py-2.5 px-4 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-[#111315]">
+                    <span>รวมรายการทั้งหมด: <strong class="font-mono">${lineItems.length}</strong> รายการ</span>
+                    <span>รวมจำนวนที่เบิก: <strong class="font-mono">${totalUnits}</strong> หน่วย</span>
                 </div>
             </div>
 
             ${sparePartRemarkHtml}
         </div>
 
-        <div class="pt-8 mt-8 border-t border-slate-200">
-            <div class="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-4 text-center">
-                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
-                    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">ผู้ขอเบิก (Requester)</div>
+        <!-- 3-Column Approval Signatures -->
+        <div class="pt-8 mt-8 border-t border-[#d4d6da]">
+            <div class="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 border border-[#d4d6da] divide-y sm:divide-y-0 sm:divide-x divide-[#d4d6da] text-center">
+                <div class="p-4 flex flex-col justify-between">
+                    <div class="text-xs font-bold text-[#525866]">ผู้ขอเบิก</div>
                     <div>
                         <div class="h-20 flex items-end justify-center pb-2">
                             <div class="w-44 border-b border-dashed border-slate-400"></div>
                         </div>
-                        <div class="font-bold text-xs text-slate-900">(${escapeHtml(v.emp_name)})</div>
+                        <div class="font-bold text-xs text-[#111315]">(${escapeHtml(v.emp_name)})</div>
                     </div>
                     <div>
-                        <div class="text-xs text-slate-600">รหัสพนักงาน: <span class="font-mono font-bold">${escapeHtml(v.emp_id)}</span></div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
+                        <div class="text-xs text-[#525866]">รหัสพนักงาน: <span class="font-mono font-bold text-[#111315]">${escapeHtml(v.emp_id)}</span></div>
+                        <div class="text-[11px] text-[#525866] mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
                     </div>
                 </div>
 
-                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
-                    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">หัวหน้าสโตร์ / ผู้จ่ายอะไหล่</div>
+                <div class="p-4 flex flex-col justify-between">
+                    <div class="text-xs font-bold text-[#525866]">หัวหน้าสโตร์ / ผู้จ่ายอะไหล่</div>
                     <div>
                         ${storeHeadSignatureBlock}
                     </div>
                     <div>
-                        <div class="text-xs text-slate-600">รหัสพนักงาน: <span class="font-mono font-bold">${escapeHtml(state.storeHeadSignature.empId)}</span></div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
+                        <div class="text-xs text-[#525866]">รหัสพนักงาน: <span class="font-mono font-bold text-[#111315]">${escapeHtml(state.storeHeadSignature.empId)}</span></div>
+                        <div class="text-[11px] text-[#525866] mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
                     </div>
                 </div>
 
-                <div class="p-4 rounded-xl border-2 border-blue-600/30 bg-blue-50/20 flex flex-col justify-between">
-                    <div class="text-xs font-bold text-blue-800 uppercase tracking-wider">ผู้อนุมัติ (Approver)</div>
+                <div class="p-4 flex flex-col justify-between bg-[#f5f5f3]/60">
+                    <div class="text-xs font-bold text-[#d92b2b]">ผู้อนุมัติ</div>
                     <div>
                         ${approverSignatureBlock}
                     </div>
                     <div>
-                        <div class="text-xs text-slate-600">รหัสพนักงาน: <span class="font-mono font-bold">${escapeHtml(state.approverSignature.empId)}</span></div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
+                        <div class="text-xs text-[#525866]">รหัสพนักงาน: <span class="font-mono font-bold text-[#111315]">${escapeHtml(state.approverSignature.empId)}</span></div>
+                        <div class="text-[11px] text-[#525866] mt-0.5">วันที่: ${escapeHtml(shortDate)}</div>
                     </div>
                 </div>
             </div>
 
-            <div class="mt-4 text-center text-[11px] text-slate-400 font-mono">
-                Generated by SparePart Hub • Document Ref: ${escapeHtml(v.doc_no)}
+            <div class="mt-3 text-center text-[11px] text-[#525866] font-mono">
+                คลังอะไหล่ช่าง · เอกสารอ้างอิง ${escapeHtml(v.doc_no)}
             </div>
         </div>
     `;
@@ -2170,6 +2686,8 @@ window.addEventListener("DOMContentLoaded", () => {
     renderCategoryFilters();
     updateWelcomeStats();
     renderPartsList();
+    renderCartUI();
+    refreshLucideIcons();
     restoreEmployeeSession();
     fetchInventoryFromSupabase(false);
     loadDefaultSignaturesFromStorage(false);
