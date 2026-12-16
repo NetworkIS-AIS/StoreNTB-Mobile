@@ -2405,7 +2405,13 @@ function getStoragePublicUrl(objectPath) {
 async function fetchImageAsDataUrl(url) {
     if (!url || /^data:image\//i.test(url)) return url || "";
     try {
-        const res = await fetch(url, { mode: "cors", credentials: "omit" });
+        const isRelativeOrSameOrigin = !/^https?:\/\//i.test(url) || url.startsWith(window.location.origin);
+        const res = await fetch(
+            url,
+            isRelativeOrSameOrigin
+                ? { credentials: "same-origin" }
+                : { mode: "cors", credentials: "omit" }
+        );
         if (!res.ok) return "";
         const blob = await res.blob();
         return await new Promise((resolve) => {
@@ -2521,11 +2527,49 @@ function triggerPdfBlobDownload(blob, filename, voucherKey = "") {
     }
 }
 
+function generateLocalQrDataUrl(text) {
+    const cleanText = String(text || "").trim();
+    if (!cleanText || cleanText === "-" || typeof window.qrcode !== "function") return "";
+    try {
+        const qr = window.qrcode(0, "M");
+        qr.addData(cleanText);
+        qr.make();
+        const count = qr.getModuleCount();
+        const margin = 1;
+        const targetSize = 200;
+        const cellSize = Math.max(2, Math.floor(targetSize / (count + margin * 2)));
+        const totalSize = cellSize * (count + margin * 2);
+        const canvas = document.createElement("canvas");
+        canvas.width = totalSize;
+        canvas.height = totalSize;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return "";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, totalSize, totalSize);
+        ctx.fillStyle = "#111315";
+        for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+                if (qr.isDark(r, c)) {
+                    ctx.fillRect((c + margin) * cellSize, (r + margin) * cellSize, cellSize, cellSize);
+                }
+            }
+        }
+        return canvas.toDataURL("image/png");
+    } catch (_) {
+        return "";
+    }
+}
+
 async function getDocQrDataUrl(docNo) {
     const cleanDocNo = String(docNo || "").trim();
     if (!cleanDocNo || cleanDocNo === "-") return "";
     if (state.qrDataUrlCache[cleanDocNo]) {
         return state.qrDataUrlCache[cleanDocNo];
+    }
+    const localDataUrl = generateLocalQrDataUrl(cleanDocNo);
+    if (localDataUrl) {
+        state.qrDataUrlCache[cleanDocNo] = localDataUrl;
+        return localDataUrl;
     }
     const dataUrl = await fetchImageAsDataUrl(`./api/qr?text=${encodeURIComponent(cleanDocNo)}`);
     if (dataUrl) {
@@ -2800,14 +2844,17 @@ function buildVoucherPageHtmlList(v, options = {}) {
     const forPdfExport = Boolean(options.forPdfExport);
     const lineItems = Array.isArray(v.items) && v.items.length > 0 ? v.items : [v];
     const headerDocNo = v.primary_doc_no || v.doc_no || "-";
-    const qrImgSrc = options.qrImgSrc || state.qrDataUrlCache[headerDocNo] || `./api/qr?text=${encodeURIComponent(headerDocNo)}`;
+    const qrImgSrc =
+        options.qrImgSrc ||
+        state.qrDataUrlCache[headerDocNo] ||
+        generateLocalQrDataUrl(headerDocNo) ||
+        `./api/qr?text=${encodeURIComponent(headerDocNo)}`;
     const formattedDate = formatThaiDateTime(v.created_at);
     const shortDate = new Date(v.created_at || Date.now()).toLocaleDateString("th-TH");
     const jobText = v.is_spare_part
         ? `<span class="font-bold text-[#d92b2b]">Spare part (สำรองงานซ่อม)</span>`
         : `<span class="font-mono font-bold text-[#111315]">${escapeHtml(v.job_id || "-")}</span>`;
 
-    const uniqueShelves = Array.from(new Set(lineItems.map(item => item.shelf).filter(Boolean))).join(", ");
     const totalItemsCount = lineItems.length;
     const totalUnits = lineItems.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
 
@@ -2874,7 +2921,7 @@ function buildVoucherPageHtmlList(v, options = {}) {
         }).join("");
 
         const qrBlockHtml = qrImgSrc ? `
-            <div class="w-[74px] h-[74px] rounded-xl border border-[#cbd5e1] bg-white p-1.5 flex items-center justify-center shrink-0">
+            <div class="w-[68px] h-[68px] rounded-xl border border-[#cbd5e1] bg-white p-1.5 flex items-center justify-center shrink-0">
                 <img
                     src="${escapeHtml(qrImgSrc)}"
                     alt="QR ${escapeHtml(headerDocNo)}"
@@ -2895,10 +2942,10 @@ function buildVoucherPageHtmlList(v, options = {}) {
                 <!-- Header -->
                 <div class="flex ${forPdfExport ? "flex-row items-center" : "flex-col sm:flex-row sm:items-center"} justify-between gap-4 pb-4 border-b-2 border-[#1e293b]">
                     <div class="min-w-0">
-                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#111315] tracking-tight leading-tight">
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#2563eb] tracking-tight leading-tight">
                             ใบเบิกอะไหล่ / อุปกรณ์ช่าง
                         </h1>
-                        <div class="text-xs sm:text-sm font-bold tracking-[0.14em] text-[#334155] uppercase mt-1">
+                        <div class="inline-block rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-3 py-1 text-[11px] sm:text-xs font-bold tracking-[0.14em] text-[#1e40af] uppercase mt-1.5">
                             EQUIPMENT REQUISITION FORM
                         </div>
                     </div>
@@ -2908,7 +2955,6 @@ function buildVoucherPageHtmlList(v, options = {}) {
                         <div class="text-right rounded-xl border border-[#cbd5e1] bg-[#f8fafc] px-4 py-2.5 shrink-0">
                             <div class="text-[11px] font-semibold text-[#525866]">เลขที่เอกสาร</div>
                             <div class="font-mono text-lg sm:text-xl font-bold text-[#111315] mt-0.5 tabular-nums">${escapeHtml(headerDocNo)}</div>
-                            <div class="text-[11px] text-[#525866] mt-0.5">${escapeHtml(formattedDate)}</div>
                         </div>
                     </div>
                 </div>
@@ -2928,12 +2974,12 @@ function buildVoucherPageHtmlList(v, options = {}) {
 
                     <div class="p-3 space-y-1.5">
                         <div class="flex justify-between items-center gap-2">
+                            <span class="text-[#525866] font-medium">วันที่:</span>
+                            <span class="font-semibold text-[#111315] text-right">${escapeHtml(formattedDate)}</span>
+                        </div>
+                        <div class="flex justify-between items-center gap-2">
                             <span class="text-[#525866] font-medium">อ้างอิงงาน (Job ID):</span>
                             <span>${jobText}</span>
-                        </div>
-                        <div class="flex justify-between gap-2">
-                            <span class="text-[#525866] font-medium">จุดจัดเก็บ:</span>
-                            <span class="font-semibold text-[#111315] text-right">${escapeHtml(uniqueShelves || "-")}</span>
                         </div>
                     </div>
                 </div>
