@@ -1,10 +1,12 @@
-const CACHE_VERSION = 'sparepart-hub-v3';
+const CACHE_VERSION = 'sparepart-hub-v8';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './style.css',
   './script.js',
   './manifest.webmanifest',
+  './vendor/html2canvas.min.js',
+  './vendor/jspdf.umd.min.js',
   './favicon.svg',
   './favicon.png',
   './icon-192.png',

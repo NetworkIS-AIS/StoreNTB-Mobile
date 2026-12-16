@@ -53,153 +53,122 @@
     <section id="landing-screen" class="flex-1 flex flex-col min-h-dvh w-full max-w-full overflow-x-hidden">
         <!-- Top Bar -->
         <header class="neu-header sticky top-0 z-20 w-full">
-            <div class="max-w-[1200px] mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0 shrink-0">
-                    <img src="./icon-192.png" alt="คลังอะไหล่ช่าง" class="w-8 h-8 rounded-xl object-cover shrink-0 shadow-sm">
-                    <span class="font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap truncate">
-                        คลังอะไหล่ช่าง
-                    </span>
-                </div>
+            <div class="max-w-lg mx-auto px-4 sm:px-6 h-14 flex items-center justify-end gap-2">
+                <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle min-h-[40px] px-3 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
+                    <i data-lucide="type" class="w-4 h-4 text-[#2563eb] dark:text-[#60a5fa]"></i>
+                    <span class="large-text-label">ตัวใหญ่</span>
+                </button>
 
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle min-h-[40px] px-3 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
-                        <i data-lucide="type" class="w-4 h-4 text-[#2563eb] dark:text-[#60a5fa]"></i>
-                        <span class="large-text-label">ตัวใหญ่</span>
-                    </button>
-
-                    <button type="button" onclick="toggleTheme()" aria-label="สลับโหมดมืดและสว่าง" class="min-h-[40px] px-3 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
-                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
-                        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
-                        <span class="dark:hidden">โหมดมืด</span>
-                        <span class="hidden dark:inline">โหมดสว่าง</span>
-                    </button>
-                </div>
+                <button type="button" onclick="toggleTheme()" aria-label="สลับโหมดมืดและสว่าง" class="min-h-[40px] px-3 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+                    <span class="dark:hidden">โหมดมืด</span>
+                    <span class="hidden dark:inline">โหมดสว่าง</span>
+                </button>
             </div>
         </header>
 
-        <!-- Main Login Workspace -->
-        <main class="flex-1 max-w-[1160px] w-full mx-auto px-4 sm:px-6 py-6 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <!-- Login Card First on Mobile -->
-            <div class="lg:col-span-6 lg:order-2 min-w-0">
-                <form onsubmit="event.preventDefault(); verifyEmployeeAndEnter();" class="neu-surface rounded-3xl p-5 sm:p-8 space-y-5">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
-                            <i data-lucide="wrench" class="w-6 h-6"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <h1 class="font-display text-xl sm:text-2xl font-bold leading-tight">เข้าสู่ระบบเบิกอะไหล่</h1>
-                            <p class="text-xs sm:text-sm text-[var(--neu-text-secondary)] mt-0.5">กรอกอีเมลและรหัสพนักงานเพื่อใช้งาน</p>
-                        </div>
-                    </div>
-
-                    <div class="space-y-4">
-                        <div>
-                            <label for="emp-email-input" class="block text-sm font-semibold mb-2">
-                                อีเมลพนักงาน
-                            </label>
-                            <div class="relative">
-                                <i data-lucide="mail" class="w-5 h-5 text-[var(--neu-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                                <input
-                                    id="emp-email-input"
-                                    type="email"
-                                    inputmode="email"
-                                    autocomplete="email"
-                                    placeholder="name@company.com"
-                                    oninput="handleLoginFieldInput()"
-                                    class="w-full h-12 pl-11 pr-4 rounded-xl neu-inset text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 transition"
-                                >
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="emp-id-input" class="block text-sm font-semibold mb-2">
-                                รหัสพนักงาน (ตัวเลข)
-                            </label>
-                            <div class="relative">
-                                <i data-lucide="key-round" class="w-5 h-5 text-[var(--neu-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                                <input
-                                    id="emp-id-input"
-                                    type="password"
-                                    inputmode="numeric"
-                                    autocomplete="current-password"
-                                    placeholder="กรอกรหัสพนักงาน"
-                                    oninput="handleEmpIdInput(this)"
-                                    class="w-full h-12 pl-11 pr-12 rounded-xl neu-inset text-lg font-semibold tracking-wider tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 transition"
-                                >
-                                <button
-                                    id="toggle-emp-id-btn"
-                                    type="button"
-                                    onclick="toggleEmpIdVisibility()"
-                                    aria-label="แสดงหรือซ่อนรหัสพนักงาน"
-                                    class="min-w-[44px] min-h-[44px] rounded-xl text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2"
-                                >
-                                    <span id="eye-icon-open" class="inline-flex"><i data-lucide="eye" class="w-5 h-5"></i></span>
-                                    <span id="eye-icon-closed" class="hidden"><i data-lucide="eye-off" class="w-5 h-5"></i></span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Inline Validation Banner -->
-                    <div id="emp-login-error" class="hidden p-3.5 rounded-xl neu-inset text-rose-700 dark:text-rose-300 text-sm font-semibold flex items-start gap-2.5">
-                        <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"></i>
-                        <span id="emp-login-error-text">กรุณากรอกข้อมูลให้ถูกต้อง</span>
-                    </div>
-
-                    <button id="emp-login-btn" type="submit" class="w-full min-h-[50px] px-6 rounded-2xl neu-btn-primary font-semibold text-base flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none">
-                        <span id="emp-login-btn-text">เข้าสู่คลังอะไหล่</span>
-                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
-                    </button>
-
-                    <!-- In-App PWA Install Button (Auto-hides when installed) -->
-                    <button id="pwa-install-btn-login" type="button" onclick="handlePwaInstallClick()" class="hidden w-full min-h-[46px] px-4 rounded-2xl neu-btn text-sm font-semibold text-[#2563eb] dark:text-[#60a5fa] flex items-center justify-center gap-2">
-                        <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
-                        <span>ติดตั้งเป็นแอปบนมือถือ</span>
-                    </button>
-                </form>
+        <!-- Main Centered Login Workspace -->
+        <main class="flex-1 max-w-lg w-full mx-auto px-4 sm:px-6 py-5 sm:py-8 flex flex-col justify-center space-y-5">
+            <!-- Centered Logo, Brand & Headline (Above Login Card) -->
+            <div class="text-center space-y-1.5 px-1">
+                <img src="./icon-192.png" alt="คลังอะไหล่ช่าง" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl object-cover shadow-md">
+                <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight pt-1.5">
+                    คลังอะไหล่ช่าง
+                </h1>
+                <p class="text-xs sm:text-sm font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                    ระบบเบิกจ่ายอะไหล่สำหรับช่างเทคนิค
+                </p>
+                <p class="font-display text-lg sm:text-2xl font-bold leading-[1.3] tracking-tight">
+                    ค้นหาไว ดูรูปชัด หยิบหลายชิ้นและออกใบเบิกทันที
+                </p>
             </div>
 
-            <!-- Left Editorial Overview -->
-            <div class="lg:col-span-6 lg:order-1 space-y-5 min-w-0">
-                <div class="space-y-2.5">
-                    <p class="text-xs sm:text-sm font-semibold text-[#2563eb] dark:text-[#60a5fa]">
-                        ระบบเบิกจ่ายอะไหล่สำหรับช่างเทคนิค
-                    </p>
-                    <h2 class="font-display text-2xl sm:text-4xl font-bold leading-[1.2] tracking-tight">
-                        ค้นหาไว ดูรูปชัด หยิบหลายชิ้นและออกใบเบิกทันที
-                    </h2>
+            <!-- Login Card -->
+            <form onsubmit="event.preventDefault(); verifyEmployeeAndEnter();" class="neu-surface rounded-3xl p-5 sm:p-7 space-y-5 w-full">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
+                        <i data-lucide="wrench" class="w-6 h-6"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="font-display text-xl sm:text-2xl font-bold leading-tight">เข้าสู่ระบบเบิกอะไหล่</h2>
+                        <p class="text-xs sm:text-sm text-[var(--neu-text-secondary)] mt-0.5">กรอกอีเมลและรหัสพนักงานเพื่อใช้งาน</p>
+                    </div>
                 </div>
 
-                <div class="space-y-3">
-                    <div class="neu-surface-sm rounded-2xl p-4 flex items-center gap-4">
-                        <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
-                            <i data-lucide="list" class="w-5 h-5"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="font-semibold text-sm sm:text-base">รายการเรียงเดี่ยว อ่านง่าย</div>
-                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">ภาพด้านซ้าย ข้อมูลสำคัญด้านขวา แสดงหน้าละ 10 รายการ</div>
-                        </div>
-                    </div>
-
-                    <div class="neu-surface-sm rounded-2xl p-4 flex items-center gap-4">
-                        <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
-                            <i data-lucide="maximize-2" class="w-5 h-5"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="font-semibold text-sm sm:text-base">แตะดูภาพใหญ่เต็มจอ พร้อมสเปกครบ</div>
-                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">ดูตำแหน่งชั้นวางชัดเจน สลับดูสเปกแล้วกดหยิบใส่ตะกร้า</div>
+                <div class="space-y-4">
+                    <div>
+                        <label for="emp-email-input" class="block text-sm font-semibold mb-2">
+                            อีเมลพนักงาน
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-5 h-5 text-[var(--neu-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input
+                                id="emp-email-input"
+                                type="email"
+                                inputmode="email"
+                                autocomplete="email"
+                                placeholder="name@company.com"
+                                oninput="handleLoginFieldInput()"
+                                class="w-full h-12 pl-11 pr-4 rounded-xl neu-inset text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 transition"
+                            >
                         </div>
                     </div>
 
-                    <div class="neu-surface-sm rounded-2xl p-4 flex items-center gap-4">
-                        <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
-                            <i data-lucide="printer" class="w-5 h-5"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="font-semibold text-sm sm:text-base">เบิกรวมหลายรายการในใบเดียว</div>
-                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">อัปเดตเวอร์ชันอัตโนมัติบนมือถือโดยไม่ต้องลบแอปลงใหม่</div>
+                    <div>
+                        <label for="emp-id-input" class="block text-sm font-semibold mb-2">
+                            รหัสพนักงาน
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="key-round" class="w-5 h-5 text-[var(--neu-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input
+                                id="emp-id-input"
+                                type="password"
+                                inputmode="numeric"
+                                autocomplete="current-password"
+                                placeholder="กรอกรหัสพนักงาน"
+                                oninput="handleEmpIdInput(this)"
+                                class="w-full h-12 pl-11 pr-12 rounded-xl neu-inset text-lg font-semibold tracking-wider tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 transition"
+                            >
+                            <button
+                                id="toggle-emp-id-btn"
+                                type="button"
+                                onclick="toggleEmpIdVisibility()"
+                                aria-label="แสดงหรือซ่อนรหัสพนักงาน"
+                                class="min-w-[44px] min-h-[44px] rounded-xl text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2"
+                            >
+                                <span id="eye-icon-open" class="inline-flex"><i data-lucide="eye" class="w-5 h-5"></i></span>
+                                <span id="eye-icon-closed" class="hidden"><i data-lucide="eye-off" class="w-5 h-5"></i></span>
+                            </button>
                         </div>
                     </div>
+                </div>
+
+                <!-- Inline Validation Banner -->
+                <div id="emp-login-error" class="hidden p-3.5 rounded-xl neu-inset text-rose-700 dark:text-rose-300 text-sm font-semibold flex items-start gap-2.5">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"></i>
+                    <span id="emp-login-error-text">กรุณากรอกข้อมูลให้ถูกต้อง</span>
+                </div>
+
+                <button id="emp-login-btn" type="submit" class="w-full min-h-[50px] px-6 rounded-2xl neu-btn-primary font-semibold text-base flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none">
+                    <span id="emp-login-btn-text">เข้าสู่คลังอะไหล่</span>
+                </button>
+
+                <!-- In-App PWA Install Button (Auto-hides when installed) -->
+                <button id="pwa-install-btn-login" type="button" onclick="handlePwaInstallClick()" class="hidden w-full min-h-[46px] px-4 rounded-2xl neu-btn text-sm font-semibold text-[#2563eb] dark:text-[#60a5fa] flex items-center justify-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+                    <span>ติดตั้งเป็นแอปบนมือถือ</span>
+                </button>
+            </form>
+
+            <!-- Remaining Info Card -->
+            <div class="neu-surface-sm rounded-2xl p-4 flex items-center gap-4 w-full">
+                <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
+                    <i data-lucide="printer" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="font-semibold text-sm sm:text-base">เบิกรวมหลายรายการในใบเดียว</div>
+                    <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">อัปเดตเวอร์ชันอัตโนมัติบนมือถือโดยไม่ต้องลบแอปลงใหม่</div>
                 </div>
             </div>
         </main>
@@ -242,14 +211,8 @@
                     </button>
                 </nav>
 
-                <!-- Zone 3: Cart (Mobile) + Exit -->
+                <!-- Zone 3: Exit -->
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="openCartModal()" class="lg:hidden min-h-[40px] px-3 rounded-xl neu-btn text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                        <i data-lucide="shopping-cart" class="w-4 h-4 text-[#2563eb] dark:text-[#60a5fa] shrink-0"></i>
-                        <span>ตะกร้า</span>
-                        <span id="header-cart-count" class="font-bold text-[#2563eb] dark:text-[#60a5fa] tabular-nums">0</span>
-                    </button>
-
                     <button type="button" onclick="goHome()" class="min-h-[40px] px-3 rounded-xl neu-btn text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
                         <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
                         <span>ออก</span>
@@ -448,7 +411,7 @@
                 </div>
 
                 <!-- Mobile Quick Cart CTA inside Pinned Bottom Bar (Visible < lg when cart has items) -->
-                <button id="mobile-cart-dock-btn" type="button" onclick="openCartModal()" class="hidden lg:hidden min-h-[42px] px-3 rounded-xl neu-btn-primary text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                <button id="mobile-cart-dock-btn" type="button" onclick="openCartModal()" class="hidden lg:hidden min-h-[42px] px-3 rounded-xl neu-btn-danger text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
                     <i data-lucide="shopping-cart" class="w-4 h-4 shrink-0"></i>
                     <span id="mobile-cart-bar-summary" class="tabular-nums">ตะกร้า (0)</span>
                 </button>
@@ -462,7 +425,7 @@
     <div id="cart-modal" class="hidden fixed inset-0 z-40 flex flex-col justify-end lg:hidden">
         <div id="cart-backdrop" onclick="closeCartModal()" class="modal-backdrop opacity-0 fixed inset-0 bg-slate-900/55 backdrop-blur-[2px]"></div>
 
-        <div id="cart-sheet" class="bottom-sheet closed relative z-10 w-full neu-surface rounded-t-3xl flex flex-col overflow-hidden">
+        <div id="cart-sheet" class="bottom-sheet closed relative z-10 w-full neu-modal-surface rounded-t-3xl flex flex-col overflow-hidden">
             <div class="px-5 pt-3 pb-3.5 border-b neu-divider shrink-0">
                 <div class="w-10 h-1.5 rounded-full neu-inset mx-auto mb-3"></div>
                 <div class="flex items-center justify-between gap-2">
@@ -528,25 +491,10 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. FULLSCREEN PRODUCT IMAGE ZOOM MODAL                                -->
+    <!-- 5. BARCODE / QR CAMERA SCANNER MODAL                                  -->
     <!-- ===================================================================== -->
-    <div id="image-zoom-modal" onclick="closeImageZoom()" class="hidden fixed inset-0 z-[60] bg-slate-950/90 flex flex-col items-center justify-center p-4">
-        <button type="button" onclick="closeImageZoom()" class="mb-3 self-end min-h-[44px] px-4 rounded-xl neu-surface text-sm font-semibold flex items-center gap-1.5">
-            <i data-lucide="x" class="w-4 h-4"></i>
-            <span>ปิดรูปขยาย</span>
-        </button>
-
-        <div id="zoomed-image-container" onclick="event.stopPropagation()" class="w-full max-w-lg rounded-3xl neu-surface p-3">
-            <!-- Populated dynamically -->
-        </div>
-        <p id="zoomed-caption" class="text-white font-semibold text-base text-center mt-3 max-w-md leading-snug"></p>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- 6. BARCODE / QR CAMERA SCANNER MODAL                                  -->
-    <!-- ===================================================================== -->
-    <div id="scanner-modal" onclick="closeScannerModal()" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-[2px] flex items-center justify-center p-4">
-        <div onclick="event.stopPropagation()" class="neu-surface rounded-3xl max-w-md w-full p-5 space-y-4">
+    <div id="scanner-modal" onclick="closeScannerModal()" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+        <div onclick="event.stopPropagation()" class="neu-modal-surface rounded-3xl max-w-lg w-full p-4 sm:p-5 space-y-3.5">
             <div class="flex items-start justify-between gap-2 pb-3 border-b neu-divider">
                 <div class="flex items-center gap-2.5">
                     <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-[#2563eb] dark:text-[#60a5fa] shrink-0">
@@ -562,8 +510,8 @@
                 </button>
             </div>
 
-            <!-- Live Camera Region -->
-            <div class="relative rounded-2xl neu-inset overflow-hidden min-h-[220px] flex items-center justify-center p-2">
+            <!-- Live Camera Region (Enlarged) -->
+            <div class="relative rounded-2xl neu-inset overflow-hidden min-h-[300px] sm:min-h-[360px] flex items-center justify-center p-1.5">
                 <div id="qr-reader" class="w-full"></div>
                 <div id="scanner-fallback-view" class="hidden p-5 text-center space-y-3">
                     <p id="scanner-error-detail" class="text-sm text-[var(--neu-text-primary)] leading-relaxed">
@@ -574,18 +522,6 @@
                     </button>
                 </div>
             </div>
-
-            <!-- Quick Sample Codes -->
-            <div class="space-y-2 pt-1">
-                <div class="text-xs font-semibold text-[var(--neu-text-secondary)]">
-                    หรือแตะเลือกรหัสตัวอย่าง:
-                </div>
-                <div id="scanner-quick-codes" class="grid grid-cols-2 gap-2.5">
-                    <button type="button" onclick="simulateScanSuccess('SKF-6205-2RS')" class="min-h-[44px] px-3 rounded-xl neu-btn text-xs font-semibold truncate">
-                        SKF-6205-2RS
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -593,7 +529,7 @@
     <!-- 7. WITHDRAWAL HISTORY MODAL (RE-PRINT PDF VOUCHERS)                   -->
     <!-- ===================================================================== -->
     <div id="history-modal" onclick="closeHistoryModal()" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex flex-col justify-end sm:items-center sm:justify-center sm:p-4">
-        <div onclick="event.stopPropagation()" class="neu-surface rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[86dvh] flex flex-col overflow-hidden">
+        <div onclick="event.stopPropagation()" class="neu-modal-surface rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[86dvh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b neu-divider flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5">
                     <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-[#2563eb] dark:text-[#60a5fa] shrink-0">
@@ -631,7 +567,7 @@
     <!-- 8. IOS SAFARI INSTALL GUIDE MODAL                                     -->
     <!-- ===================================================================== -->
     <div id="ios-install-modal" onclick="closeIosInstallGuide()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
-        <div onclick="event.stopPropagation()" class="neu-surface rounded-3xl max-w-sm w-full p-6 space-y-4">
+        <div onclick="event.stopPropagation()" class="neu-modal-surface rounded-3xl max-w-sm w-full p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <h3 class="font-display text-lg font-bold">ติดตั้งแอปบน iPhone / iPad</h3>
                 <button type="button" onclick="closeIosInstallGuide()" aria-label="ปิดคำแนะนำ" class="min-w-[40px] min-h-[40px] rounded-xl neu-btn flex items-center justify-center">
@@ -653,7 +589,7 @@
     <!-- 9. TOAST NOTIFICATION BANNER                                          -->
     <!-- ===================================================================== -->
     <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-4 transition-all duration-150 max-w-md w-[92%]">
-        <div class="rounded-2xl neu-surface px-4 py-3.5 flex items-center gap-3 text-sm font-semibold">
+        <div class="rounded-2xl neu-modal-surface px-4 py-3.5 flex items-center gap-3 text-sm font-semibold">
             <span id="toast-icon" class="shrink-0 text-emerald-600 dark:text-emerald-400">
                 <i data-lucide="check-circle-2" class="w-5 h-5"></i>
             </span>
@@ -662,21 +598,62 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 10. A4 PDF REQUISITION VOUCHER PREVIEW & PRINT MODAL                  -->
+    <!-- 10. WITHDRAWAL SUCCESS MODAL (DOC NUMBER + VIEW PDF BUTTON)           -->
+    <!-- ===================================================================== -->
+    <div id="withdraw-success-modal" onclick="closeWithdrawSuccessModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="neu-modal-surface rounded-3xl max-w-md w-full p-6 space-y-5 text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl neu-inset flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+            </div>
+
+            <div class="space-y-1">
+                <h3 class="font-display text-xl font-bold text-[var(--neu-text-primary)]">
+                    บันทึกการเบิกเรียบร้อยแล้ว
+                </h3>
+                <p id="withdraw-success-pdf-status" class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">
+                    บันทึกไฟล์ PDF เรียบร้อยแล้ว
+                </p>
+            </div>
+
+            <div class="rounded-2xl neu-inset p-4 space-y-1">
+                <div class="text-xs font-semibold text-[var(--neu-text-secondary)]">เลขที่เอกสาร</div>
+                <div id="withdraw-success-doc-no" class="text-lg sm:text-xl font-bold text-[#2563eb] dark:text-[#60a5fa] tabular-nums break-words">
+                    -
+                </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+                <button type="button" onclick="viewSavedWithdrawalPdf()" class="w-full min-h-[50px] px-5 rounded-2xl neu-btn-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2">
+                    <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+                    <span>ดูไฟล์เบิกอะไหล่</span>
+                </button>
+                <button type="button" onclick="closeWithdrawSuccessModal()" class="w-full min-h-[46px] px-5 rounded-2xl neu-btn font-semibold text-sm text-[var(--neu-text-secondary)]">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 11. A4 PDF REQUISITION VOUCHER PREVIEW & DOWNLOAD MODAL               -->
     <!-- ===================================================================== -->
     <div id="pdf-voucher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex flex-col">
         <!-- Top Action Bar (Hidden when printing to PDF) -->
-        <div class="no-print px-4 py-3 bg-[#1e293b] text-white flex items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
+        <div class="no-print px-3 sm:px-4 py-3 bg-[#1e293b] text-white flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
                 <i data-lucide="file-text" class="w-5 h-5 text-[#60a5fa] shrink-0"></i>
-                <span class="font-display font-bold text-base truncate">ใบเบิกอะไหล่ / อุปกรณ์ช่าง</span>
+                <span class="font-display font-bold text-sm sm:text-base truncate">ใบเบิกอะไหล่ / อุปกรณ์ช่าง</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="printRequisitionPdf()" class="min-h-[44px] px-4 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold text-sm flex items-center gap-2 active:scale-[0.98] transition-transform">
-                    <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
-                    <span>บันทึก PDF / พิมพ์</span>
+                <button type="button" onclick="downloadCurrentVoucherPdf()" class="min-h-[42px] px-3 sm:px-4 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 active:scale-[0.98] transition-transform">
+                    <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+                    <span>บันทึก PDF</span>
                 </button>
-                <button type="button" onclick="closePdfVoucherModal()" class="min-h-[44px] px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm flex items-center gap-1.5">
+                <button type="button" onclick="printRequisitionPdf()" class="min-h-[42px] px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs sm:text-sm hidden sm:flex items-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
+                    <span>พิมพ์</span>
+                </button>
+                <button type="button" onclick="closePdfVoucherModal()" class="min-h-[42px] px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5">
                     <i data-lucide="x" class="w-4 h-4"></i>
                     <span>ปิด</span>
                 </button>
@@ -692,11 +669,13 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- SCRIPTS: LUCIDE ICONS, SUPABASE SDK, QR SCANNER & APPLICATION LOGIC   -->
+    <!-- SCRIPTS: LUCIDE ICONS, SUPABASE SDK, QR SCANNER, PDF & APP LOGIC      -->
     <!-- ===================================================================== -->
     <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="./vendor/html2canvas.min.js"></script>
+    <script src="./vendor/jspdf.umd.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

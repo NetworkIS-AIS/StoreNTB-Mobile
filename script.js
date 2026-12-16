@@ -630,15 +630,20 @@ const state = {
     dataSource: "fallback",
     currentEmployee: null,
     lastVoucherData: null,
+    lastVoucherPdfUrl: null,
+    lastVoucherPdfFilename: "",
+    lastVoucherPdfKey: "",
     historyItems: [],
     signaturesLoaded: false,
     storeHeadSignature: {
         url: "",
+        dataUrl: "",
         name: "นายทัพพ์วริศ พฤกษ์ทรานนท์",
         empId: "560827"
     },
     approverSignature: {
         url: "",
+        dataUrl: "",
         name: "นายโยธิน วงศ์ศรีเสลา",
         empId: "560826"
     }
@@ -949,10 +954,16 @@ function enterApp() {
 function goHome() {
     closeDetailModal();
     closeCartModal();
-    closeImageZoom();
     closeScannerModal();
     closeHistoryModal();
+    closeWithdrawSuccessModal();
     closePdfVoucherModal();
+
+    if (state.lastVoucherPdfUrl) {
+        try {
+            URL.revokeObjectURL(state.lastVoucherPdfUrl);
+        } catch (_) {}
+    }
 
     try {
         sessionStorage.removeItem(SESSION_STORAGE_KEY);
@@ -961,6 +972,9 @@ function goHome() {
     state.currentEmployee = null;
     state.selectedPartId = null;
     state.lastVoucherData = null;
+    state.lastVoucherPdfUrl = null;
+    state.lastVoucherPdfFilename = "";
+    state.lastVoucherPdfKey = "";
     state.historyItems = [];
     state.cart = [];
     state.jobIdInput = "";
@@ -1345,7 +1359,6 @@ function renderCartUI() {
         ? `${totalItems} รายการ · รวม ${totalUnits} ชิ้น`
         : "ยังไม่มีอะไหล่ในตะกร้า";
 
-    const headerCartCount = document.getElementById("header-cart-count");
     const deskSummary = document.getElementById("desktop-cart-summary");
     const deskClear = document.getElementById("desktop-cart-clear-btn");
     const deskItems = document.getElementById("desktop-cart-items");
@@ -1356,7 +1369,6 @@ function renderCartUI() {
     const mobClear = document.getElementById("mobile-cart-clear-btn");
     const mobItems = document.getElementById("mobile-cart-items");
 
-    if (headerCartCount) headerCartCount.textContent = String(totalUnits);
     if (deskSummary) deskSummary.textContent = summaryText;
     if (deskClear) deskClear.classList.toggle("hidden", totalItems === 0);
     if (deskItems) deskItems.innerHTML = buildCartItemsHtml(details);
@@ -1496,8 +1508,6 @@ async function submitCartWithdrawal() {
         }
     }
 
-    state.isSubmittingWithdraw = false;
-
     // Keep only items that failed and still have stock > 0
     state.cart = failedItems
         .filter(item => item.qty > 0)
@@ -1508,13 +1518,11 @@ async function submitCartWithdrawal() {
         state.isSparePart = false;
     }
 
-    updateWelcomeStats();
-    renderPartsList();
-    renderCartUI();
-
+    let batchVoucher = null;
+    let pdfResult = null;
     if (succeededVouchers.length > 0) {
         const first = succeededVouchers[0];
-        const batchVoucher = succeededVouchers.length === 1
+        batchVoucher = succeededVouchers.length === 1
             ? first
             : {
                 isBatch: true,
@@ -1529,13 +1537,21 @@ async function submitCartWithdrawal() {
             };
 
         state.lastVoucherData = batchVoucher;
+        pdfResult = await saveWithdrawalPdfImmediately(batchVoucher);
+    }
+
+    state.isSubmittingWithdraw = false;
+
+    updateWelcomeStats();
+    renderPartsList();
+    renderCartUI();
+
+    if (batchVoucher) {
         closeCartModal();
-        openPdfVoucherModal(batchVoucher);
+        openWithdrawSuccessModal(batchVoucher, pdfResult);
 
         if (failedItems.length > 0) {
             showToast(`เบิกสำเร็จ ${succeededVouchers.length} รายการ (ไม่สำเร็จ ${failedItems.length} รายการ)`, "warning");
-        } else {
-            showToast(`บันทึกการเบิกสำเร็จ ${succeededVouchers.length} รายการ`);
         }
     } else if (rpcMissingHit) {
         showToast("ยังไม่ได้ติดตั้งฟังก์ชัน withdraw_inventory_item ในฐานข้อมูล", "error");
@@ -1929,33 +1945,20 @@ function renderModalPage() {
     if (kickerEl) kickerEl.textContent = `รหัส ${safeId} · ${part.sku}`;
     if (titleEl) titleEl.textContent = part.name;
 
-    let statusText = "พร้อมเบิก";
-    let statusIcon = "check-circle-2";
     let stockNumColor = "text-emerald-700 dark:text-emerald-400";
-    let stockFrameClass = "border border-emerald-500/75 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
     if (part.stock === 0) {
-        statusText = "หมดสต็อก";
-        statusIcon = "x-circle";
         stockNumColor = "text-rose-600 dark:text-rose-400";
-        stockFrameClass = "border border-rose-500/80 bg-rose-500/10 text-rose-600 dark:text-rose-400";
     } else if (part.stock <= part.minStock) {
-        statusText = "ใกล้หมด";
-        statusIcon = "alert-triangle";
         stockNumColor = "text-amber-700 dark:text-amber-400";
-        stockFrameClass = "border border-amber-500/85 bg-amber-500/10 text-amber-700 dark:text-amber-400";
     }
 
     // 1. TOP: Large Hero Image + 2. MIDDLE BAR: ข้อมูล | สเปก
     const topHeroAndTabsHtml = `
-        <button type="button" onclick="openImageZoom()" class="group w-full flex flex-col items-center focus:outline-none">
+        <div class="w-full flex flex-col items-center">
             <div class="w-full max-w-[340px] aspect-square rounded-3xl neu-inset p-3 flex items-center justify-center overflow-hidden">
                 ${renderPartMedia(part)}
             </div>
-            <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--neu-text-secondary)] group-hover:text-[var(--neu-text-primary)]">
-                <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
-                <span>แตะที่รูปเพื่อขยายเต็มหน้าจอ</span>
-            </span>
-        </button>
+        </div>
 
         <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl neu-inset">
             <button type="button" onclick="setModalPage(1)" class="min-h-[44px] px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${state.modalPage === 1 ? "neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]" : "text-[var(--neu-text-secondary)]"}">
@@ -1973,16 +1976,6 @@ function renderModalPage() {
     if (state.modalPage === 1) {
         tabBodyHtml = `
             <div class="space-y-3.5">
-                <div class="space-y-1.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--neu-text-secondary)]">
-                        <span>${escapeHtml(part.category)}</span>
-                        <span class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 font-semibold ${stockFrameClass}">
-                            <i data-lucide="${statusIcon}" class="w-3.5 h-3.5"></i>
-                            <span>${statusText}</span>
-                        </span>
-                    </div>
-                    <h4 class="font-display font-bold text-lg sm:text-xl leading-snug">${escapeHtml(part.name)}</h4>
-                </div>
 
                 <!-- Highlighted Shelf Location + Stock Count -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2060,51 +2053,16 @@ function renderModalPage() {
 }
 
 // =====================================================================
-// IMAGE ZOOM, LIVE CAMERA BARCODE/QR SCANNER & TOAST
+// LIVE CAMERA BARCODE/QR SCANNER & TOAST
 // =====================================================================
-function openImageZoom() {
-    const part = findSelectedPart();
-    if (!part) return;
-
-    const modal = document.getElementById("image-zoom-modal");
-    const container = document.getElementById("zoomed-image-container");
-    const caption = document.getElementById("zoomed-caption");
-
-    if (container) container.innerHTML = `<div class="w-full h-[65dvh] max-h-[460px] flex items-center justify-center">${renderPartMedia(part)}</div>`;
-    if (caption) caption.textContent = `รหัส ${part.article_id} · ${part.name}`;
-    if (modal) modal.classList.remove("hidden");
-}
-
-function closeImageZoom() {
-    const modal = document.getElementById("image-zoom-modal");
-    if (modal) modal.classList.add("hidden");
-}
 
 let activeQrScanner = null;
 let isScannerStopping = false;
-
-function populateQuickScanCodes() {
-    const container = document.getElementById("scanner-quick-codes");
-    if (!container) return;
-
-    const candidates = INVENTORY_DATA.slice(0, 4);
-    if (candidates.length === 0) return;
-
-    container.innerHTML = candidates.map(item => {
-        const code = escapeHtml(item.sku || item.article_id);
-        return `
-            <button type="button" data-code="${code}" onclick="simulateScanSuccess(this.dataset.code)" class="min-h-[44px] px-3 rounded-xl neu-btn font-mono text-xs font-semibold truncate">
-                ${code}
-            </button>
-        `;
-    }).join("");
-}
 
 function openScannerModal() {
     const modal = document.getElementById("scanner-modal");
     if (!modal) return;
 
-    populateQuickScanCodes();
     modal.classList.remove("hidden");
     startLiveScanner();
 }
@@ -2136,8 +2094,8 @@ async function startLiveScanner() {
     if (typeof window.Html5Qrcode !== "function") {
         if (readerEl) readerEl.classList.add("hidden");
         if (fallbackView) fallbackView.classList.remove("hidden");
-        if (statusEl) statusEl.textContent = "โหมดค้นหารหัสตัวอย่าง";
-        if (errorDetail) errorDetail.textContent = "ไม่พบไลบรารีสแกนกล้อง กรุณาเลือกรหัสตัวอย่างด้านล่างหรือพิมพ์ค้นหา";
+        if (statusEl) statusEl.textContent = "ไม่สามารถใช้กล้องได้";
+        if (errorDetail) errorDetail.textContent = "ไม่พบไลบรารีสแกนกล้อง กรุณาพิมพ์ค้นหารหัสอะไหล่โดยตรง";
         return;
     }
 
@@ -2147,7 +2105,15 @@ async function startLiveScanner() {
         activeQrScanner = new window.Html5Qrcode("qr-reader");
         await activeQrScanner.start(
             { facingMode: "environment" },
-            { fps: 10, qrbox: { width: 220, height: 140 }, aspectRatio: 1.4 },
+            {
+                fps: 10,
+                aspectRatio: 1.0,
+                qrbox: (viewfinderWidth, viewfinderHeight) => {
+                    const width = Math.max(120, Math.min(viewfinderWidth - 16, Math.floor(viewfinderWidth * 0.86)));
+                    const height = Math.max(120, Math.min(viewfinderHeight - 16, Math.floor(viewfinderHeight * 0.78)));
+                    return { width, height };
+                }
+            },
             (decodedText) => {
                 handleScannedCode(decodedText);
             },
@@ -2161,7 +2127,7 @@ async function startLiveScanner() {
         if (fallbackView) fallbackView.classList.remove("hidden");
         if (statusEl) statusEl.textContent = "ไม่สามารถใช้กล้องได้";
         if (errorDetail) {
-            errorDetail.textContent = "เบราว์เซอร์ไม่ได้รับสิทธิ์กล้อง หรือไม่ได้เปิดผ่าน HTTPS (เลือกใช้ปุ่มรหัสตัวอย่างด้านล่างได้)";
+            errorDetail.textContent = "เบราว์เซอร์ไม่ได้รับสิทธิ์กล้อง หรือไม่ได้เปิดผ่าน HTTPS";
         }
     }
 }
@@ -2355,16 +2321,35 @@ function getStoragePublicUrl(objectPath) {
     return data?.publicUrl || "";
 }
 
+async function fetchImageAsDataUrl(url) {
+    if (!url || /^data:image\//i.test(url)) return url || "";
+    try {
+        const res = await fetch(url, { mode: "cors", credentials: "omit" });
+        if (!res.ok) return "";
+        const blob = await res.blob();
+        return await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : "");
+            reader.onerror = () => resolve("");
+            reader.readAsDataURL(blob);
+        });
+    } catch (_) {
+        return "";
+    }
+}
+
 async function loadDefaultSignaturesFromStorage(force = false) {
     if (state.signaturesLoaded && !force) return;
 
     state.storeHeadSignature = {
         url: getStoragePublicUrl(STORE_HEAD_SIGNATURE_PATH),
+        dataUrl: state.storeHeadSignature?.dataUrl || "",
         name: "นายทัพพ์วริศ พฤกษ์ทรานนท์",
         empId: "560827"
     };
     state.approverSignature = {
         url: getStoragePublicUrl(APPROVER_SIGNATURE_PATH),
+        dataUrl: state.approverSignature?.dataUrl || "",
         name: "นายโยธิน วงศ์ศรีเสลา",
         empId: "560826"
     };
@@ -2405,9 +2390,222 @@ async function loadDefaultSignaturesFromStorage(force = false) {
             const path = folderPath ? `${folderPath}/${matchedApprover.name}` : matchedApprover.name;
             state.approverSignature.url = getStoragePublicUrl(path);
         }
+
+        const [storeDataUrl, approverDataUrl] = await Promise.all([
+            fetchImageAsDataUrl(state.storeHeadSignature.url),
+            fetchImageAsDataUrl(state.approverSignature.url)
+        ]);
+        if (storeDataUrl) state.storeHeadSignature.dataUrl = storeDataUrl;
+        if (approverDataUrl) state.approverSignature.dataUrl = approverDataUrl;
+
         state.signaturesLoaded = true;
     } catch (err) {
         console.warn("Using configured default signature paths:", err);
+    }
+}
+
+function getVoucherDocRef(v) {
+    return String(v?.primary_doc_no || v?.doc_no || "voucher").trim();
+}
+
+function buildVoucherPdfFilename(v) {
+    const safeRef = getVoucherDocRef(v).replace(/[^\w.-]+/g, "_");
+    return `SpareHub_${safeRef}.pdf`;
+}
+
+function triggerPdfBlobDownload(blob, filename, voucherKey = "") {
+    if (!blob) return false;
+    try {
+        if (state.lastVoucherPdfUrl) {
+            URL.revokeObjectURL(state.lastVoucherPdfUrl);
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        state.lastVoucherPdfUrl = blobUrl;
+        state.lastVoucherPdfFilename = filename;
+        state.lastVoucherPdfKey = voucherKey;
+
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = filename;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+            if (link.parentNode) link.parentNode.removeChild(link);
+        }, 1200);
+        return true;
+    } catch (err) {
+        console.warn("PDF download trigger failed:", err);
+        return false;
+    }
+}
+
+async function generateVoucherPdfBlob(v) {
+    if (!v || typeof window.html2canvas !== "function" || !window.jspdf?.jsPDF) {
+        return null;
+    }
+
+    await loadDefaultSignaturesFromStorage(false);
+    await Promise.all([
+        state.storeHeadSignature.url && !state.storeHeadSignature.dataUrl
+            ? fetchImageAsDataUrl(state.storeHeadSignature.url).then(d => { if (d) state.storeHeadSignature.dataUrl = d; })
+            : Promise.resolve(),
+        state.approverSignature.url && !state.approverSignature.dataUrl
+            ? fetchImageAsDataUrl(state.approverSignature.url).then(d => { if (d) state.approverSignature.dataUrl = d; })
+            : Promise.resolve()
+    ]);
+    if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready.catch(() => {});
+    }
+
+    const host = document.createElement("div");
+    host.style.cssText = [
+        "position: fixed",
+        "left: -12000px",
+        "top: 0",
+        "width: 794px",
+        "min-height: 1122px",
+        "background: #ffffff",
+        "color: #111315",
+        "padding: 38px",
+        "box-sizing: border-box",
+        "z-index: -1",
+        "pointer-events: none",
+        "display: flex",
+        "flex-direction: column",
+        "justify-content: space-between"
+    ].join("; ");
+
+    host.innerHTML = buildPdfVoucherHtml(v, { forPdfExport: true });
+    document.body.appendChild(host);
+
+    try {
+        const imgs = Array.from(host.querySelectorAll("img"));
+        if (imgs.length > 0) {
+            await Promise.all(imgs.map(img => new Promise(resolve => {
+                if (img.complete) return resolve();
+                img.addEventListener("load", resolve, { once: true });
+                img.addEventListener("error", resolve, { once: true });
+                setTimeout(resolve, 2500);
+            })));
+        }
+
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        const canvas = await window.html2canvas(host, {
+            scale: 2,
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: "#ffffff",
+            width: 794,
+            windowWidth: 794,
+            logging: false
+        });
+
+        const imgData = canvas.toDataURL("image/jpeg", 0.94);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: "a4"
+        });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        let heightLeft = imgHeight;
+        let positionY = 0;
+
+        pdf.addImage(imgData, "JPEG", 0, positionY, imgWidth, imgHeight, undefined, "FAST");
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 2) {
+            positionY = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, "JPEG", 0, positionY, imgWidth, imgHeight, undefined, "FAST");
+            heightLeft -= pageHeight;
+        }
+
+        return {
+            blob: pdf.output("blob"),
+            filename: buildVoucherPdfFilename(v),
+            key: String(v.doc_no || v.primary_doc_no || "")
+        };
+    } catch (err) {
+        console.error("Failed to generate PDF blob:", err);
+        return null;
+    } finally {
+        if (host.parentNode) host.parentNode.removeChild(host);
+    }
+}
+
+async function saveWithdrawalPdfImmediately(v) {
+    const generated = await generateVoucherPdfBlob(v);
+    if (!generated || !generated.blob) {
+        return { ok: false, filename: buildVoucherPdfFilename(v) };
+    }
+    const downloaded = triggerPdfBlobDownload(generated.blob, generated.filename, generated.key);
+    return { ok: downloaded, filename: generated.filename };
+}
+
+async function downloadCurrentVoucherPdf() {
+    const v = state.lastVoucherData;
+    if (!v) return;
+
+    const currentKey = String(v.doc_no || v.primary_doc_no || "");
+    if (state.lastVoucherPdfUrl && state.lastVoucherPdfKey === currentKey && state.lastVoucherPdfFilename) {
+        const link = document.createElement("a");
+        link.href = state.lastVoucherPdfUrl;
+        link.download = state.lastVoucherPdfFilename;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+            if (link.parentNode) link.parentNode.removeChild(link);
+        }, 1200);
+        showToast(`บันทึกไฟล์ ${state.lastVoucherPdfFilename} แล้ว`);
+        return;
+    }
+
+    showToast("กำลังสร้างไฟล์ PDF...");
+    const result = await saveWithdrawalPdfImmediately(v);
+    if (result.ok) {
+        showToast(`บันทึกไฟล์ ${result.filename} เรียบร้อยแล้ว`);
+    } else {
+        printRequisitionPdf();
+    }
+}
+
+function openWithdrawSuccessModal(v, pdfResult) {
+    const modal = document.getElementById("withdraw-success-modal");
+    const docEl = document.getElementById("withdraw-success-doc-no");
+    const statusEl = document.getElementById("withdraw-success-pdf-status");
+    if (!modal) return;
+
+    if (docEl) {
+        docEl.textContent = v?.doc_no || v?.primary_doc_no || "-";
+    }
+    if (statusEl) {
+        statusEl.textContent = pdfResult?.ok
+            ? `บันทึกไฟล์ PDF (${pdfResult.filename}) เรียบร้อยแล้ว`
+            : "พร้อมดูและบันทึกไฟล์ใบเบิกอะไหล่";
+    }
+
+    modal.classList.remove("hidden");
+    refreshLucideIcons();
+}
+
+function closeWithdrawSuccessModal() {
+    const modal = document.getElementById("withdraw-success-modal");
+    if (modal) modal.classList.add("hidden");
+}
+
+function viewSavedWithdrawalPdf() {
+    closeWithdrawSuccessModal();
+    if (state.lastVoucherData) {
+        openPdfVoucherModal(state.lastVoucherData);
     }
 }
 
@@ -2453,15 +2651,18 @@ function handleSignatureImageError(imgEl, widthClass) {
     wrapper.outerHTML = `<div class="h-20 flex items-end justify-center pb-2"><div class="${escapeHtml(widthClass)} border-b border-dashed border-slate-400"></div></div>`;
 }
 
-function buildSignatureSlotHtml(sigObj, fallbackLabel, fallbackLineWidth = "w-44") {
+function buildSignatureSlotHtml(sigObj, fallbackLabel, fallbackLineWidth = "w-44", forPdfExport = false) {
     const safeName = escapeHtml(sigObj?.name || fallbackLabel);
     const safeWidth = escapeHtml(fallbackLineWidth);
+    const imgSrc = forPdfExport
+        ? (sigObj?.dataUrl || "")
+        : (sigObj?.dataUrl || sigObj?.url || "");
 
-    if (sigObj && sigObj.url) {
+    if (imgSrc) {
         return `
             <div class="h-20 flex items-center justify-center my-1">
                 <img
-                    src="${escapeHtml(sigObj.url)}"
+                    src="${escapeHtml(imgSrc)}"
                     alt="${safeName}"
                     referrerPolicy="no-referrer"
                     data-line-width="${safeWidth}"
@@ -2481,10 +2682,9 @@ function buildSignatureSlotHtml(sigObj, fallbackLabel, fallbackLineWidth = "w-44
     `;
 }
 
-function renderPdfVoucher() {
-    const container = document.getElementById("pdf-a4-sheet");
-    const v = state.lastVoucherData;
-    if (!container || !v) return;
+function buildPdfVoucherHtml(v, options = {}) {
+    if (!v) return "";
+    const forPdfExport = Boolean(options.forPdfExport);
 
     const lineItems = Array.isArray(v.items) && v.items.length > 0 ? v.items : [v];
     const isMulti = lineItems.length > 1;
@@ -2517,7 +2717,7 @@ function renderPdfVoucher() {
                         · คงเหลือสุทธิ: <span class="font-mono font-bold text-[#111315]">${escapeHtml(item.balance_after)}</span>
                     </div>
                 </td>
-                <td class="py-3 px-3 font-mono text-xs font-semibold text-[#525866] align-top hidden sm:table-cell print:table-cell border-r border-[#d4d6da]">
+                <td class="py-3 px-3 font-mono text-xs font-semibold text-[#525866] align-top ${forPdfExport ? "table-cell" : "hidden sm:table-cell print:table-cell"} border-r border-[#d4d6da]">
                     ${escapeHtml(item.brand || "-")} / ${escapeHtml(item.model || "-")}
                 </td>
                 <td class="py-3 px-3 text-right font-mono text-lg font-bold tabular-nums text-[#111315] align-top border-r border-[#d4d6da]">
@@ -2533,13 +2733,15 @@ function renderPdfVoucher() {
     const storeHeadSignatureBlock = buildSignatureSlotHtml(
         state.storeHeadSignature,
         "นายทัพพ์วริศ พฤกษ์ทรานนท์",
-        "w-44"
+        "w-44",
+        forPdfExport
     );
 
     const approverSignatureBlock = buildSignatureSlotHtml(
         state.approverSignature,
         "นายโยธิน วงศ์ศรีเสลา",
-        "w-48"
+        "w-48",
+        forPdfExport
     );
 
     const sparePartRemarkHtml = v.is_spare_part ? `
@@ -2549,10 +2751,10 @@ function renderPdfVoucher() {
         </div>
     ` : "";
 
-    container.innerHTML = `
+    return `
         <div class="space-y-6">
             <!-- Swiss Typographic Header -->
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b-2 border-[#111315]">
+            <div class="flex ${forPdfExport ? "flex-row items-end" : "flex-col sm:flex-row sm:items-end"} justify-between gap-4 pb-5 border-b-2 border-[#111315]">
                 <div>
                     <div class="text-xs font-semibold text-[#d92b2b] tracking-wide mb-1">
                         ใบขอเบิกวัสดุและอะไหล่ · คลังอะไหล่ช่าง
@@ -2562,7 +2764,7 @@ function renderPdfVoucher() {
                     </h1>
                 </div>
 
-                <div class="sm:text-right border border-[#d4d6da] bg-[#f5f5f3] px-4 py-2.5 shrink-0">
+                <div class="${forPdfExport ? "text-right" : "sm:text-right"} border border-[#d4d6da] bg-[#f5f5f3] px-4 py-2.5 shrink-0">
                     <div class="text-[11px] font-semibold text-[#525866]">เลขที่เอกสาร</div>
                     <div class="font-mono text-lg font-bold text-[#111315] mt-0.5">${escapeHtml(headerDocNo)}</div>
                     <div class="text-xs text-[#525866] mt-0.5">${escapeHtml(formattedDate)}</div>
@@ -2570,7 +2772,7 @@ function renderPdfVoucher() {
             </div>
 
             <!-- Metadata Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 border border-[#d4d6da] divide-y sm:divide-y-0 sm:divide-x divide-[#d4d6da] text-sm">
+            <div class="grid ${forPdfExport ? "grid-cols-2 divide-y-0 divide-x" : "grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x"} border border-[#d4d6da] divide-[#d4d6da] text-sm">
                 <div class="p-3.5 space-y-1.5">
                     <div class="flex justify-between gap-2">
                         <span class="text-[#525866] font-medium">ผู้ขอเบิก:</span>
@@ -2601,7 +2803,7 @@ function renderPdfVoucher() {
                         <tr class="bg-[#111315] text-white text-xs">
                             <th class="py-2.5 px-3 font-semibold text-center w-12 border-r border-[#2b303a]">ลำดับ</th>
                             <th class="py-2.5 px-3 font-semibold border-r border-[#2b303a]">รหัส / รายการอะไหล่</th>
-                            <th class="py-2.5 px-3 font-semibold hidden sm:table-cell print:table-cell border-r border-[#2b303a]">ยี่ห้อ / รุ่น</th>
+                            <th class="py-2.5 px-3 font-semibold ${forPdfExport ? "table-cell" : "hidden sm:table-cell print:table-cell"} border-r border-[#2b303a]">ยี่ห้อ / รุ่น</th>
                             <th class="py-2.5 px-3 font-semibold text-right w-24 border-r border-[#2b303a]">จำนวน</th>
                             <th class="py-2.5 px-3 font-semibold text-center w-20">หน่วย</th>
                         </tr>
@@ -2621,7 +2823,7 @@ function renderPdfVoucher() {
 
         <!-- 3-Column Approval Signatures -->
         <div class="pt-8 mt-8 border-t border-[#d4d6da]">
-            <div class="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 border border-[#d4d6da] divide-y sm:divide-y-0 sm:divide-x divide-[#d4d6da] text-center">
+            <div class="grid ${forPdfExport ? "grid-cols-3 divide-y-0 divide-x" : "grid-cols-1 sm:grid-cols-3 print:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x"} border border-[#d4d6da] divide-[#d4d6da] text-center">
                 <div class="p-4 flex flex-col justify-between">
                     <div class="text-xs font-bold text-[#525866]">ผู้ขอเบิก</div>
                     <div>
@@ -2664,6 +2866,13 @@ function renderPdfVoucher() {
             </div>
         </div>
     `;
+}
+
+function renderPdfVoucher() {
+    const container = document.getElementById("pdf-a4-sheet");
+    const v = state.lastVoucherData;
+    if (!container || !v) return;
+    container.innerHTML = buildPdfVoucherHtml(v, { forPdfExport: false });
 }
 
 // =====================================================================

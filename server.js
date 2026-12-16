@@ -22,7 +22,11 @@ const NO_CACHE_FILES = new Set([
 ]);
 
 app.use((req, res, next) => {
-  if (BLOCKED_FILES.has(req.path) || req.path.startsWith('/.')) {
+  if (
+    BLOCKED_FILES.has(req.path) ||
+    req.path.startsWith('/.') ||
+    req.path.startsWith('/node_modules')
+  ) {
     return res.status(404).send('Not found');
   }
   if (NO_CACHE_FILES.has(req.path)) {
@@ -31,6 +35,14 @@ app.use((req, res, next) => {
     res.setHeader('Expires', '0');
   }
   next();
+});
+
+app.get('/vendor/html2canvas.min.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'node_modules', 'html2canvas', 'dist', 'html2canvas.min.js'));
+});
+
+app.get('/vendor/jspdf.umd.min.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'node_modules', 'jspdf', 'dist', 'jspdf.umd.min.js'));
 });
 
 app.use(express.static(path.join(__dirname), { index: 'index.html' }));

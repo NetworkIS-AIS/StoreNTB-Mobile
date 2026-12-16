@@ -76,6 +76,14 @@ body {
     border: 1px solid var(--neu-border-subtle);
 }
 
+.neu-modal-surface {
+    background-color: var(--neu-surface);
+    box-shadow:
+        0 20px 44px -10px rgba(15, 23, 42, 0.38),
+        0 4px 12px rgba(15, 23, 42, 0.14);
+    border: 1px solid var(--neu-border-subtle);
+}
+
 .neu-surface-sm {
     background-color: var(--neu-surface);
     box-shadow:
@@ -131,6 +139,24 @@ body {
 }
 
 .neu-btn-primary:active:not(:disabled) {
+    transform: scale(0.985);
+}
+
+.neu-btn-danger {
+    background-color: #dc2626;
+    color: #ffffff;
+    box-shadow:
+        5px 5px 12px var(--neu-shadow-dark),
+        -4px -4px 10px var(--neu-shadow-light),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+.neu-btn-danger:hover:not(:disabled) {
+    background-color: #b91c1c;
+}
+
+.neu-btn-danger:active:not(:disabled) {
     transform: scale(0.985);
 }
 
@@ -215,10 +241,17 @@ body {
 }
 
 /* Clean QR reader video styling inside scanner modal */
+#qr-reader {
+    width: 100% !important;
+    border: none !important;
+}
+
 #qr-reader video {
     width: 100% !important;
-    border-radius: 12px;
+    min-height: 280px;
+    border-radius: 14px;
     object-fit: cover;
+    display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -255,10 +288,10 @@ body {
     #inventory-screen,
     #detail-modal,
     #cart-modal,
-    #image-zoom-modal,
     #scanner-modal,
     #history-modal,
     #ios-install-modal,
+    #withdraw-success-modal,
     #toast,
     .no-print {
         display: none !important;
