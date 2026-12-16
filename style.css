@@ -5,7 +5,7 @@
     --neu-bg: #e6ebf2;
     --neu-bg-alt: #dde3ec;
     --neu-surface: #e6ebf2;
-    --neu-header: rgba(230, 235, 242, 0.92);
+    --neu-header: rgba(230, 235, 242, 0.94);
     --neu-shadow-light: #ffffff;
     --neu-shadow-dark: #c3ccd8;
     --neu-text-primary: #1e293b;
@@ -20,6 +20,7 @@
 
 html {
     font-size: 16px;
+    overflow-x: hidden;
 }
 
 html.large-text {
@@ -30,7 +31,7 @@ html.dark {
     --neu-bg: #232730;
     --neu-bg-alt: #1c2028;
     --neu-surface: #232730;
-    --neu-header: rgba(35, 39, 48, 0.92);
+    --neu-header: rgba(35, 39, 48, 0.94);
     --neu-shadow-light: #2e3440;
     --neu-shadow-dark: #161920;
     --neu-text-primary: #f1f5f9;
@@ -43,25 +44,25 @@ html.dark {
 }
 
 body {
-    font-family: 'IBM Plex Sans Thai', sans-serif;
+    font-family: 'Prompt', sans-serif;
     background-color: var(--neu-bg);
     color: var(--neu-text-primary);
+    overflow-x: hidden;
     transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
     -webkit-tap-highlight-color: transparent;
 }
 
+.font-display,
+.font-mono {
+    font-family: 'Prompt', sans-serif;
+}
+
 .font-display {
-    font-family: 'Anuphan', 'IBM Plex Sans Thai', sans-serif;
     text-wrap: balance;
 }
 
-.font-mono,
 .tabular-nums {
     font-variant-numeric: tabular-nums;
-}
-
-.font-mono {
-    font-family: 'IBM Plex Mono', monospace;
 }
 
 /* =====================================================================
@@ -156,6 +157,13 @@ body {
     box-shadow: 0 4px 14px -4px var(--neu-shadow-dark);
 }
 
+.neu-footer-bar {
+    background-color: var(--neu-header);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 -4px 14px -4px var(--neu-shadow-dark);
+}
+
 .neu-divider {
     border-color: var(--neu-divider);
 }
@@ -169,7 +177,7 @@ body {
     scrollbar-width: none;
 }
 
-/* Compositor-only bottom sheet motion (<= 200ms) */
+/* Compositor-only bottom sheet & fullscreen modal motion (<= 200ms) */
 .modal-backdrop {
     transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -180,11 +188,19 @@ body {
     max-height: calc(var(--app-vh) * 0.94);
 }
 
-.bottom-sheet.closed {
+.fullscreen-sheet {
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    height: var(--app-vh);
+    max-height: var(--app-vh);
+}
+
+.bottom-sheet.closed,
+.fullscreen-sheet.closed {
     transform: translateY(100%);
 }
 
-.bottom-sheet.open {
+.bottom-sheet.open,
+.fullscreen-sheet.open {
     transform: translateY(0);
 }
 
@@ -195,7 +211,7 @@ body {
 }
 
 .safe-bottom-bar {
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
 }
 
 /* Clean QR reader video styling inside scanner modal */
@@ -242,6 +258,7 @@ body {
     #image-zoom-modal,
     #scanner-modal,
     #history-modal,
+    #ios-install-modal,
     #toast,
     .no-print {
         display: none !important;

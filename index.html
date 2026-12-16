@@ -10,6 +10,7 @@
 
     <!-- Favicon, Home Screen Shortcut & PWA Manifest -->
     <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="คลังอะไหล่">
@@ -19,10 +20,10 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
     <link rel="manifest" href="./manifest.webmanifest">
 
-    <!-- Google Fonts: Anuphan, IBM Plex Sans Thai & IBM Plex Mono -->
+    <!-- Google Fonts: Prompt (Primary Font Throughout) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS (v3 Play CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -32,9 +33,9 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
-                        display: ['"Anuphan"', '"IBM Plex Sans Thai"', 'sans-serif'],
-                        mono: ['"IBM Plex Mono"', 'monospace'],
+                        sans: ['"Prompt"', 'sans-serif'],
+                        display: ['"Prompt"', 'sans-serif'],
+                        mono: ['"Prompt"', 'sans-serif'],
                     }
                 }
             }
@@ -44,26 +45,29 @@
     <!-- Custom Neumorphism Stylesheet -->
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="antialiased selection:bg-[#2563eb] selection:text-white min-h-dvh flex flex-col">
+<body class="antialiased selection:bg-[#2563eb] selection:text-white min-h-dvh w-full max-w-full overflow-x-hidden flex flex-col">
 
     <!-- ===================================================================== -->
     <!-- 1. LANDING / NEUMORPHIC EMPLOYEE LOGIN SCREEN                         -->
     <!-- ===================================================================== -->
-    <section id="landing-screen" class="flex-1 flex flex-col min-h-dvh">
+    <section id="landing-screen" class="flex-1 flex flex-col min-h-dvh w-full max-w-full overflow-x-hidden">
         <!-- Top Bar -->
-        <header class="neu-header sticky top-0 z-20">
-            <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-                <span class="font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap shrink-0">
-                    คลังอะไหล่ช่าง
-                </span>
+        <header class="neu-header sticky top-0 z-20 w-full">
+            <div class="max-w-[1200px] mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+                    <img src="./icon-192.png" alt="คลังอะไหล่ช่าง" class="w-8 h-8 rounded-xl object-cover shrink-0 shadow-sm">
+                    <span class="font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap truncate">
+                        คลังอะไหล่ช่าง
+                    </span>
+                </div>
 
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle min-h-[42px] px-3.5 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle min-h-[40px] px-3 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
                         <i data-lucide="type" class="w-4 h-4 text-[#2563eb] dark:text-[#60a5fa]"></i>
                         <span class="large-text-label">ตัวใหญ่</span>
                     </button>
 
-                    <button type="button" onclick="toggleTheme()" aria-label="สลับโหมดมืดและสว่าง" class="min-h-[42px] px-3.5 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
+                    <button type="button" onclick="toggleTheme()" aria-label="สลับโหมดมืดและสว่าง" class="min-h-[40px] px-3 rounded-xl neu-btn flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
                         <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
                         <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
                         <span class="dark:hidden">โหมดมืด</span>
@@ -76,13 +80,13 @@
         <!-- Main Login Workspace -->
         <main class="flex-1 max-w-[1160px] w-full mx-auto px-4 sm:px-6 py-6 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <!-- Login Card First on Mobile -->
-            <div class="lg:col-span-6 lg:order-2">
-                <form onsubmit="event.preventDefault(); verifyEmployeeAndEnter();" class="neu-surface rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="lg:col-span-6 lg:order-2 min-w-0">
+                <form onsubmit="event.preventDefault(); verifyEmployeeAndEnter();" class="neu-surface rounded-3xl p-5 sm:p-8 space-y-5">
                     <div class="flex items-center gap-3.5">
                         <div class="w-12 h-12 rounded-2xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
                             <i data-lucide="wrench" class="w-6 h-6"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <h1 class="font-display text-xl sm:text-2xl font-bold leading-tight">เข้าสู่ระบบเบิกอะไหล่</h1>
                             <p class="text-xs sm:text-sm text-[var(--neu-text-secondary)] mt-0.5">กรอกอีเมลและรหัสพนักงานเพื่อใช้งาน</p>
                         </div>
@@ -120,7 +124,7 @@
                                     autocomplete="current-password"
                                     placeholder="กรอกรหัสพนักงาน"
                                     oninput="handleEmpIdInput(this)"
-                                    class="w-full h-12 pl-11 pr-12 rounded-xl neu-inset font-mono text-lg font-semibold tracking-wider focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 transition"
+                                    class="w-full h-12 pl-11 pr-12 rounded-xl neu-inset text-lg font-semibold tracking-wider tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 transition"
                                 >
                                 <button
                                     id="toggle-emp-id-btn"
@@ -146,11 +150,17 @@
                         <span id="emp-login-btn-text">เข้าสู่คลังอะไหล่</span>
                         <i data-lucide="arrow-right" class="w-5 h-5"></i>
                     </button>
+
+                    <!-- In-App PWA Install Button (Auto-hides when installed) -->
+                    <button id="pwa-install-btn-login" type="button" onclick="handlePwaInstallClick()" class="hidden w-full min-h-[46px] px-4 rounded-2xl neu-btn text-sm font-semibold text-[#2563eb] dark:text-[#60a5fa] flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+                        <span>ติดตั้งเป็นแอปบนมือถือ</span>
+                    </button>
                 </form>
             </div>
 
             <!-- Left Editorial Overview -->
-            <div class="lg:col-span-6 lg:order-1 space-y-6">
+            <div class="lg:col-span-6 lg:order-1 space-y-5 min-w-0">
                 <div class="space-y-2.5">
                     <p class="text-xs sm:text-sm font-semibold text-[#2563eb] dark:text-[#60a5fa]">
                         ระบบเบิกจ่ายอะไหล่สำหรับช่างเทคนิค
@@ -160,12 +170,12 @@
                     </h2>
                 </div>
 
-                <div class="space-y-3.5">
+                <div class="space-y-3">
                     <div class="neu-surface-sm rounded-2xl p-4 flex items-center gap-4">
                         <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
                             <i data-lucide="list" class="w-5 h-5"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="font-semibold text-sm sm:text-base">รายการเรียงเดี่ยว อ่านง่าย</div>
                             <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">ภาพด้านซ้าย ข้อมูลสำคัญด้านขวา แสดงหน้าละ 10 รายการ</div>
                         </div>
@@ -175,9 +185,9 @@
                         <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
                             <i data-lucide="maximize-2" class="w-5 h-5"></i>
                         </div>
-                        <div>
-                            <div class="font-semibold text-sm sm:text-base">แตะดูภาพใหญ่ พร้อมสเปกครบ</div>
-                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">สลับดูข้อมูลสั้นๆ และสเปกทั้งหมดก่อนกดหยิบใส่ตะกร้า</div>
+                        <div class="min-w-0">
+                            <div class="font-semibold text-sm sm:text-base">แตะดูภาพใหญ่เต็มจอ พร้อมสเปกครบ</div>
+                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">ดูตำแหน่งชั้นวางชัดเจน สลับดูสเปกแล้วกดหยิบใส่ตะกร้า</div>
                         </div>
                     </div>
 
@@ -185,9 +195,9 @@
                         <div class="w-11 h-11 rounded-xl neu-inset flex items-center justify-center shrink-0 text-[#2563eb] dark:text-[#60a5fa]">
                             <i data-lucide="printer" class="w-5 h-5"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="font-semibold text-sm sm:text-base">เบิกรวมหลายรายการในใบเดียว</div>
-                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">ระบุเลข Job ID หรือเบิกเป็น Spare part และพิมพ์ PDF ได้ทันที</div>
+                            <div class="text-xs sm:text-sm text-[var(--neu-text-secondary)]">อัปเดตเวอร์ชันอัตโนมัติบนมือถือโดยไม่ต้องลบแอปลงใหม่</div>
                         </div>
                     </div>
                 </div>
@@ -198,17 +208,20 @@
     <!-- ===================================================================== -->
     <!-- 2. MAIN NEUMORPHIC INVENTORY LIST & CART WORKSPACE                    -->
     <!-- ===================================================================== -->
-    <section id="inventory-screen" class="hidden flex-col min-h-dvh">
-        <!-- Sticky 1-Row 3-Zone Top App Bar (56px height) -->
-        <header id="inventory-header" class="sticky top-0 z-30 h-14 neu-header">
-            <div class="max-w-[1360px] mx-auto h-full px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3 lg:gap-8">
-                <!-- Zone 1: Brand Wordmark -->
-                <span class="font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap shrink-0">
-                    คลังอะไหล่ช่าง
-                </span>
+    <section id="inventory-screen" class="hidden flex-col min-h-dvh w-full max-w-full overflow-x-hidden">
+        <!-- Sticky 1-Row Top Bar (56px height, Logo + Brand, Nav, Cart + Exit) -->
+        <header id="inventory-header" class="sticky top-0 z-30 h-14 w-full neu-header">
+            <div class="max-w-[1360px] mx-auto h-full px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 lg:gap-8">
+                <!-- Zone 1: App Logo + Brand Wordmark -->
+                <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+                    <img src="./icon-192.png" alt="คลังอะไหล่ช่าง" class="w-8 h-8 rounded-xl object-cover shrink-0 shadow-sm">
+                    <span class="font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap truncate">
+                        คลังอะไหล่ช่าง
+                    </span>
+                </div>
 
                 <!-- Zone 2: Concise Single-Line Text Links (Desktop) -->
-                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--neu-text-secondary)]">
+                <nav class="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-[var(--neu-text-secondary)]">
                     <button type="button" onclick="openHistoryModal()" class="hover:text-[var(--neu-text-primary)] hover:underline underline-offset-4 whitespace-nowrap shrink-0 min-h-[44px] flex items-center gap-1.5">
                         <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
                         <span>ประวัติเบิก</span>
@@ -229,21 +242,15 @@
                     </button>
                 </nav>
 
-                <!-- Zone 3: Technician + Cart (Mobile) + Exit -->
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <div id="logged-in-employee-badge" class="hidden sm:flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--neu-text-secondary)] whitespace-nowrap">
-                        <span id="logged-in-employee-name" class="text-[var(--neu-text-primary)] font-semibold max-w-[150px] truncate">-</span>
-                        <span aria-hidden="true">·</span>
-                        <span id="logged-in-employee-id" class="font-mono tabular-nums">-</span>
-                    </div>
-
+                <!-- Zone 3: Cart (Mobile) + Exit -->
+                <div class="flex items-center gap-2 shrink-0">
                     <button type="button" onclick="openCartModal()" class="lg:hidden min-h-[40px] px-3 rounded-xl neu-btn text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
                         <i data-lucide="shopping-cart" class="w-4 h-4 text-[#2563eb] dark:text-[#60a5fa] shrink-0"></i>
                         <span>ตะกร้า</span>
-                        <span id="header-cart-count" class="font-mono font-bold text-[#2563eb] dark:text-[#60a5fa] tabular-nums">0</span>
+                        <span id="header-cart-count" class="font-bold text-[#2563eb] dark:text-[#60a5fa] tabular-nums">0</span>
                     </button>
 
-                    <button type="button" onclick="goHome()" class="min-h-[40px] px-3.5 rounded-xl neu-btn text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <button type="button" onclick="goHome()" class="min-h-[40px] px-3 rounded-xl neu-btn text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
                         <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
                         <span>ออก</span>
                     </button>
@@ -252,42 +259,50 @@
         </header>
 
         <!-- Main Workspace Grid -->
-        <main class="flex-1 max-w-[1360px] w-full mx-auto px-3.5 sm:px-5 lg:px-6 py-4 lg:py-6 pb-24 lg:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <main class="flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-5 lg:px-6 pt-3.5 pb-24 lg:py-6 lg:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
 
             <!-- LEFT / 1-COLUMN CATALOG COLUMN (8 cols on lg+) -->
-            <div class="lg:col-span-8 space-y-4 min-w-0">
+            <div class="lg:col-span-8 space-y-3.5 min-w-0 w-full">
 
                 <!-- Mobile Quick Utility Row (In-flow) -->
-                <div class="grid grid-cols-4 gap-2 md:hidden">
-                    <button type="button" onclick="openHistoryModal()" class="min-h-[44px] px-2 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap truncate">
+                <div class="grid grid-cols-4 gap-2 md:hidden w-full">
+                    <button type="button" onclick="openHistoryModal()" class="min-h-[44px] px-1.5 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden">
                         <i data-lucide="history" class="w-3.5 h-3.5 shrink-0 text-[#2563eb] dark:text-[#60a5fa]"></i>
-                        <span>ประวัติ</span>
+                        <span class="truncate">ประวัติ</span>
                     </button>
-                    <button id="refresh-inventory-btn" type="button" onclick="refreshInventory()" class="min-h-[44px] px-2 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap truncate">
+                    <button id="refresh-inventory-btn" type="button" onclick="refreshInventory()" class="min-h-[44px] px-1.5 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden">
                         <i id="refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
-                        <span>รีเฟรช</span>
+                        <span class="truncate">รีเฟรช</span>
                     </button>
-                    <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle min-h-[44px] px-2 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap truncate">
+                    <button type="button" onclick="toggleLargeTextMode()" class="large-text-toggle min-h-[44px] px-1.5 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden">
                         <i data-lucide="type" class="w-3.5 h-3.5 shrink-0 text-[#2563eb] dark:text-[#60a5fa]"></i>
-                        <span class="large-text-label">ตัวใหญ่</span>
+                        <span class="large-text-label truncate">ตัวใหญ่</span>
                     </button>
-                    <button type="button" onclick="toggleTheme()" class="min-h-[44px] px-2 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap truncate">
+                    <button type="button" onclick="toggleTheme()" class="min-h-[44px] px-1.5 rounded-xl neu-btn text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden">
                         <i data-lucide="moon" class="w-3.5 h-3.5 shrink-0 dark:hidden"></i>
                         <i data-lucide="sun" class="w-3.5 h-3.5 shrink-0 hidden dark:inline text-amber-400"></i>
-                        <span class="dark:hidden">มืด</span>
-                        <span class="hidden dark:inline">สว่าง</span>
+                        <span class="dark:hidden truncate">มืด</span>
+                        <span class="hidden dark:inline truncate">สว่าง</span>
                     </button>
                 </div>
 
-                <!-- Mobile Technician Line -->
-                <div id="mobile-employee-line" class="sm:hidden flex items-center justify-between text-xs text-[var(--neu-text-secondary)] px-1">
-                    <span>ผู้เบิก: <strong id="mobile-employee-name" class="text-[var(--neu-text-primary)]">-</strong></span>
-                    <span id="mobile-employee-id" class="font-mono tabular-nums">-</span>
+                <!-- Technician Strip (Clean, All Screens, Zero Header Overflow) -->
+                <div id="employee-info-line" class="flex items-center justify-between gap-3 text-xs sm:text-sm text-[var(--neu-text-secondary)] px-1 min-w-0">
+                    <span class="truncate min-w-0">
+                        ผู้เบิก: <strong id="mobile-employee-name" class="text-[var(--neu-text-primary)] font-semibold">-</strong>
+                    </span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="mobile-employee-id" class="tabular-nums font-medium whitespace-nowrap">-</span>
+                        <button id="pwa-install-btn-app" type="button" onclick="handlePwaInstallClick()" class="hidden min-h-[34px] px-2.5 rounded-lg neu-btn text-xs font-semibold text-[#2563eb] dark:text-[#60a5fa] flex items-center gap-1 whitespace-nowrap shrink-0">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>ติดตั้งแอป</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Offline Warning Banner -->
                 <div id="fallback-warning-banner" class="hidden p-3.5 rounded-2xl neu-inset text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-2.5">
-                    <span class="flex items-center gap-2">
+                    <span class="flex items-center gap-2 min-w-0">
                         <i data-lucide="wifi-off" class="w-4 h-4 shrink-0"></i>
                         <span>กำลังแสดงข้อมูลออฟไลน์ (งดตัดเบิกจริงชั่วคราว)</span>
                     </span>
@@ -297,7 +312,7 @@
                 </div>
 
                 <!-- Search + Barcode Scanner Bar -->
-                <div class="flex items-stretch gap-2.5">
+                <div class="flex items-stretch gap-2.5 w-full min-w-0">
                     <div class="relative flex-1 min-w-0">
                         <i data-lucide="search" class="w-5 h-5 text-[var(--neu-text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                         <input
@@ -305,59 +320,59 @@
                             type="text"
                             oninput="handleSearch()"
                             placeholder="ค้นหาชื่ออะไหล่ รหัส หรือชั้นวาง..."
-                            class="w-full h-12 pl-11 pr-12 rounded-2xl neu-inset text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]/35 transition"
+                            class="w-full h-12 pl-11 pr-11 rounded-2xl neu-inset text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]/35 transition"
                         >
-                        <button id="clear-search-btn" type="button" onclick="clearSearch()" aria-label="ล้างคำค้นหา" class="hidden min-w-[44px] min-h-[44px] text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2">
+                        <button id="clear-search-btn" type="button" onclick="clearSearch()" aria-label="ล้างคำค้นหา" class="hidden min-w-[44px] min-h-[44px] text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] flex items-center justify-center absolute right-0.5 top-1/2 -translate-y-1/2">
                             <i data-lucide="x" class="w-5 h-5"></i>
                         </button>
                     </div>
 
-                    <button type="button" onclick="openScannerModal()" class="min-h-[48px] px-4 sm:px-5 rounded-2xl neu-btn-primary flex items-center gap-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
+                    <button type="button" onclick="openScannerModal()" class="min-h-[48px] px-3.5 sm:px-5 rounded-2xl neu-btn-primary flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
                         <i data-lucide="scan-barcode" class="w-5 h-5 shrink-0"></i>
                         <span>สแกน</span>
                     </button>
                 </div>
 
                 <!-- Segmented Status Filter Bar -->
-                <div class="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl neu-inset">
-                    <button type="button" onclick="setStatusFilter('all')" data-status="all" class="status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]">
-                        <span class="whitespace-nowrap">ทั้งหมด</span>
-                        <span id="stat-total" class="font-mono text-xs tabular-nums">-</span>
+                <div class="grid grid-cols-4 gap-1 sm:gap-1.5 p-1.5 rounded-2xl neu-inset w-full">
+                    <button type="button" onclick="setStatusFilter('all')" data-status="all" class="status-pill min-h-[44px] px-1 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 neu-surface-sm text-[#2563eb] dark:text-[#60a5fa] min-w-0">
+                        <span class="whitespace-nowrap truncate max-w-full">ทั้งหมด</span>
+                        <span id="stat-total" class="text-xs tabular-nums">-</span>
                     </button>
-                    <button type="button" onclick="setStatusFilter('in_stock')" data-status="in_stock" class="status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)]">
-                        <span class="whitespace-nowrap">พร้อมเบิก</span>
-                        <span id="stat-instock" class="font-mono text-xs tabular-nums">-</span>
+                    <button type="button" onclick="setStatusFilter('in_stock')" data-status="in_stock" class="status-pill min-h-[44px] px-1 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] min-w-0">
+                        <span class="whitespace-nowrap truncate max-w-full">พร้อมเบิก</span>
+                        <span id="stat-instock" class="text-xs tabular-nums">-</span>
                     </button>
-                    <button type="button" onclick="setStatusFilter('low_stock')" data-status="low_stock" class="status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)]">
-                        <span class="whitespace-nowrap">ใกล้หมด</span>
-                        <span id="stat-low" class="font-mono text-xs tabular-nums">-</span>
+                    <button type="button" onclick="setStatusFilter('low_stock')" data-status="low_stock" class="status-pill min-h-[44px] px-1 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] min-w-0">
+                        <span class="whitespace-nowrap truncate max-w-full">ใกล้หมด</span>
+                        <span id="stat-low" class="text-xs tabular-nums">-</span>
                     </button>
-                    <button type="button" onclick="setStatusFilter('out_of_stock')" data-status="out_of_stock" class="status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)]">
-                        <span class="whitespace-nowrap">หมดสต็อก</span>
-                        <span id="stat-out" class="font-mono text-xs tabular-nums">-</span>
+                    <button type="button" onclick="setStatusFilter('out_of_stock')" data-status="out_of_stock" class="status-pill min-h-[44px] px-1 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] min-w-0">
+                        <span class="whitespace-nowrap truncate max-w-full">หมดสต็อก</span>
+                        <span id="stat-out" class="text-xs tabular-nums">-</span>
                     </button>
                 </div>
 
                 <!-- Category Filter Tabs -->
-                <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
+                <div id="category-filter-bar" class="w-full max-w-full flex items-center gap-2 overflow-x-auto no-scrollbar py-1.5 px-1">
                     <button type="button" onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill min-h-[40px] px-4 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 neu-btn-primary">
                         ทุกหมวดหมู่
                     </button>
                 </div>
 
                 <!-- Loading Skeleton (1-Column Horizontal Row Skeletons) -->
-                <div id="loading-state" class="hidden flex-col gap-3.5">
-                    <div class="neu-surface rounded-2xl p-3.5 flex items-center gap-3.5 animate-pulse">
+                <div id="loading-state" class="hidden flex-col gap-3 w-full">
+                    <div class="neu-surface rounded-2xl p-3 flex items-center gap-3.5 animate-pulse w-full">
                         <div class="w-20 h-20 rounded-xl neu-inset shrink-0"></div>
-                        <div class="flex-1 space-y-2.5">
+                        <div class="flex-1 min-w-0 space-y-2.5">
                             <div class="h-3 w-1/3 rounded neu-inset"></div>
                             <div class="h-4 w-4/5 rounded neu-inset"></div>
                             <div class="h-3 w-1/2 rounded neu-inset"></div>
                         </div>
                     </div>
-                    <div class="neu-surface rounded-2xl p-3.5 flex items-center gap-3.5 animate-pulse">
+                    <div class="neu-surface rounded-2xl p-3 flex items-center gap-3.5 animate-pulse w-full">
                         <div class="w-20 h-20 rounded-xl neu-inset shrink-0"></div>
-                        <div class="flex-1 space-y-2.5">
+                        <div class="flex-1 min-w-0 space-y-2.5">
                             <div class="h-3 w-1/3 rounded neu-inset"></div>
                             <div class="h-4 w-4/5 rounded neu-inset"></div>
                             <div class="h-3 w-1/2 rounded neu-inset"></div>
@@ -365,13 +380,13 @@
                     </div>
                 </div>
 
-                <!-- 1-COLUMN PARTS LIST (10 items/page, left thumbnail + right details, NO add-to-cart button) -->
-                <div id="parts-list" class="flex flex-col gap-3.5">
+                <!-- 1-COLUMN PARTS LIST (10 items/page, left thumbnail + right details) -->
+                <div id="parts-list" class="flex flex-col gap-3 w-full min-w-0">
                     <!-- Populated dynamically by renderPartsList() -->
                 </div>
 
                 <!-- Empty State -->
-                <div id="empty-state" class="hidden neu-surface rounded-3xl p-10 flex-col items-center justify-center text-center">
+                <div id="empty-state" class="hidden neu-surface rounded-3xl p-8 sm:p-10 flex-col items-center justify-center text-center w-full">
                     <div class="w-14 h-14 rounded-2xl neu-inset flex items-center justify-center text-[var(--neu-text-secondary)] mb-3">
                         <i data-lucide="package-search" class="w-7 h-7"></i>
                     </div>
@@ -381,39 +396,21 @@
                         แสดงอะไหล่ทั้งหมด
                     </button>
                 </div>
-
-                <!-- Pagination Bar -->
-                <div id="pagination-bar" class="flex items-center justify-between gap-3 pt-2">
-                    <button id="prev-page-btn" type="button" onclick="changePage(-1)" class="min-h-[44px] px-4 rounded-xl neu-btn font-semibold text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
-                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                        <span>ก่อนหน้า</span>
-                    </button>
-
-                    <div class="flex flex-col items-center justify-center gap-1.5">
-                        <span id="page-indicator" class="font-mono text-sm font-semibold tabular-nums">หน้า 1 / 1</span>
-                        <div id="page-dots" class="flex items-center gap-1.5"></div>
-                    </div>
-
-                    <button id="next-page-btn" type="button" onclick="changePage(1)" class="min-h-[44px] px-4 rounded-xl neu-btn font-semibold text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
-                        <span>ถัดไป</span>
-                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                    </button>
-                </div>
             </div>
 
             <!-- RIGHT / DESKTOP CART PANEL (4 cols on lg+) -->
-            <aside id="desktop-cart-panel" class="hidden lg:flex lg:col-span-4 lg:sticky lg:top-20 neu-surface rounded-3xl flex-col max-h-[calc(100dvh-6.5rem)] overflow-hidden">
+            <aside id="desktop-cart-panel" class="hidden lg:flex lg:col-span-4 lg:sticky lg:top-20 neu-surface rounded-3xl flex-col max-h-[calc(100dvh-9.5rem)] overflow-hidden">
                 <div class="px-5 py-4 border-b neu-divider flex items-center justify-between gap-2 shrink-0">
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
                         <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-[#2563eb] dark:text-[#60a5fa] shrink-0">
                             <i data-lucide="shopping-cart" class="w-5 h-5"></i>
                         </div>
-                        <div>
-                            <h2 class="font-display text-base font-bold">ตะกร้าเบิกอะไหล่</h2>
-                            <p id="desktop-cart-summary" class="text-xs text-[var(--neu-text-secondary)] tabular-nums">ยังไม่มีอะไหล่ในตะกร้า</p>
+                        <div class="min-w-0">
+                            <h2 class="font-display text-base font-bold truncate">ตะกร้าเบิกอะไหล่</h2>
+                            <p id="desktop-cart-summary" class="text-xs text-[var(--neu-text-secondary)] tabular-nums truncate">ยังไม่มีอะไหล่ในตะกร้า</p>
                         </div>
                     </div>
-                    <button id="desktop-cart-clear-btn" type="button" onclick="clearCart()" class="hidden min-h-[38px] px-3 rounded-xl neu-btn text-xs font-semibold text-rose-600 dark:text-rose-400">
+                    <button id="desktop-cart-clear-btn" type="button" onclick="clearCart()" class="hidden min-h-[38px] px-3 rounded-xl neu-btn text-xs font-semibold text-rose-600 dark:text-rose-400 shrink-0">
                         ล้าง
                     </button>
                 </div>
@@ -430,23 +427,30 @@
             </aside>
         </main>
 
-        <!-- MOBILE STICKY CART BAR (Shown < lg when cart has items; <= 60px) -->
-        <div id="mobile-cart-bar" class="hidden lg:hidden fixed bottom-0 left-0 right-0 z-30 neu-header border-t neu-divider safe-bottom-bar">
-            <div class="px-4 min-h-[60px] py-2 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-[#2563eb] dark:text-[#60a5fa] shrink-0">
-                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+        <!-- PINNED BOTTOM PAGINATION BAR (+ MOBILE CART CTA WHEN CART > 0) -->
+        <div id="pagination-bar" class="fixed bottom-0 left-0 right-0 z-30 w-full neu-footer-bar border-t neu-divider safe-bottom-bar">
+            <div class="max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-6 pt-2 pb-0.5 flex items-center justify-between gap-2">
+                <div class="flex items-center justify-between gap-2 flex-1 min-w-0 lg:max-w-[calc(66.666%-0.75rem)]">
+                    <button id="prev-page-btn" type="button" onclick="changePage(-1)" class="min-h-[42px] px-3 sm:px-4 rounded-xl neu-btn font-semibold text-xs sm:text-sm flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shrink-0">
+                        <i data-lucide="chevron-left" class="w-4 h-4 shrink-0"></i>
+                        <span class="hidden sm:inline">ก่อนหน้า</span>
+                    </button>
+
+                    <div class="flex flex-col items-center justify-center gap-1 min-w-0">
+                        <span id="page-indicator" class="text-xs sm:text-sm font-semibold tabular-nums whitespace-nowrap">หน้า 1 / 1</span>
+                        <div id="page-dots" class="flex items-center gap-1"></div>
                     </div>
-                    <div class="min-w-0">
-                        <div class="text-[11px] text-[var(--neu-text-secondary)]">ตะกร้าเบิกอะไหล่</div>
-                        <div id="mobile-cart-bar-summary" class="font-mono text-sm font-semibold tabular-nums truncate">
-                            0 รายการ · 0 ชิ้น
-                        </div>
-                    </div>
+
+                    <button id="next-page-btn" type="button" onclick="changePage(1)" class="min-h-[42px] px-3 sm:px-4 rounded-xl neu-btn font-semibold text-xs sm:text-sm flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none shrink-0">
+                        <span class="hidden sm:inline">ถัดไป</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 shrink-0"></i>
+                    </button>
                 </div>
-                <button type="button" onclick="openCartModal()" class="min-h-[44px] px-4 rounded-xl neu-btn-primary font-semibold text-sm flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                    <span>ดูตะกร้า</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+
+                <!-- Mobile Quick Cart CTA inside Pinned Bottom Bar (Visible < lg when cart has items) -->
+                <button id="mobile-cart-dock-btn" type="button" onclick="openCartModal()" class="hidden lg:hidden min-h-[42px] px-3 rounded-xl neu-btn-primary text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <i data-lucide="shopping-cart" class="w-4 h-4 shrink-0"></i>
+                    <span id="mobile-cart-bar-summary" class="tabular-nums">ตะกร้า (0)</span>
                 </button>
             </div>
         </div>
@@ -488,34 +492,37 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 4. PART DETAIL MODAL (TOP BIG PHOTO -> INFO/SPEC BAR -> ADD TO CART)  -->
+    <!-- 4. FULLSCREEN PART DETAIL MODAL (IMAGE -> INFO/SPEC -> ADD TO CART)   -->
     <!-- ===================================================================== -->
-    <div id="detail-modal" class="hidden fixed inset-0 z-40 flex flex-col justify-end sm:items-center sm:justify-center sm:p-4">
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 flex flex-col">
         <div id="modal-backdrop" onclick="closeDetailModal()" class="modal-backdrop opacity-0 fixed inset-0 bg-slate-900/55 backdrop-blur-[2px]"></div>
 
-        <div id="bottom-sheet" class="bottom-sheet closed relative z-10 max-w-xl w-full mx-auto neu-surface rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sm:h-auto sm:max-h-[90dvh]">
-            <!-- Minimal Sheet Header -->
-            <div class="px-5 pt-3 pb-3 border-b neu-divider shrink-0">
-                <div class="w-10 h-1.5 rounded-full neu-inset mx-auto mb-3 sm:hidden"></div>
-                <div class="flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <div id="modal-part-kicker" class="font-mono text-xs text-[var(--neu-text-secondary)] truncate">-</div>
+        <div id="bottom-sheet" class="fullscreen-sheet closed relative z-10 w-full h-dvh neu-surface flex flex-col overflow-hidden">
+            <!-- Fullscreen Top Bar -->
+            <div class="border-b neu-divider shrink-0">
+                <div class="max-w-2xl w-full mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div id="modal-part-kicker" class="text-xs text-[var(--neu-text-secondary)] truncate">-</div>
                         <h3 id="modal-part-title" class="font-display text-base sm:text-lg font-bold truncate">รายละเอียดอะไหล่</h3>
                     </div>
-                    <button type="button" onclick="closeDetailModal()" aria-label="ปิดรายละเอียด" class="min-w-[44px] min-h-[44px] rounded-xl neu-btn flex items-center justify-center shrink-0">
+                    <button type="button" onclick="closeDetailModal()" aria-label="ปิดรายละเอียด" class="min-w-[42px] min-h-[42px] rounded-xl neu-btn flex items-center justify-center shrink-0">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Scrollable Body: Big Photo on Top + Tab Bar (ข้อมูลสั้นๆ | สเปก) + Active Tab Content -->
-            <div id="modal-content" class="flex-1 min-h-0 px-5 py-4 overflow-y-auto overscroll-contain space-y-4">
-                <!-- Populated dynamically by renderModalPage() -->
+            <!-- Scrollable Fullscreen Content Body -->
+            <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+                <div id="modal-content" class="max-w-2xl w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
+                    <!-- Populated dynamically by renderModalPage() -->
+                </div>
             </div>
 
             <!-- Fixed Bottom Bar: Qty Stepper + หยิบใส่ตะกร้า -->
-            <div id="modal-actions" class="px-5 py-3.5 safe-bottom-bar border-t neu-divider flex items-center gap-3 shrink-0">
-                <!-- Populated dynamically by renderModalPage() -->
+            <div class="border-t neu-divider safe-bottom-bar shrink-0">
+                <div id="modal-actions" class="max-w-2xl w-full mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
+                    <!-- Populated dynamically by renderModalPage() -->
+                </div>
             </div>
         </div>
     </div>
@@ -523,7 +530,7 @@
     <!-- ===================================================================== -->
     <!-- 5. FULLSCREEN PRODUCT IMAGE ZOOM MODAL                                -->
     <!-- ===================================================================== -->
-    <div id="image-zoom-modal" onclick="closeImageZoom()" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex flex-col items-center justify-center p-4">
+    <div id="image-zoom-modal" onclick="closeImageZoom()" class="hidden fixed inset-0 z-[60] bg-slate-950/90 flex flex-col items-center justify-center p-4">
         <button type="button" onclick="closeImageZoom()" class="mb-3 self-end min-h-[44px] px-4 rounded-xl neu-surface text-sm font-semibold flex items-center gap-1.5">
             <i data-lucide="x" class="w-4 h-4"></i>
             <span>ปิดรูปขยาย</span>
@@ -574,7 +581,7 @@
                     หรือแตะเลือกรหัสตัวอย่าง:
                 </div>
                 <div id="scanner-quick-codes" class="grid grid-cols-2 gap-2.5">
-                    <button type="button" onclick="simulateScanSuccess('SKF-6205-2RS')" class="min-h-[44px] px-3 rounded-xl neu-btn font-mono text-xs font-semibold truncate">
+                    <button type="button" onclick="simulateScanSuccess('SKF-6205-2RS')" class="min-h-[44px] px-3 rounded-xl neu-btn text-xs font-semibold truncate">
                         SKF-6205-2RS
                     </button>
                 </div>
@@ -585,7 +592,7 @@
     <!-- ===================================================================== -->
     <!-- 7. WITHDRAWAL HISTORY MODAL (RE-PRINT PDF VOUCHERS)                   -->
     <!-- ===================================================================== -->
-    <div id="history-modal" onclick="closeHistoryModal()" class="hidden fixed inset-0 z-40 bg-slate-900/55 backdrop-blur-[2px] flex flex-col justify-end sm:items-center sm:justify-center sm:p-4">
+    <div id="history-modal" onclick="closeHistoryModal()" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex flex-col justify-end sm:items-center sm:justify-center sm:p-4">
         <div onclick="event.stopPropagation()" class="neu-surface rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[86dvh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b neu-divider flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5">
@@ -621,9 +628,31 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 8. TOAST NOTIFICATION BANNER                                          -->
+    <!-- 8. IOS SAFARI INSTALL GUIDE MODAL                                     -->
     <!-- ===================================================================== -->
-    <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-150 max-w-md w-[92%]">
+    <div id="ios-install-modal" onclick="closeIosInstallGuide()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="neu-surface rounded-3xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-lg font-bold">ติดตั้งแอปบน iPhone / iPad</h3>
+                <button type="button" onclick="closeIosInstallGuide()" aria-label="ปิดคำแนะนำ" class="min-w-[40px] min-h-[40px] rounded-xl neu-btn flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-2.5 text-sm text-[var(--neu-text-secondary)] leading-relaxed">
+                <p>1. แตะปุ่ม <strong class="text-[var(--neu-text-primary)]">แชร์ (Share)</strong> ที่แถบด้านล่างของ Safari</p>
+                <p>2. เลื่อนลงแล้วเลือก <strong class="text-[var(--neu-text-primary)]">เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></p>
+                <p>3. เมื่อเปิดใช้งานจากหน้าจอโฮม แอปจะอัปเดตเวอร์ชันใหม่ให้อัตโนมัติโดยไม่ต้องลบแอปลงใหม่</p>
+            </div>
+            <button type="button" onclick="closeIosInstallGuide()" class="w-full min-h-[44px] rounded-xl neu-btn-primary text-sm font-semibold">
+                เข้าใจแล้ว
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 9. TOAST NOTIFICATION BANNER                                          -->
+    <!-- ===================================================================== -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-4 transition-all duration-150 max-w-md w-[92%]">
         <div class="rounded-2xl neu-surface px-4 py-3.5 flex items-center gap-3 text-sm font-semibold">
             <span id="toast-icon" class="shrink-0 text-emerald-600 dark:text-emerald-400">
                 <i data-lucide="check-circle-2" class="w-5 h-5"></i>
@@ -633,7 +662,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 9. A4 PDF REQUISITION VOUCHER PREVIEW & PRINT MODAL                   -->
+    <!-- 10. A4 PDF REQUISITION VOUCHER PREVIEW & PRINT MODAL                  -->
     <!-- ===================================================================== -->
     <div id="pdf-voucher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex flex-col">
         <!-- Top Action Bar (Hidden when printing to PDF) -->

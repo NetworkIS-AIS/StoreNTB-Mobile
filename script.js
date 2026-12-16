@@ -323,21 +323,27 @@ const EXCLUDED_SPEC_COLUMNS = new Set([
 ]);
 
 const SPEC_COLUMN_LABELS = {
-    article_id: "รหัสอะไหล่ (article_id)",
-    article_no: "เลขที่อะไหล่ (article_no)",
-    short_name: "ชื่อย่อ (short_name)",
-    article_desc: "รายละเอียด (article_desc)",
-    group_name: "กลุ่มอะไหล่ (group_name)",
-    brand: "ยี่ห้อ (brand)",
-    model: "รุ่น (model)",
-    type: "ประเภท (type)",
-    unit: "หน่วยนับ (unit)",
-    shelf_id: "โซน/ตู้จัดเก็บ (shelf_id)",
-    shelf_row: "ชั้น/แถว (shelf_row)",
-    onhand: "คงเหลือในคลัง (onhand)",
-    serial_no: "Serial Number",
-    remark: "หมายเหตุ (remark)",
-    updated_at: "อัปเดตล่าสุด (updated_at)"
+    article_id: "รหัสอะไหล่",
+    article_no: "เลขที่อะไหล่",
+    short_name: "ชื่อย่อ",
+    article_desc: "รายละเอียด",
+    group_name: "กลุ่มอะไหล่",
+    brand: "ยี่ห้อ",
+    model: "รุ่น",
+    type: "ประเภท",
+    unit: "หน่วยนับ",
+    shelf_id: "โซน/ตู้จัดเก็บ",
+    shelf_row: "ชั้น/แถว",
+    onhand: "คงเหลือในคลัง",
+    serial_no: "หมายเลขเครื่อง",
+    remark: "หมายเหตุ",
+    updated_at: "อัปเดตล่าสุด",
+    updated_by: "ผู้แก้ไขล่าสุด",
+    location: "สถานที่จัดเก็บ",
+    warehouse: "คลังจัดเก็บ",
+    category: "หมวดหมู่",
+    sku: "รหัสสินค้า",
+    status: "สถานะ"
 };
 
 function buildAllColumnSpecs(row) {
@@ -462,8 +468,8 @@ const FALLBACK_INVENTORY_DATA = [
         searchIndex: "1 skf-6205-2rs ลูกปืนเม็ดกลมตลับ skf 6205-2rs 25x52x15 mm เครื่องกล/ลูกปืน zone a / ชั้น 1 / ช่อง 2",
         specs: {
             "รายละเอียดอะไหล่": "ลูกปืนเม็ดกลมตลับ 25x52x15 mm ฝายางกันฝุ่น 2 ข้าง",
-            "ยี่ห้อ (Brand)": "SKF",
-            "รุ่น (Model)": "6205-2RS1/C3",
+            "ยี่ห้อ": "SKF",
+            "รุ่น": "6205-2RS1/C3",
             "ตำแหน่งจัดเก็บ": "Zone A / ชั้น 1 / ช่อง 2"
         }
     },
@@ -489,8 +495,8 @@ const FALLBACK_INVENTORY_DATA = [
         searchIndex: "2 smc-sy5120-5dz โซลินอยด์วาล์ว 5/2 ทาง 24vdc smc นิวเมติก/วาล์ว zone b / ชั้น 2 / ช่อง 4",
         specs: {
             "รายละเอียดอะไหล่": "โซลินอยด์วาล์วนิวเมติก 5 พอร์ต คอยล์ 24VDC",
-            "ยี่ห้อ (Brand)": "SMC",
-            "รุ่น (Model)": "SY5120-5DZ-01",
+            "ยี่ห้อ": "SMC",
+            "รุ่น": "SY5120-5DZ-01",
             "ตำแหน่งจัดเก็บ": "Zone B / ชั้น 2 / ช่อง 4"
         }
     },
@@ -516,8 +522,8 @@ const FALLBACK_INVENTORY_DATA = [
         searchIndex: "3 omr-e2e-x5me1 พร็อกซิมิตี้เซนเซอร์ m12 npn no omron ไฟฟ้า/เซนเซอร์ zone c / ชั้น 1 / ช่อง 1",
         specs: {
             "รายละเอียดอะไหล่": "เซนเซอร์ตรวจจับโลหะ M12 ระยะ 5 มม. 12-24VDC",
-            "ยี่ห้อ (Brand)": "OMRON",
-            "รุ่น (Model)": "E2E-X5ME1 2M",
+            "ยี่ห้อ": "OMRON",
+            "รุ่น": "E2E-X5ME1 2M",
             "ตำแหน่งจัดเก็บ": "Zone C / ชั้น 1 / ช่อง 1"
         }
     },
@@ -543,8 +549,8 @@ const FALLBACK_INVENTORY_DATA = [
         searchIndex: "4 sch-lc1d18m7 แมกเนติกคอนแทคเตอร์ 18a 220vac schneider ไฟฟ้า/คอนโทรล zone c / ชั้น 3 / ช่อง 2",
         specs: {
             "รายละเอียดอะไหล่": "คอนแทคเตอร์ 3 โพล 18A คอยล์ 220VAC",
-            "ยี่ห้อ (Brand)": "Schneider",
-            "รุ่น (Model)": "LC1D18M7",
+            "ยี่ห้อ": "Schneider",
+            "รุ่น": "LC1D18M7",
             "ตำแหน่งจัดเก็บ": "Zone C / ชั้น 3 / ช่อง 2"
         }
     },
@@ -570,8 +576,8 @@ const FALLBACK_INVENTORY_DATA = [
         searchIndex: "5 bando-b48 สายพานร่องวี bando ร่อง b48 เครื่องกล/สายพาน zone a / ชั้น 4 / ช่อง 5",
         specs: {
             "รายละเอียดอะไหล่": "สายพานร่องวี เบอร์ B48",
-            "ยี่ห้อ (Brand)": "BANDO",
-            "รุ่น (Model)": "B-48",
+            "ยี่ห้อ": "BANDO",
+            "รุ่น": "B-48",
             "ตำแหน่งจัดเก็บ": "Zone A / ชั้น 4 / ช่อง 5"
         }
     },
@@ -597,8 +603,8 @@ const FALLBACK_INVENTORY_DATA = [
         searchIndex: "6 nok-tc-30-50-8 ซีลกันน้ำมัน nok tc 30x50x8 เครื่องกล/ซีล zone a / ชั้น 2 / ช่อง 3",
         specs: {
             "รายละเอียดอะไหล่": "ซีลกันน้ำมัน 30x50x8 mm NBR",
-            "ยี่ห้อ (Brand)": "NOK",
-            "รุ่น (Model)": "TC 30-50-8",
+            "ยี่ห้อ": "NOK",
+            "รุ่น": "TC 30-50-8",
             "ตำแหน่งจัดเก็บ": "Zone A / ชั้น 2 / ช่อง 3"
         }
     }
@@ -806,18 +812,9 @@ function applyLoggedInEmployee(employee) {
         email: employee.email || ""
     };
 
-    const empBadge = document.getElementById("logged-in-employee-badge");
-    const empNameEl = document.getElementById("logged-in-employee-name");
-    const empIdEl = document.getElementById("logged-in-employee-id");
     const mobNameEl = document.getElementById("mobile-employee-name");
     const mobIdEl = document.getElementById("mobile-employee-id");
 
-    if (empNameEl) empNameEl.textContent = state.currentEmployee.fullname_th;
-    if (empIdEl) empIdEl.textContent = `รหัส ${state.currentEmployee.emp_id}`;
-    if (empBadge) {
-        empBadge.classList.remove("hidden");
-        empBadge.classList.add("sm:flex");
-    }
     if (mobNameEl) mobNameEl.textContent = state.currentEmployee.fullname_th;
     if (mobIdEl) mobIdEl.textContent = `รหัส ${state.currentEmployee.emp_id}`;
 }
@@ -977,9 +974,6 @@ function goHome() {
     const clearBtn = document.getElementById("clear-search-btn");
     if (searchInput) searchInput.value = "";
     if (clearBtn) clearBtn.classList.add("hidden");
-
-    const empBadge = document.getElementById("logged-in-employee-badge");
-    if (empBadge) empBadge.classList.add("hidden");
 
     const invScreen = document.getElementById("inventory-screen");
     invScreen.classList.add("hidden");
@@ -1231,7 +1225,7 @@ function buildCartItemsHtml(details) {
                 <div class="min-w-0 flex-1 space-y-2">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <div class="font-mono text-[11px] text-[var(--neu-text-secondary)] truncate">
+                            <div class="text-[11px] text-[var(--neu-text-secondary)] truncate">
                                 รหัส ${safeId} · ${escapeHtml(part.shelf)}
                             </div>
                             <div class="font-semibold text-sm leading-snug line-clamp-2">
@@ -1246,15 +1240,15 @@ function buildCartItemsHtml(details) {
 
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs text-[var(--neu-text-secondary)] tabular-nums">
-                            คงเหลือ <strong class="font-mono text-[var(--neu-text-primary)]">${part.stock}</strong> ${safeUnit}
+                            คงเหลือ <strong class="text-[var(--neu-text-primary)]">${part.stock}</strong> ${safeUnit}
                         </span>
 
                         <div class="inline-flex items-center gap-1 p-1 rounded-xl neu-inset">
                             <button type="button" data-part-id="${safeId}" onclick="updateCartQty(this.dataset.partId, -1)" ${state.isSubmittingWithdraw ? "disabled" : ""} aria-label="ลดจำนวน" class="min-w-[36px] min-h-[36px] rounded-lg neu-btn flex items-center justify-center disabled:opacity-40">
                                 <i data-lucide="minus" class="w-4 h-4"></i>
                             </button>
-                            <span class="font-mono text-sm font-semibold tabular-nums min-w-[44px] text-center px-1 select-none">
-                                ${qty} <span class="font-sans text-[11px] font-normal">${safeUnit}</span>
+                            <span class="text-sm font-semibold tabular-nums min-w-[44px] text-center px-1 select-none">
+                                ${qty} <span class="text-[11px] font-normal">${safeUnit}</span>
                             </span>
                             <button type="button" data-part-id="${safeId}" onclick="updateCartQty(this.dataset.partId, 1)" ${qty >= part.stock || state.isSubmittingWithdraw ? "disabled" : ""} aria-label="เพิ่มจำนวน" class="min-w-[36px] min-h-[36px] rounded-lg neu-btn flex items-center justify-center disabled:opacity-35">
                                 <i data-lucide="plus" class="w-4 h-4"></i>
@@ -1310,7 +1304,7 @@ function renderCartFooterInto(containerId, prefix) {
                         onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitCartWithdrawal(); }"
                         placeholder="เช่น JOB-2026-001"
                         ${state.isSubmittingWithdraw ? "disabled" : ""}
-                        class="w-full h-11 px-3.5 rounded-xl neu-inset font-mono text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563eb]/35"
+                        class="w-full h-11 px-3.5 rounded-xl neu-inset text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563eb]/35"
                     >
                 </div>
             ` : `
@@ -1356,7 +1350,7 @@ function renderCartUI() {
     const deskClear = document.getElementById("desktop-cart-clear-btn");
     const deskItems = document.getElementById("desktop-cart-items");
 
-    const mobBar = document.getElementById("mobile-cart-bar");
+    const mobDockBtn = document.getElementById("mobile-cart-dock-btn");
     const mobBarSummary = document.getElementById("mobile-cart-bar-summary");
     const mobSheetSummary = document.getElementById("mobile-cart-sheet-summary");
     const mobClear = document.getElementById("mobile-cart-clear-btn");
@@ -1368,8 +1362,8 @@ function renderCartUI() {
     if (deskItems) deskItems.innerHTML = buildCartItemsHtml(details);
     renderCartFooterInto("desktop-cart-footer", "desktop");
 
-    if (mobBar) mobBar.classList.toggle("hidden", totalItems === 0);
-    if (mobBarSummary) mobBarSummary.textContent = summaryText;
+    if (mobDockBtn) mobDockBtn.classList.toggle("hidden", totalItems === 0);
+    if (mobBarSummary) mobBarSummary.textContent = `ตะกร้า (${totalUnits})`;
     if (mobSheetSummary) mobSheetSummary.textContent = summaryText;
     if (mobClear) mobClear.classList.toggle("hidden", totalItems === 0);
     if (mobItems) mobItems.innerHTML = buildCartItemsHtml(details);
@@ -1640,8 +1634,8 @@ function setStatusFilter(status) {
         const key = btn.getAttribute("data-status");
         const isSelected = key === status;
         btn.className = isSelected
-            ? "status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]"
-            : "status-pill min-h-[44px] px-1.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)]";
+            ? "status-pill min-h-[44px] px-1 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 neu-surface-sm text-[#2563eb] dark:text-[#60a5fa] min-w-0"
+            : "status-pill min-h-[44px] px-1 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 text-[var(--neu-text-secondary)] hover:text-[var(--neu-text-primary)] min-w-0";
     });
 
     renderPartsList();
@@ -1745,17 +1739,14 @@ function renderPartsList() {
             const safeId = escapeHtml(item.article_id ?? item.id);
             const qtyInCart = getCartQuantity(item.article_id ?? item.id);
 
-            let stockColor = "text-emerald-700 dark:text-emerald-400";
+            let stockFrameClass = "border border-emerald-500/75 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
             let statusIcon = "check-circle-2";
-            let statusText = "พร้อมเบิก";
             if (item.stock === 0) {
-                stockColor = "text-rose-600 dark:text-rose-400";
+                stockFrameClass = "border border-rose-500/80 bg-rose-500/10 text-rose-600 dark:text-rose-400";
                 statusIcon = "x-circle";
-                statusText = "หมดสต็อก";
             } else if (item.stock <= item.minStock) {
-                stockColor = "text-amber-700 dark:text-amber-400";
+                stockFrameClass = "border border-amber-500/85 bg-amber-500/10 text-amber-700 dark:text-amber-400";
                 statusIcon = "alert-triangle";
-                statusText = "ใกล้หมด";
             }
 
             return `
@@ -1765,48 +1756,44 @@ function renderPartsList() {
                     data-part-id="${safeId}"
                     onclick="openDetailModal(this.dataset.partId)"
                     onkeydown="if(event.key==='Enter' || event.key===' '){ event.preventDefault(); openDetailModal(this.dataset.partId); }"
-                    class="neu-card-interactive rounded-2xl p-3 sm:p-3.5 flex items-center gap-3.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
+                    class="neu-card-interactive w-full max-w-full overflow-hidden rounded-2xl p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb]"
                 >
                     <!-- Left: Compact Recessed Thumbnail -->
                     <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl neu-inset p-1.5 shrink-0 flex items-center justify-center overflow-hidden">
                         ${renderPartMedia(item)}
                     </div>
 
-                    <!-- Right: Concise Part Information (No Add-to-Cart Button on List) -->
+                    <!-- Right: Concise Part Information -->
                     <div class="flex-1 min-w-0 space-y-1.5">
-                        <div class="flex flex-wrap items-center gap-x-2 text-xs text-[var(--neu-text-secondary)]">
-                            <span class="font-mono font-semibold text-[var(--neu-text-primary)]">รหัส ${safeId}</span>
-                            <span aria-hidden="true">·</span>
-                            <span class="truncate">${escapeHtml(item.category)}</span>
+                        <div class="flex items-center gap-1.5 text-xs text-[var(--neu-text-secondary)] min-w-0">
+                            <span class="font-semibold text-[var(--neu-text-primary)] shrink-0">รหัส ${safeId}</span>
+                            <span aria-hidden="true" class="shrink-0">·</span>
+                            <span class="truncate min-w-0">${escapeHtml(item.category)}</span>
                             ${qtyInCart > 0 ? `
-                                <span aria-hidden="true">·</span>
-                                <span class="font-semibold text-[#2563eb] dark:text-[#60a5fa] tabular-nums">ในตะกร้า ${qtyInCart}</span>
+                                <span aria-hidden="true" class="shrink-0">·</span>
+                                <span class="font-semibold text-[#2563eb] dark:text-[#60a5fa] tabular-nums shrink-0">ในตะกร้า ${qtyInCart}</span>
                             ` : ""}
                         </div>
 
-                        <h3 class="font-display font-bold text-base sm:text-lg leading-snug line-clamp-2">
+                        <h3 class="font-display font-bold text-base sm:text-lg leading-snug line-clamp-2 break-words">
                             ${escapeHtml(item.name)}
                         </h3>
 
-                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs pt-0.5">
-                            <span class="inline-flex items-center gap-1 text-[var(--neu-text-secondary)] truncate max-w-[200px] sm:max-w-none">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 min-w-0">
+                            <span class="inline-flex items-center gap-1 text-xs font-medium text-[var(--neu-text-secondary)] min-w-0 max-w-full">
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
                                 <span class="truncate">${escapeHtml(item.shelf)}</span>
                             </span>
 
-                            <span class="inline-flex items-center gap-1 font-semibold ${stockColor} tabular-nums shrink-0">
+                            <span class="inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-xs font-semibold tabular-nums shrink-0 ${stockFrameClass}">
                                 <i data-lucide="${statusIcon}" class="w-3.5 h-3.5 shrink-0"></i>
-                                <span>คงเหลือ</span>
-                                <span class="font-mono text-sm font-bold">${item.stock}</span>
-                                <span>${escapeHtml(item.unit)}</span>
-                                <span aria-hidden="true">·</span>
-                                <span>${statusText}</span>
+                                <span>คงเหลือ ${item.stock} ${escapeHtml(item.unit)}</span>
                             </span>
                         </div>
                     </div>
 
                     <!-- Disclosure Indicator -->
-                    <div class="text-[var(--neu-text-secondary)] shrink-0 pl-0.5">
+                    <div class="text-[var(--neu-text-secondary)] shrink-0">
                         <i data-lucide="chevron-right" class="w-5 h-5"></i>
                     </div>
                 </article>
@@ -1824,7 +1811,7 @@ function renderPartsList() {
 }
 
 // =====================================================================
-// DETAIL BOTTOM SHEET (TOP HERO IMAGE -> INFO/SPEC BAR -> ADD TO CART)
+// FULLSCREEN DETAIL MODAL (TOP HERO IMAGE -> INFO/SPEC BAR -> ADD TO CART)
 // =====================================================================
 let detailCloseTimer = null;
 
@@ -1902,9 +1889,7 @@ function adjustDetailQty(delta) {
         qtyValEl.textContent = `${state.detailQty}`;
         decBtn.disabled = state.detailQty <= 1;
         incBtn.disabled = state.detailQty >= part.stock;
-        confirmLabel.textContent = inCart > 0
-            ? `อัปเดตตะกร้า (${state.detailQty} ${part.unit})`
-            : `หยิบใส่ตะกร้า (${state.detailQty} ${part.unit})`;
+        confirmLabel.textContent = inCart > 0 ? "อัปเดตตะกร้า" : "หยิบใส่ตะกร้า";
     } else {
         renderModalPage();
     }
@@ -1947,21 +1932,23 @@ function renderModalPage() {
     let statusText = "พร้อมเบิก";
     let statusIcon = "check-circle-2";
     let stockNumColor = "text-emerald-700 dark:text-emerald-400";
+    let stockFrameClass = "border border-emerald-500/75 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
     if (part.stock === 0) {
         statusText = "หมดสต็อก";
         statusIcon = "x-circle";
         stockNumColor = "text-rose-600 dark:text-rose-400";
+        stockFrameClass = "border border-rose-500/80 bg-rose-500/10 text-rose-600 dark:text-rose-400";
     } else if (part.stock <= part.minStock) {
         statusText = "ใกล้หมด";
         statusIcon = "alert-triangle";
         stockNumColor = "text-amber-700 dark:text-amber-400";
+        stockFrameClass = "border border-amber-500/85 bg-amber-500/10 text-amber-700 dark:text-amber-400";
     }
 
-    // Top Large Hero Image + Segmented Bar (ข้อมูลสั้นๆ | สเปก)
+    // 1. TOP: Large Hero Image + 2. MIDDLE BAR: ข้อมูล | สเปก
     const topHeroAndTabsHtml = `
-        <!-- 1. TOP: Large Hero Image -->
         <button type="button" onclick="openImageZoom()" class="group w-full flex flex-col items-center focus:outline-none">
-            <div class="w-full max-w-[300px] aspect-square rounded-3xl neu-inset p-3 flex items-center justify-center overflow-hidden">
+            <div class="w-full max-w-[340px] aspect-square rounded-3xl neu-inset p-3 flex items-center justify-center overflow-hidden">
                 ${renderPartMedia(part)}
             </div>
             <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--neu-text-secondary)] group-hover:text-[var(--neu-text-primary)]">
@@ -1970,11 +1957,10 @@ function renderModalPage() {
             </span>
         </button>
 
-        <!-- 2. MIDDLE BAR: ข้อมูลสั้นๆ | สเปก -->
         <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl neu-inset">
             <button type="button" onclick="setModalPage(1)" class="min-h-[44px] px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${state.modalPage === 1 ? "neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]" : "text-[var(--neu-text-secondary)]"}">
                 <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
-                <span>ข้อมูลสั้นๆ</span>
+                <span>ข้อมูล</span>
             </button>
             <button type="button" onclick="setModalPage(2)" class="min-h-[44px] px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${state.modalPage === 2 ? "neu-surface-sm text-[#2563eb] dark:text-[#60a5fa]" : "text-[var(--neu-text-secondary)]"}">
                 <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
@@ -1987,11 +1973,10 @@ function renderModalPage() {
     if (state.modalPage === 1) {
         tabBodyHtml = `
             <div class="space-y-3.5">
-                <div class="space-y-1">
-                    <div class="flex flex-wrap items-center gap-x-2 text-xs text-[var(--neu-text-secondary)]">
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--neu-text-secondary)]">
                         <span>${escapeHtml(part.category)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span class="inline-flex items-center gap-1 font-semibold ${stockNumColor}">
+                        <span class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 font-semibold ${stockFrameClass}">
                             <i data-lucide="${statusIcon}" class="w-3.5 h-3.5"></i>
                             <span>${statusText}</span>
                         </span>
@@ -1999,23 +1984,28 @@ function renderModalPage() {
                     <h4 class="font-display font-bold text-lg sm:text-xl leading-snug">${escapeHtml(part.name)}</h4>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="rounded-2xl neu-inset p-3.5">
-                        <div class="text-xs font-medium text-[var(--neu-text-secondary)]">ยอดคงเหลือ</div>
-                        <div class="font-mono text-2xl font-bold tabular-nums mt-1 ${stockNumColor}">
-                            ${part.stock} <span class="text-sm font-sans font-semibold">${safeUnit}</span>
+                <!-- Highlighted Shelf Location + Stock Count -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="rounded-2xl neu-surface-sm border-2 border-[#2563eb]/45 dark:border-[#60a5fa]/45 p-3.5">
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                            <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+                            <span>ตำแหน่งชั้นวาง</span>
+                        </div>
+                        <div class="text-base sm:text-lg font-bold text-[#2563eb] dark:text-[#60a5fa] mt-1 leading-snug">
+                            ${escapeHtml(part.shelf)}
                         </div>
                     </div>
+
                     <div class="rounded-2xl neu-inset p-3.5">
-                        <div class="text-xs font-medium text-[var(--neu-text-secondary)]">ตำแหน่งชั้นวาง</div>
-                        <div class="text-sm sm:text-base font-bold mt-1.5 leading-snug">
-                            ${escapeHtml(part.shelf)}
+                        <div class="text-xs font-medium text-[var(--neu-text-secondary)]">ยอดคงเหลือ</div>
+                        <div class="text-2xl font-bold tabular-nums mt-1 ${stockNumColor}">
+                            ${part.stock} <span class="text-sm font-semibold">${safeUnit}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="rounded-2xl neu-inset p-4">
-                    <div class="text-xs font-semibold text-[var(--neu-text-secondary)] mb-1">รายละเอียดสั้นๆ</div>
+                    <div class="text-xs font-semibold text-[var(--neu-text-secondary)] mb-1">รายละเอียด</div>
                     <p class="text-sm sm:text-base leading-relaxed">${escapeHtml(part.description)}</p>
                 </div>
             </div>
@@ -2040,19 +2030,19 @@ function renderModalPage() {
 
     contentEl.innerHTML = `${topHeroAndTabsHtml}${tabBodyHtml}`;
 
-    // 3. BOTTOM: Qty Stepper + หยิบใส่ตะกร้า (Always pinned at bottom)
+    // 3. BOTTOM: Qty Stepper + หยิบใส่ตะกร้า (No quantity in button text)
     const btnText = part.stock <= 0
         ? "สินค้าหมดสต็อก"
         : inCart > 0
-            ? `อัปเดตตะกร้า (${state.detailQty} ${safeUnit})`
-            : `หยิบใส่ตะกร้า (${state.detailQty} ${safeUnit})`;
+            ? "อัปเดตตะกร้า"
+            : "หยิบใส่ตะกร้า";
 
     actionsEl.innerHTML = `
         <div class="flex items-center gap-1 p-1 rounded-2xl neu-inset shrink-0">
             <button id="modal-qty-dec" type="button" onclick="adjustDetailQty(-1)" ${part.stock <= 0 || state.detailQty <= 1 ? "disabled" : ""} aria-label="ลดจำนวน" class="min-w-[42px] min-h-[42px] rounded-xl neu-btn flex items-center justify-center disabled:opacity-35">
                 <i data-lucide="minus" class="w-4 h-4"></i>
             </button>
-            <span id="modal-qty-value" class="font-mono text-lg font-bold tabular-nums w-10 text-center select-none">
+            <span id="modal-qty-value" class="text-lg font-bold tabular-nums w-10 text-center select-none">
                 ${part.stock > 0 ? state.detailQty : 0}
             </span>
             <button id="modal-qty-inc" type="button" onclick="adjustDetailQty(1)" ${part.stock <= 0 || state.detailQty >= part.stock ? "disabled" : ""} aria-label="เพิ่มจำนวน" class="min-w-[42px] min-h-[42px] rounded-xl neu-btn flex items-center justify-center disabled:opacity-35">
@@ -2677,6 +2667,115 @@ function renderPdfVoucher() {
 }
 
 // =====================================================================
+// PWA INSTALL PROMPT & AUTOMATIC IN-PLACE SERVICE WORKER UPDATES
+// =====================================================================
+let deferredInstallPrompt = null;
+
+function isAppStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+    return /iphone|ipad|ipod/i.test(window.navigator.userAgent || "");
+}
+
+function syncPwaInstallButtons() {
+    const buttons = [
+        document.getElementById("pwa-install-btn-login"),
+        document.getElementById("pwa-install-btn-app")
+    ].filter(Boolean);
+
+    const installed = isAppStandalone();
+    const shouldShow = !installed && (Boolean(deferredInstallPrompt) || isIosDevice());
+
+    buttons.forEach(btn => {
+        btn.classList.toggle("hidden", !shouldShow);
+    });
+}
+
+async function handlePwaInstallClick() {
+    if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try {
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === "accepted") {
+                deferredInstallPrompt = null;
+                syncPwaInstallButtons();
+            }
+        } catch (_) {}
+        return;
+    }
+
+    if (isIosDevice()) {
+        const modal = document.getElementById("ios-install-modal");
+        if (modal) modal.classList.remove("hidden");
+    }
+}
+
+function closeIosInstallGuide() {
+    const modal = document.getElementById("ios-install-modal");
+    if (modal) modal.classList.add("hidden");
+}
+
+function initPwaInstallAndAutoUpdate() {
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        syncPwaInstallButtons();
+    });
+
+    window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        syncPwaInstallButtons();
+        showToast("ติดตั้งแอปลงหน้าจอโฮมเรียบร้อยแล้ว");
+    });
+
+    syncPwaInstallButtons();
+
+    if ("serviceWorker" in navigator) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (refreshing) return;
+            refreshing = true;
+            if (!state.isSubmittingWithdraw) {
+                window.location.reload();
+            } else {
+                showToast("มีเวอร์ชันใหม่พร้อมใช้งาน กรุณาโหลดหน้าใหม่หลังบันทึกเสร็จ");
+            }
+        });
+
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+            .then((reg) => {
+                // Check for updates immediately and whenever user returns to the app
+                reg.update().catch(() => {});
+
+                const triggerUpdateCheck = () => {
+                    reg.update().catch(() => {});
+                };
+                window.addEventListener("focus", triggerUpdateCheck);
+                document.addEventListener("visibilitychange", () => {
+                    if (document.visibilityState === "visible") {
+                        triggerUpdateCheck();
+                    }
+                });
+                setInterval(triggerUpdateCheck, 5 * 60 * 1000);
+
+                reg.addEventListener("updatefound", () => {
+                    const nextWorker = reg.installing;
+                    if (!nextWorker) return;
+                    nextWorker.addEventListener("statechange", () => {
+                        if (nextWorker.state === "installed" && navigator.serviceWorker.controller) {
+                            nextWorker.postMessage({ type: "SKIP_WAITING" });
+                        }
+                    });
+                });
+            })
+            .catch(() => {});
+    }
+}
+
+// =====================================================================
 // APPLICATION BOOTSTRAP
 // =====================================================================
 window.addEventListener("DOMContentLoaded", () => {
@@ -2688,6 +2787,7 @@ window.addEventListener("DOMContentLoaded", () => {
     renderPartsList();
     renderCartUI();
     refreshLucideIcons();
+    initPwaInstallAndAutoUpdate();
     restoreEmployeeSession();
     fetchInventoryFromSupabase(false);
     loadDefaultSignaturesFromStorage(false);
