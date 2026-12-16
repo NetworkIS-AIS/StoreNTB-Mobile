@@ -1452,92 +1452,126 @@ async function submitCartWithdrawal() {
     state.isSubmittingWithdraw = true;
     renderCartUI();
 
-    const succeededVouchers = [];
-    const failedItems = [];
+    let batchVoucher = null;
+    let pdfResult = null;
+    let failedMessage = "";
     let rpcMissingHit = false;
 
-    for (const { part, qty } of details) {
-        const withdrawQty = Math.min(part.stock, Math.max(1, qty));
-        try {
-            const { data, error } = await supabaseClient.rpc("withdraw_inventory_item", {
-                p_article_id: String(part.article_id),
-                p_qty: withdrawQty,
-                p_job_id: state.isSparePart ? null : jobTrimmed,
-                p_is_spare_part: Boolean(state.isSparePart),
-                p_emp_id: state.currentEmployee ? String(state.currentEmployee.emp_id) : "",
-                p_emp_name: state.currentEmployee ? state.currentEmployee.fullname_th : null
-            });
+    try {
+        const cartPayload = details.map(({ part, qty }) => ({
+            article_id: String(part.article_id),
+            qty: Math.min(part.stock, Math.max(1, qty))
+        }));
 
-            if (error) throw error;
+        const { data: cartData, error: cartErr } = await supabaseClient.rpc("withdraw_inventory_cart", {
+            p_items: cartPayload,
+            p_job_id: state.isSparePart ? null : jobTrimmed,
+            p_is_spare_part: Boolean(state.isSparePart),
+            p_emp_id: state.currentEmployee ? String(state.currentEmployee.emp_id) : "",
+            p_emp_name: state.currentEmployee ? state.currentEmployee.fullname_th : null
+        });
 
-            if (!data || !data.success) {
-                if (data && data.code === "INSUFFICIENT_STOCK" && typeof data.available === "number") {
-                    part.stock = Math.max(0, data.available);
+        if (cartErr) throw cartErr;
+
+        if (!cartData || !cartData.success) {
+            const failId = cartData?.article_id ? String(cartData.article_id) : null;
+            if (cartData && cartData.code === "INSUFFICIENT_STOCK" && failId && typeof cartData.available === "number") {
+                const targetPart = details.find(d => String(d.part.article_id) === failId)?.part;
+                if (targetPart) {
+                    targetPart.stock = Math.max(0, cartData.available);
+                    if (targetPart.rawRow && typeof targetPart.rawRow === "object") {
+                        targetPart.rawRow.onhand = targetPart.stock;
+                        targetPart._specs = null;
+                    }
+                    state.cart = state.cart
+                        .map(entry => {
+                            if (String(entry.article_id) !== failId) return entry;
+                            return targetPart.stock > 0
+                                ? { ...entry, qty: Math.min(entry.qty, targetPart.stock) }
+                                : null;
+                        })
+                        .filter(Boolean);
+                }
+            }
+            failedMessage = cartData?.message || "ตัดเบิกทั้งตะกร้าไม่สำเร็จ กรุณาตรวจสอบยอดคงเหลือ";
+        } else {
+            const returnedItems = Array.isArray(cartData.items) && cartData.items.length > 0
+                ? cartData.items
+                : [cartData];
+
+            const sharedDocNo = String(cartData.doc_no || returnedItems[0]?.doc_no || "").trim();
+            const sharedCreatedAt = cartData.created_at || returnedItems[0]?.created_at || new Date().toISOString();
+            const sharedEmpId = cartData.emp_id || (state.currentEmployee ? String(state.currentEmployee.emp_id) : "");
+            const sharedEmpName = cartData.emp_name || (state.currentEmployee ? state.currentEmployee.fullname_th : "");
+            const sharedJobId = cartData.job_id ?? (state.isSparePart ? null : jobTrimmed);
+            const sharedIsSpare = typeof cartData.is_spare_part === "boolean"
+                ? cartData.is_spare_part
+                : Boolean(state.isSparePart);
+
+            const normalizedItems = returnedItems.map(itemRow => {
+                const rowId = String(itemRow.article_id ?? "");
+                const matched = details.find(d => String(d.part.article_id) === rowId);
+                const part = matched?.part;
+                const reqQty = Number(itemRow.qty ?? matched?.qty ?? 1);
+                const beforeQty = Number(itemRow.balance_before ?? part?.stock ?? reqQty);
+                const afterQty = Number(itemRow.balance_after ?? Math.max(0, beforeQty - reqQty));
+
+                if (part) {
+                    part.stock = Math.max(0, afterQty);
                     if (part.rawRow && typeof part.rawRow === "object") {
                         part.rawRow.onhand = part.stock;
                         part._specs = null;
                     }
                 }
-                failedItems.push({
-                    article_id: String(part.article_id),
-                    qty: part.stock > 0 ? Math.min(withdrawQty, part.stock) : 0,
-                    message: data?.message || `${part.name}: ตัดเบิกไม่สำเร็จ`
-                });
-                continue;
-            }
 
-            const newStock = Number(data.balance_after ?? Math.max(0, part.stock - withdrawQty));
-            part.stock = Math.max(0, newStock);
-            if (part.rawRow && typeof part.rawRow === "object") {
-                part.rawRow.onhand = part.stock;
-                part._specs = null;
-            }
-
-            succeededVouchers.push(data);
-        } catch (err) {
-            console.error("Batch withdrawal item error:", err);
-            if (isRpcMissingError(err)) {
-                rpcMissingHit = true;
-            }
-            failedItems.push({
-                article_id: String(part.article_id),
-                qty: withdrawQty,
-                message: err.message || `${part.name}: เกิดข้อผิดพลาด`
+                return {
+                    ...itemRow,
+                    doc_no: sharedDocNo,
+                    created_at: itemRow.created_at || sharedCreatedAt,
+                    emp_id: itemRow.emp_id || sharedEmpId,
+                    emp_name: itemRow.emp_name || sharedEmpName,
+                    job_id: itemRow.job_id ?? sharedJobId,
+                    is_spare_part: typeof itemRow.is_spare_part === "boolean" ? itemRow.is_spare_part : sharedIsSpare,
+                    article_id: itemRow.article_id ?? part?.article_id ?? rowId,
+                    article_no: itemRow.article_no || part?.sku || "-",
+                    short_name: itemRow.short_name || part?.name || "-",
+                    article_desc: itemRow.article_desc || part?.description || "-",
+                    brand: itemRow.brand || part?.brand || "-",
+                    model: itemRow.model || part?.model || "-",
+                    shelf: itemRow.shelf || part?.shelf || "-",
+                    qty: reqQty,
+                    unit: itemRow.unit || part?.unit || "ชิ้น",
+                    balance_before: beforeQty,
+                    balance_after: afterQty
+                };
             });
-            if (rpcMissingHit) break;
-        }
-    }
 
-    // Keep only items that failed and still have stock > 0
-    state.cart = failedItems
-        .filter(item => item.qty > 0)
-        .map(item => ({ article_id: item.article_id, qty: item.qty }));
+            state.cart = [];
+            state.jobIdInput = "";
+            state.isSparePart = false;
 
-    if (succeededVouchers.length > 0 && failedItems.length === 0) {
-        state.jobIdInput = "";
-        state.isSparePart = false;
-    }
-
-    let batchVoucher = null;
-    let pdfResult = null;
-    if (succeededVouchers.length > 0) {
-        const first = succeededVouchers[0];
-        batchVoucher = succeededVouchers.length === 1
-            ? first
-            : {
-                isBatch: true,
-                doc_no: succeededVouchers.map(v => v.doc_no).join(", "),
-                primary_doc_no: first.doc_no,
-                created_at: first.created_at,
-                emp_id: first.emp_id,
-                emp_name: first.emp_name,
-                job_id: first.job_id,
-                is_spare_part: first.is_spare_part,
-                items: succeededVouchers
+            batchVoucher = {
+                isBatch: normalizedItems.length > 1,
+                doc_no: sharedDocNo,
+                primary_doc_no: sharedDocNo,
+                created_at: sharedCreatedAt,
+                emp_id: sharedEmpId,
+                emp_name: sharedEmpName,
+                job_id: sharedJobId,
+                is_spare_part: sharedIsSpare,
+                items: normalizedItems
             };
 
-        state.lastVoucherData = batchVoucher;
-        pdfResult = await saveWithdrawalPdfImmediately(batchVoucher);
+            state.lastVoucherData = batchVoucher;
+            pdfResult = await saveWithdrawalPdfImmediately(batchVoucher);
+        }
+    } catch (err) {
+        console.error("Batch cart RPC error:", err);
+        if (isRpcMissingError(err)) {
+            rpcMissingHit = true;
+        } else {
+            failedMessage = err.message || "เกิดข้อผิดพลาดในการบันทึกการเบิก";
+        }
     }
 
     state.isSubmittingWithdraw = false;
@@ -1549,14 +1583,10 @@ async function submitCartWithdrawal() {
     if (batchVoucher) {
         closeCartModal();
         openWithdrawSuccessModal(batchVoucher, pdfResult);
-
-        if (failedItems.length > 0) {
-            showToast(`เบิกสำเร็จ ${succeededVouchers.length} รายการ (ไม่สำเร็จ ${failedItems.length} รายการ)`, "warning");
-        }
     } else if (rpcMissingHit) {
-        showToast("ยังไม่ได้ติดตั้งฟังก์ชัน withdraw_inventory_item ในฐานข้อมูล", "error");
-    } else if (failedItems.length > 0) {
-        showToast(failedItems[0].message, "error");
+        showToast("ยังไม่ได้ติดตั้งฟังก์ชัน withdraw_inventory_cart ในฐานข้อมูล Supabase", "error");
+    } else if (failedMessage) {
+        showToast(failedMessage, "error");
     }
 }
 
@@ -2211,6 +2241,37 @@ function closeHistoryModal() {
     if (modal) modal.classList.add("hidden");
 }
 
+function groupWithdrawalsByDocNo(rawRows) {
+    if (!Array.isArray(rawRows) || rawRows.length === 0) return [];
+    const groups = new Map();
+
+    rawRows.forEach((row, idx) => {
+        if (!row) return;
+        const docKey = row.doc_no ? String(row.doc_no).trim() : `__row_${row.id ?? idx}`;
+        const rowItems = Array.isArray(row.items) && row.items.length > 0 ? row.items : [row];
+
+        if (!groups.has(docKey)) {
+            groups.set(docKey, {
+                isBatch: rowItems.length > 1,
+                doc_no: row.doc_no || docKey,
+                primary_doc_no: row.doc_no || docKey,
+                created_at: row.created_at,
+                emp_id: row.emp_id,
+                emp_name: row.emp_name,
+                job_id: row.job_id,
+                is_spare_part: row.is_spare_part,
+                items: [...rowItems]
+            });
+        } else {
+            const existing = groups.get(docKey);
+            existing.items.push(...rowItems);
+            existing.isBatch = existing.items.length > 1;
+        }
+    });
+
+    return Array.from(groups.values());
+}
+
 async function loadEmployeeHistory(showFeedback = false) {
     const loadingEl = document.getElementById("history-loading");
     const emptyEl = document.getElementById("history-empty");
@@ -2230,39 +2291,58 @@ async function loadEmployeeHistory(showFeedback = false) {
     try {
         const { data, error } = await supabaseClient.rpc("get_employee_withdrawals", {
             p_emp_id: String(state.currentEmployee.emp_id),
-            p_limit: 30
+            p_limit: 50
         });
 
         if (error) throw error;
 
-        state.historyItems = Array.isArray(data) ? data : [];
+        const rawRows = Array.isArray(data) ? data : [];
+        state.historyItems = groupWithdrawalsByDocNo(rawRows);
 
         if (state.historyItems.length === 0) {
             if (emptyEl) emptyEl.classList.remove("hidden");
         } else {
-            listEl.innerHTML = state.historyItems.map((row, idx) => {
-                const jobTag = row.is_spare_part
+            listEl.innerHTML = state.historyItems.map((group, idx) => {
+                const items = Array.isArray(group.items) && group.items.length > 0 ? group.items : [group];
+                const jobTag = group.is_spare_part
                     ? "Spare part"
-                    : escapeHtml(row.job_id || "-");
+                    : escapeHtml(group.job_id || "-");
 
-                return `
-                    <div class="rounded-2xl neu-surface-sm p-4 space-y-2.5">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <div class="font-mono text-xs font-semibold text-[#2563eb] dark:text-[#60a5fa]">${escapeHtml(row.doc_no)}</div>
-                                <div class="text-xs text-[var(--neu-text-secondary)] mt-0.5">${escapeHtml(formatThaiDateTime(row.created_at))}</div>
-                            </div>
-                            <div class="text-right shrink-0 font-mono tabular-nums">
-                                <span class="text-lg font-bold">-${escapeHtml(row.qty)}</span>
-                                <span class="font-sans text-xs font-medium text-[var(--neu-text-secondary)]">${escapeHtml(row.unit)}</span>
+                const itemsRowsHtml = items.map((item, itemIdx) => `
+                    <div class="flex items-start justify-between gap-3 py-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-sm font-semibold leading-snug text-[var(--neu-text-primary)]">
+                                <span class="text-[var(--neu-text-secondary)] mr-1">${itemIdx + 1}.</span>${escapeHtml(item.short_name || "-")}
                             </div>
                         </div>
-                        <div class="text-sm sm:text-base font-bold leading-snug">${escapeHtml(row.short_name)}</div>
-                        <div class="flex items-center justify-between gap-2 pt-2 border-t neu-divider">
-                            <div class="text-xs text-[var(--neu-text-secondary)]">
-                                งาน: <strong class="font-mono text-[var(--neu-text-primary)]">${jobTag}</strong>
+                        <div class="shrink-0 text-right tabular-nums whitespace-nowrap">
+                            <span class="text-base font-bold text-[var(--neu-text-primary)]">${escapeHtml(item.qty)}</span>
+                            <span class="text-xs font-medium text-[var(--neu-text-secondary)] ml-0.5">${escapeHtml(item.unit)}</span>
+                        </div>
+                    </div>
+                `).join("");
+
+                return `
+                    <div class="rounded-2xl neu-surface-sm p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-base sm:text-lg font-bold text-[#2563eb] dark:text-[#60a5fa] tabular-nums break-words">${escapeHtml(group.doc_no)}</div>
+                                <div class="text-xs text-[var(--neu-text-secondary)] mt-0.5">${escapeHtml(formatThaiDateTime(group.created_at))}</div>
                             </div>
-                            <button type="button" data-idx="${idx}" onclick="openVoucherFromHistory(Number(this.dataset.idx))" class="min-h-[40px] px-3.5 rounded-xl neu-btn-primary text-xs font-semibold flex items-center gap-1.5">
+                            <span class="text-xs font-semibold text-[var(--neu-text-secondary)] shrink-0 tabular-nums pt-0.5">
+                                ${items.length} รายการ
+                            </span>
+                        </div>
+
+                        <div class="rounded-xl neu-inset px-3.5 py-1 divide-y neu-divider">
+                            ${itemsRowsHtml}
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <div class="text-xs text-[var(--neu-text-secondary)] min-w-0 truncate">
+                                งาน: <strong class="text-[var(--neu-text-primary)]">${jobTag}</strong>
+                            </div>
+                            <button type="button" data-idx="${idx}" onclick="openVoucherFromHistory(Number(this.dataset.idx))" class="min-h-[40px] px-3.5 rounded-xl neu-btn-primary text-xs font-semibold flex items-center gap-1.5 shrink-0">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                 <span>เปิดใบเบิก PDF</span>
                             </button>
@@ -2274,7 +2354,7 @@ async function loadEmployeeHistory(showFeedback = false) {
         }
 
         if (showFeedback) {
-            showToast(`โหลดประวัติแล้ว (${state.historyItems.length} รายการ)`);
+            showToast(`โหลดประวัติแล้ว (${state.historyItems.length} ใบเบิก)`);
         }
     } catch (err) {
         console.error("Failed to fetch history:", err);
@@ -2687,8 +2767,7 @@ function buildPdfVoucherHtml(v, options = {}) {
     const forPdfExport = Boolean(options.forPdfExport);
 
     const lineItems = Array.isArray(v.items) && v.items.length > 0 ? v.items : [v];
-    const isMulti = lineItems.length > 1;
-    const headerDocNo = isMulti ? `${v.primary_doc_no} (+${lineItems.length - 1})` : v.doc_no;
+    const headerDocNo = v.primary_doc_no || v.doc_no || "-";
     const formattedDate = formatThaiDateTime(v.created_at);
     const shortDate = new Date(v.created_at || Date.now()).toLocaleDateString("th-TH");
     const jobText = v.is_spare_part
@@ -2766,7 +2845,7 @@ function buildPdfVoucherHtml(v, options = {}) {
 
                 <div class="${forPdfExport ? "text-right" : "sm:text-right"} border border-[#d4d6da] bg-[#f5f5f3] px-4 py-2.5 shrink-0">
                     <div class="text-[11px] font-semibold text-[#525866]">เลขที่เอกสาร</div>
-                    <div class="font-mono text-lg font-bold text-[#111315] mt-0.5">${escapeHtml(headerDocNo)}</div>
+                    <div class="font-mono text-xl sm:text-2xl font-bold text-[#111315] mt-0.5 tabular-nums">${escapeHtml(headerDocNo)}</div>
                     <div class="text-xs text-[#525866] mt-0.5">${escapeHtml(formattedDate)}</div>
                 </div>
             </div>
