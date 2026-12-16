@@ -1,0 +1,5 @@
+{
+  "name": "คลังอะไหล่ช่าง (SparePart Hub)",
+  "description": "ระบบค้นหาและเบิกอะไหล่อัตโนมัติสำหรับช่าง",
+  "requestFramePermissions": ["camera"]
+}

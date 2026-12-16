@@ -1,0 +1,16 @@
+{
+  "name": "sparepart-hub-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "คลังอะไหล่ช่าง (SparePart Hub) - ระบบค้นหาและเบิกอะไหล่อัตโนมัติ",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check script.js",
+    "lint": "node --check server.js && node --check script.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
